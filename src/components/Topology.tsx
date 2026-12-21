@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
 import type { Lab, NodeKind } from '../data/labs';
-import { useTheme } from '../hooks/useTheme';
+import { useTheme } from '../theme';
 
 const ICON: Record<NodeKind, string> = { router: '🔁', switch: '🔀', pc: '💻', server: '🗄️', cloud: '☁️' };
 
@@ -29,7 +29,7 @@ export function Topology({ topology, height = 220 }: { topology: Lab['topology']
               <React.Fragment key={i}>
                 <Line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={colors.accent} strokeWidth={2.5} />
                 {l.label && (
-                  <SvgText x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 6} fontSize={10} fill={colors.textMuted} textAnchor="middle" fontWeight="600">
+                  <SvgText x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 6} fontSize={10} fill={colors.textSecondary} textAnchor="middle" fontWeight="600">
                     {l.label}
                   </SvgText>
                 )}
@@ -40,7 +40,7 @@ export function Topology({ topology, height = 220 }: { topology: Lab['topology']
             const p = pos(n.id);
             return (
               <React.Fragment key={n.id}>
-                <Rect x={p.x - 24} y={p.y - 20} width={48} height={40} rx={12} fill={colors.card} stroke={colors.border} strokeWidth={1.5} />
+                <Rect x={p.x - 24} y={p.y - 20} width={48} height={40} rx={12} fill={colors.surface} stroke={colors.border} strokeWidth={1.5} />
                 <SvgText x={p.x} y={p.y + 7} fontSize={20} textAnchor="middle">
                   {ICON[n.kind]}
                 </SvgText>
@@ -48,7 +48,7 @@ export function Topology({ topology, height = 220 }: { topology: Lab['topology']
                   {n.label}
                 </SvgText>
                 {n.note && (
-                  <SvgText x={p.x} y={p.y + 47} fontSize={10} fill={colors.textMuted} textAnchor="middle">
+                  <SvgText x={p.x} y={p.y + 47} fontSize={10} fill={colors.textSecondary} textAnchor="middle">
                     {n.note}
                   </SvgText>
                 )}

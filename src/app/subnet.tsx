@@ -1,13 +1,13 @@
-// Subnet trainer: IPv4, VLSM and IPv6 drills with a timer, best times and
-// a step-by-step solution when you miss.
+// Subnet trainer: IPv4, VLSM and IPv6 drills with a timer, best times and a
+// step-by-step solution when you miss.
 
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
-import { Button, Card, Chip, FadeIn, formatDuration, Row, Screen, StatTile, Txt } from '../components/legacy';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { Button, Card, formatDuration, Icon, Screen, Segmented, StatTile, Txt } from '../components/ui';
 import { useHaptics } from '../hooks/useHaptics';
-import { useTheme } from '../hooks/useTheme';
 import { getBestTimes, recordSubnetRun } from '../lib/db';
 import { XP } from '../lib/scoring';
 import {
@@ -21,7 +21,7 @@ import {
   V6Problem,
   VlsmProblem,
 } from '../lib/subnet';
-import { radius, space } from '../lib/theme';
+import { radius, space, type, useTheme } from '../theme';
 
 type Kind = 'ipv4' | 'vlsm' | 'ipv6';
 type Problem = { kind: 'ipv4'; p: SubnetProblem } | { kind: 'vlsm'; p: VlsmProblem } | { kind: 'ipv6'; p: V6Problem };
@@ -34,20 +34,9 @@ function make(kind: Kind, d: Difficulty): Problem {
   return { kind, p: generateSubnetProblem(d) };
 }
 
-function Input({
-  value,
-  onChange,
-  editable,
-  label,
-  placeholder,
-}: {
-  value: string;
-  onChange: (t: string) => void;
-  editable: boolean;
-  label: string;
-  placeholder?: string;
-}) {
+function Field({ value, onChange, editable, label, placeholder, state }: { value: string; onChange: (t: string) => void; editable: boolean; label: string; placeholder?: string; state?: boolean }) {
   const { colors } = useTheme();
+  const border = state === undefined ? colors.border : state ? colors.success : colors.danger;
   return (
     <TextInput
       value={value}
@@ -55,20 +44,12 @@ function Input({
       editable={editable}
       autoCapitalize="none"
       autoCorrect={false}
+      spellCheck={false}
       keyboardType="numbers-and-punctuation"
       placeholder={placeholder ?? 'Your answer'}
-      placeholderTextColor={colors.textMuted}
+      placeholderTextColor={colors.textTertiary}
       accessibilityLabel={label}
-      style={{
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.md,
-        padding: space.md,
-        fontSize: 17,
-        fontFamily: 'Menlo',
-        color: colors.text,
-        backgroundColor: colors.bg,
-      }}
+      style={[type.mono, { fontSize: 17, borderWidth: 1.5, borderColor: border, borderRadius: radius.md, padding: space.sm, minHeight: 48, color: colors.text, backgroundColor: colors.background }]}
     />
   );
 }
@@ -81,7 +62,7 @@ export default function SubnetTrainer() {
   const haptics = useHaptics();
   const [difficulty, setDifficulty] = useState<Difficulty>('easy');
   const [problem, setProblem] = useState<Problem>(() => make(kind, 'easy'));
-  const [inputs, setInputs] = useState<string[]>(['']);
+  const [inputs, setInputs] = useState<string[]>(() => (problem.kind === 'vlsm' ? problem.p.solution.map(() => '') : ['']));
   const [result, setResult] = useState<boolean[] | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [best, setBest] = useState<Record<string, number>>({});
@@ -89,7 +70,7 @@ export default function SubnetTrainer() {
   const started = useRef(0);
 
   const fresh = useCallback(
-    (d: Difficulty = difficulty) => {
+    (d: Difficulty) => {
       const p = make(kind, d);
       setProblem(p);
       setInputs(p.kind === 'vlsm' ? p.p.solution.map(() => '') : ['']);
@@ -97,7 +78,7 @@ export default function SubnetTrainer() {
       started.current = Date.now();
       setElapsed(0);
     },
-    [kind, difficulty],
+    [kind],
   );
 
   useEffect(() => {
@@ -128,56 +109,59 @@ export default function SubnetTrainer() {
     setBest(await getBestTimes(db));
   };
 
-  const bestKey = `${kind}:${difficulty}`;
+  const bestTime = best[`${kind}:${difficulty}`];
   const allRight = result?.every(Boolean);
-  const steps = problem.p.steps;
 
   return (
-    <Screen edges={[]}>
+    <Screen
+      keyboard
+      footer={result ? <Button title="Next problem" iconRight="arrowRight" onPress={() => fresh(difficulty)} /> : <Button title="Check" onPress={check} disabled={inputs.some((v) => !v.trim())} haptic="none" />}
+    >
       <Stack.Screen options={{ title: TITLES[kind] }} />
-      <Row>
-        {(['easy', 'medium', 'hard'] as Difficulty[]).map((d) => (
-          <Chip
-            key={d}
-            label={d[0].toUpperCase() + d.slice(1)}
-            selected={difficulty === d}
-            onPress={() => {
-              setDifficulty(d);
-              fresh(d);
-            }}
-          />
-        ))}
-      </Row>
-      <Row>
-        <StatTile label="Time" value={formatDuration(elapsed)} icon="⏱" />
-        <StatTile label="Best" value={best[bestKey] ? formatDuration(best[bestKey]) : '—'} icon="🏆" />
-        <StatTile label="In a row" value={streak} icon="🔥" />
-      </Row>
+      <Segmented
+        label="Difficulty"
+        value={difficulty}
+        onChange={(d) => {
+          setDifficulty(d);
+          fresh(d);
+        }}
+        options={[
+          { value: 'easy', label: 'Easy' },
+          { value: 'medium', label: 'Medium' },
+          { value: 'hard', label: 'Hard' },
+        ]}
+      />
+      <View style={{ flexDirection: 'row', gap: space.xs }}>
+        <StatTile label="Time" value={formatDuration(elapsed)} icon="clock" />
+        <StatTile label="Best" value={bestTime ? formatDuration(bestTime) : '—'} icon="trophy" color={colors.warning} />
+        <StatTile label="In a row" value={streak} icon="fire" color={colors.streak} />
+      </View>
 
-      <Card>
+      <Card style={{ gap: space.sm }}>
         {problem.kind === 'vlsm' ? (
           <>
-            <Txt variant="heading">
-              Split {problem.p.base}/{problem.p.basePrefix} using VLSM
+            <Txt variant="title3" accessibilityRole="header">
+              Split {problem.p.base}/{problem.p.basePrefix} with VLSM
             </Txt>
-            <Txt muted variant="caption">
-              Assign the largest subnet first, starting at the beginning of the range. Enter each as network/prefix.
+            <Txt variant="footnote" tone="secondary">
+              Largest subnet first, starting at the beginning of the range. Enter each as network/prefix.
             </Txt>
             {problem.p.solution.map((s, i) => (
-              <View key={s.name} style={{ gap: 4 }}>
-                <Txt variant="label">
-                  {s.name} — {s.hosts} hosts
+              <View key={s.name} style={{ gap: 6 }}>
+                <Txt variant="subhead" weight="600">
+                  {s.name} · {s.hosts} hosts
                 </Txt>
-                <Input
+                <Field
                   value={inputs[i]}
                   onChange={(t) => setInputs((prev) => prev.map((v, j) => (j === i ? t : v)))}
                   editable={!result}
                   label={`${s.name} subnet`}
                   placeholder="e.g. 192.168.1.0/26"
+                  state={result ? result[i] : undefined}
                 />
-                {result && (
-                  <Txt variant="caption" color={result[i] ? colors.success : colors.danger}>
-                    {result[i] ? '✓ Correct' : `✗ ${s.network}/${s.prefix}`}
+                {result && !result[i] && (
+                  <Txt variant="footnote" tone="danger" weight="600">
+                    Answer: {s.network}/{s.prefix}
                   </Txt>
                 )}
               </View>
@@ -185,39 +169,38 @@ export default function SubnetTrainer() {
           </>
         ) : (
           <>
-            <Txt variant="heading" selectable>
+            <Txt variant="title3" selectable accessibilityRole="header">
               {problem.p.prompt}
             </Txt>
-            <Input value={inputs[0]} onChange={(t) => setInputs([t])} editable={!result} label="Answer" />
+            <Field value={inputs[0]} onChange={(t) => setInputs([t])} editable={!result} label="Answer" state={result ? result[0] : undefined} />
           </>
         )}
       </Card>
 
       {result && (
-        <FadeIn>
-          <Card style={{ borderWidth: 2, borderColor: allRight ? colors.success : colors.danger }} accessibilityLiveRegion="polite">
-            <Txt variant="heading" color={allRight ? colors.success : colors.danger}>
-              {allRight ? `Correct! ${formatDuration(elapsed)}` : 'Not quite — here’s how to solve it'}
+        <Animated.View
+          entering={FadeInDown}
+          accessibilityLiveRegion="polite"
+          style={{ backgroundColor: allRight ? colors.successSoft : colors.dangerSoft, borderRadius: radius.lg, padding: space.md, gap: space.xs }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+            <Icon name={allRight ? 'checkCircle' : 'xCircle'} solid color={allRight ? colors.success : colors.danger} />
+            <Txt variant="title3" tone={allRight ? 'success' : 'danger'}>
+              {allRight ? `Correct in ${formatDuration(elapsed)}` : 'Here’s how to solve it'}
             </Txt>
-            {problem.kind !== 'vlsm' && !allRight && (
-              <Txt variant="label" selectable>
-                Answer: {problem.p.answer}
+          </View>
+          {problem.kind !== 'vlsm' && !allRight && (
+            <Txt variant="headline" selectable>
+              Answer: {problem.p.answer}
+            </Txt>
+          )}
+          {!allRight &&
+            problem.p.steps.map((s, i) => (
+              <Txt key={i} variant="callout">
+                {i + 1}. {s}
               </Txt>
-            )}
-            {!allRight &&
-              steps.map((s, i) => (
-                <Txt key={i} variant="caption">
-                  {i + 1}. {s}
-                </Txt>
-              ))}
-          </Card>
-        </FadeIn>
-      )}
-
-      {result ? (
-        <Button title="Next problem" onPress={() => fresh()} />
-      ) : (
-        <Button title="Check" onPress={check} disabled={inputs.some((v) => !v.trim())} />
+            ))}
+        </Animated.View>
       )}
     </Screen>
   );

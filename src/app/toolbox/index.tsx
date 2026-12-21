@@ -1,29 +1,29 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
-import { View } from 'react-native';
-import { PressableCard, Row, Screen, Txt } from '../../components/legacy';
+import Animated from 'react-native-reanimated';
+import { IconName, ListGroup, ListRow, Screen } from '../../components/ui';
 import { TOOLS } from '../../data/reference';
-import { useTheme } from '../../hooks/useTheme';
+import { enter } from '../../theme';
+
+const ICONS: Record<string, IconName> = {
+  subnet: 'calculator',
+  convert: 'code',
+  wildcard: 'puzzle',
+  ports: 'server',
+  ad: 'map',
+  cheatsheet: 'document',
+};
 
 export default function Toolbox() {
-  const { colors } = useTheme();
   return (
-    <Screen edges={[]}>
-      {TOOLS.map((t) => (
-        <PressableCard key={t.id} onPress={() => router.push({ pathname: '/toolbox/[tool]', params: { tool: t.id } })} accessibilityLabel={`${t.title}. ${t.body}`}>
-          <Row>
-            <Txt style={{ fontSize: 26 }}>{t.icon}</Txt>
-            <View style={{ flex: 1 }}>
-              <Txt variant="label">{t.title}</Txt>
-              <Txt variant="caption" muted>
-                {t.body}
-              </Txt>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-          </Row>
-        </PressableCard>
-      ))}
+    <Screen>
+      <Animated.View entering={enter(0)}>
+        <ListGroup>
+          {TOOLS.map((t) => (
+            <ListRow key={t.id} icon={ICONS[t.id]} title={t.title} subtitle={t.body} onPress={() => router.push({ pathname: '/toolbox/[tool]', params: { tool: t.id } })} />
+          ))}
+        </ListGroup>
+      </Animated.View>
     </Screen>
   );
 }

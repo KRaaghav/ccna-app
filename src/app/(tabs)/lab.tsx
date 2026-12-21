@@ -1,63 +1,64 @@
-import { Ionicons } from '@expo/vector-icons';
+// Labs tab: subnet trainer, IOS simulator, guided labs and the toolbox.
+
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
 import { View } from 'react-native';
-import { PressableCard, Row, Screen, SectionTitle, Txt } from '../../components/legacy';
+import Animated from 'react-native-reanimated';
+import { Card, Icon, ListGroup, ListRow, ProgressBar, Screen, SectionHeader, Txt } from '../../components/ui';
 import { LABS } from '../../data/labs';
 import { useFocusLoad } from '../../hooks/useLoad';
-import { useTheme } from '../../hooks/useTheme';
 import { getLabsDone, getSubnetStats } from '../../lib/db';
+import { enter, space, useTheme } from '../../theme';
 
-function Item({ icon, title, body, onPress }: { icon: string; title: string; body: string; onPress: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <PressableCard onPress={onPress} accessibilityLabel={`${title}. ${body}`}>
-      <Row>
-        <Txt style={{ fontSize: 28 }}>{icon}</Txt>
-        <View style={{ flex: 1 }}>
-          <Txt variant="label">{title}</Txt>
-          <Txt variant="caption" muted>
-            {body}
-          </Txt>
-        </View>
-        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-      </Row>
-    </PressableCard>
-  );
-}
-
-export default function Lab() {
+export default function Labs() {
   const db = useSQLiteContext();
+  const { colors } = useTheme();
   const { data } = useFocusLoad(async () => ({ subnet: await getSubnetStats(db), labs: await getLabsDone(db) }));
   const go = (kind: string) => router.push({ pathname: '/subnet', params: { kind } });
+  const labsDone = data?.labs.size ?? 0;
 
   return (
-    <Screen>
-      <Txt variant="title" accessibilityRole="header">
-        Lab
-      </Txt>
-      <Txt muted>Hands-on practice: subnetting, the command line and real configs.</Txt>
+    <Screen tab title="Labs" subtitle="HANDS-ON PRACTICE">
+      <Animated.View entering={enter(0)}>
+        <Card style={{ gap: space.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+            <Icon name="terminal" solid color={colors.accent} />
+            <Txt variant="headline" style={{ flex: 1 }}>
+              Guided labs
+            </Txt>
+            <Txt variant="subhead" tone="secondary">
+              {labsDone}/{LABS.length} done
+            </Txt>
+          </View>
+          <ProgressBar value={labsDone / LABS.length} label="Labs completed" />
+          <Txt variant="footnote" tone="secondary">
+            Configure simulated routers and switches. Every task checks itself as you type.
+          </Txt>
+        </Card>
+      </Animated.View>
+      <Animated.View entering={enter(1)}>
+        <ListGroup>
+          <ListRow icon="list" title="All guided labs" subtitle="VLANs, OSPF, ACLs, NAT, SSH and more" onPress={() => router.push('/labs')} />
+          <ListRow icon="terminal" title="IOS simulator" subtitle="Free-play router and switch CLI" onPress={() => router.push('/simulator')} />
+        </ListGroup>
+      </Animated.View>
 
-      <SectionTitle>Subnet trainer</SectionTitle>
-      <Txt variant="caption" muted>
-        {data ? `${data.subnet.solved} solved so far` : ' '}
-      </Txt>
-      <Item icon="🧮" title="IPv4 subnetting" body="Network, broadcast, hosts, masks and wildcards" onPress={() => go('ipv4')} />
-      <Item icon="🧩" title="VLSM" body="Carve a /24 into right-sized subnets" onPress={() => go('vlsm')} />
-      <Item icon="6️⃣" title="IPv6" body="Shorten, expand and EUI-64" onPress={() => go('ipv6')} />
+      <SectionHeader title="Subnet trainer" action={data ? <Txt variant="footnote" tone="secondary">{data.subnet.solved} solved</Txt> : undefined} />
+      <Animated.View entering={enter(2)}>
+        <ListGroup>
+          <ListRow icon="calculator" title="IPv4 subnetting" subtitle="Network, broadcast, hosts, masks, wildcards" onPress={() => go('ipv4')} />
+          <ListRow icon="puzzle" iconColor={colors.topics[1]} title="VLSM" subtitle="Split a /24 into right-sized subnets" onPress={() => go('vlsm')} />
+          <ListRow icon="globe" iconColor={colors.topics[0]} title="IPv6" subtitle="Shorten, expand and EUI-64" onPress={() => go('ipv6')} />
+        </ListGroup>
+      </Animated.View>
 
-      <SectionTitle>Command line</SectionTitle>
-      <Item icon="💻" title="IOS simulator" body="Free-play terminal with ? help and tab-complete" onPress={() => router.push('/simulator')} />
-      <Item
-        icon="🛠️"
-        title="Guided labs"
-        body={`${data?.labs.size ?? 0}/${LABS.length} complete • VLANs, OSPF, ACLs, NAT and more`}
-        onPress={() => router.push('/labs')}
-      />
-
-      <SectionTitle>Toolbox</SectionTitle>
-      <Item icon="🧰" title="Calculators & references" body="Subnet calc, converters, ports, AD table, cheat sheet" onPress={() => router.push('/toolbox')} />
+      <SectionHeader title="Toolbox" />
+      <Animated.View entering={enter(3)}>
+        <ListGroup>
+          <ListRow icon="wrench" iconColor={colors.warning} title="Calculators & references" subtitle="Subnet calc, converters, ports, AD table, cheat sheet" onPress={() => router.push('/toolbox')} />
+        </ListGroup>
+      </Animated.View>
     </Screen>
   );
 }
