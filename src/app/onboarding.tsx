@@ -1,27 +1,35 @@
-// First launch: 3 intro screens, exam date, then an optional placement quiz.
+// First launch: 3 intro screens, exam date and goal, then an optional placement quiz.
 
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { View } from 'react-native';
+import Animated, { FadeInRight, FadeOutLeft, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DateField } from '../components/DateField';
-import { Button, Chip, FadeIn, Row, Txt } from '../components/legacy';
+import { Button, Chip, Icon, IconName, Segmented, Txt } from '../components/ui';
 import { useSettings } from '../hooks/useSettings';
-import { useTheme } from '../hooks/useTheme';
 import { dayKey } from '../lib/streak';
-import { space } from '../lib/theme';
+import { GUTTER, space, useTheme } from '../theme';
 
-const SLIDES = [
-  { icon: '📡', title: 'Welcome to Uplink', body: 'A free, offline-first study buddy for the CCNA 200-301. No ads, no account.' },
-  { icon: '🎯', title: 'Practice smarter', body: 'Quizzes weighted like the real exam, a subnet trainer, flashcards that adapt, and labs in a simulated IOS terminal.' },
-  { icon: '🔥', title: 'Make it a habit', body: 'Daily challenges, streaks, XP and badges keep you coming back. An AI tutor explains anything you miss.' },
+const SLIDES: { icon: IconName; title: string; body: string }[] = [
+  { icon: 'academic', title: 'Welcome to Uplink', body: 'A free, offline study app for the CCNA 200-301. No ads and no account.' },
+  { icon: 'terminal', title: 'Practice like the real thing', body: 'Quizzes weighted like the exam, a subnetting trainer, spaced-repetition flashcards and hands-on labs in a simulated IOS terminal.' },
+  { icon: 'fire', title: 'Make it a habit', body: 'Daily challenges, streaks, XP and badges keep you going. An AI tutor explains anything you miss.' },
 ];
+const STEPS = 5;
+
+function Dot({ active }: { active: boolean }) {
+  const { colors } = useTheme();
+  const style = useAnimatedStyle(() => ({ width: withSpring(active ? 24 : 8) }));
+  return <Animated.View style={[{ height: 8, borderRadius: 4, backgroundColor: active ? colors.accent : colors.border }, style]} />;
+}
 
 export default function Onboarding() {
   const { colors } = useTheme();
   const { update } = useSettings();
   const [step, setStep] = useState(0);
   const [examDate, setExamDate] = useState(() => new Date(Date.now() + 60 * 86400000));
+  const [today] = useState(() => new Date());
   const [noDate, setNoDate] = useState(false);
   const [goal, setGoal] = useState(20);
 
@@ -31,74 +39,65 @@ export default function Onboarding() {
     if (placement) router.push({ pathname: '/quiz', params: { mode: 'placement', count: '10' } });
   };
 
-  const dots = (
-    <Row style={{ justifyContent: 'center' }} accessibilityLabel={`Step ${step + 1} of 5`}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <View
-          key={i}
-          style={{ width: i === step ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: i === step ? colors.accent : colors.border }}
-        />
-      ))}
-    </Row>
+  const hero = (icon: IconName, title: string, body: string) => (
+    <View style={{ alignItems: 'center', gap: space.lg }}>
+      <View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={60} color={colors.accent} solid />
+      </View>
+      <Txt variant="largeTitle" center accessibilityRole="header">
+        {title}
+      </Txt>
+      <Txt variant="body" tone="secondary" center style={{ fontSize: 19, lineHeight: 26 }}>
+        {body}
+      </Txt>
+    </View>
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, padding: space.xl, gap: space.lg }}>
-      <View style={{ flex: 1, justifyContent: 'center', gap: space.lg }}>
-        {step < 3 ? (
-          <FadeIn key={step}>
-            <View style={{ alignItems: 'center', gap: space.lg }}>
-              <Txt style={{ fontSize: 80 }}>{SLIDES[step].icon}</Txt>
-              <Txt variant="display" center accessibilityRole="header">
-                {SLIDES[step].title}
-              </Txt>
-              <Txt center muted style={{ fontSize: 19, lineHeight: 27 }}>
-                {SLIDES[step].body}
-              </Txt>
-            </View>
-          </FadeIn>
-        ) : step === 3 ? (
-          <FadeIn key="date">
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: GUTTER, gap: space.lg }}>
+      <View style={{ flex: 1, justifyContent: 'center' }}>
+        <Animated.View key={step} entering={FadeInRight.duration(260)} exiting={FadeOutLeft.duration(160)}>
+          {step < 3 ? (
+            hero(SLIDES[step].icon, SLIDES[step].title, SLIDES[step].body)
+          ) : step === 3 ? (
             <View style={{ gap: space.lg }}>
-              <Txt variant="title" accessibilityRole="header">
+              <Txt variant="largeTitle" accessibilityRole="header">
                 When is your exam?
               </Txt>
-              <Txt muted>We’ll count down and build a study plan around it.</Txt>
-              {!noDate && <DateField label="Exam date" value={examDate} minimumDate={new Date()} onChange={setExamDate} />}
-              <Chip label="I haven't booked it yet" selected={noDate} onPress={() => setNoDate(!noDate)} />
-              <Txt variant="label">Daily goal</Txt>
-              <Row style={{ flexWrap: 'wrap' }}>
-                {[10, 20, 30, 50].map((n) => (
-                  <Chip key={n} label={`${n} questions`} selected={goal === n} onPress={() => setGoal(n)} />
-                ))}
-              </Row>
-            </View>
-          </FadeIn>
-        ) : (
-          <FadeIn key="placement">
-            <View style={{ alignItems: 'center', gap: space.lg }}>
-              <Txt style={{ fontSize: 72 }}>📝</Txt>
-              <Txt variant="title" center accessibilityRole="header">
-                Quick placement quiz
+              <Txt variant="body" tone="secondary">
+                We’ll count down and build a study plan around it.
               </Txt>
-              <Txt center muted>
-                10 questions across all six topics so Uplink knows where to focus first. Takes about 5 minutes.
-              </Txt>
+              {!noDate && (
+                <View style={{ alignItems: 'flex-start' }}>
+                  <DateField label="Exam date" value={examDate} minimumDate={today} onChange={setExamDate} />
+                </View>
+              )}
+              <View style={{ alignItems: 'flex-start' }}>
+                <Chip label="I haven’t booked it yet" icon={noDate ? 'check' : undefined} selected={noDate} onPress={() => setNoDate(!noDate)} />
+              </View>
+              <Txt variant="headline">Daily goal</Txt>
+              <Segmented label="Daily goal" value={goal} onChange={setGoal} options={[10, 20, 30, 50].map((n) => ({ value: n, label: `${n} Qs` }))} />
             </View>
-          </FadeIn>
-        )}
+          ) : (
+            hero('clipboardCheck', 'Quick placement quiz', '10 questions across all six sections, so Uplink knows where to start. It takes about 5 minutes.')
+          )}
+        </Animated.View>
       </View>
-      {dots}
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }} accessible accessibilityLabel={`Step ${step + 1} of ${STEPS}`}>
+        {Array.from({ length: STEPS }, (_, i) => (
+          <Dot key={i} active={i === step} />
+        ))}
+      </View>
       {step < 4 ? (
-        <>
-          <Button title={step === 3 ? 'Continue' : 'Next'} onPress={() => setStep(step + 1)} />
-          {step < 3 && <Button kind="ghost" title="Skip" onPress={() => setStep(3)} />}
-        </>
+        <View style={{ gap: space.xs }}>
+          <Button title={step === 3 ? 'Continue' : 'Next'} iconRight="arrowRight" onPress={() => setStep(step + 1)} />
+          <Button kind="tertiary" title={step < 3 ? 'Skip intro' : 'Back'} onPress={() => setStep(step < 3 ? 3 : step - 1)} />
+        </View>
       ) : (
-        <>
-          <Button title="Start placement quiz" onPress={() => finish(true)} />
-          <Button kind="ghost" title="Maybe later" onPress={() => finish(false)} />
-        </>
+        <View style={{ gap: space.xs }}>
+          <Button title="Start placement quiz" icon="play" onPress={() => finish(true)} />
+          <Button kind="tertiary" title="Maybe later" onPress={() => finish(false)} />
+        </View>
       )}
     </SafeAreaView>
   );

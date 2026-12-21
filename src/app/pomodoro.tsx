@@ -1,16 +1,15 @@
-// Pomodoro timer: 25 min focus / 5 min break. Completed focus blocks are
+// Pomodoro timer: focus blocks with 5-minute breaks. Finished focus blocks are
 // logged as study minutes and earn XP.
 
 import { useKeepAwake } from 'expo-keep-awake';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
-import { ProgressRing } from '../components/charts';
-import { Button, Card, Chip, Row, Screen, Txt } from '../components/legacy';
+import { Button, Card, Icon, ProgressRing, Screen, Segmented, Txt } from '../components/ui';
 import { useHaptics } from '../hooks/useHaptics';
-import { useTheme } from '../hooks/useTheme';
 import { logActivity } from '../lib/db';
 import { XP } from '../lib/scoring';
+import { space, useTheme } from '../theme';
 
 type Phase = 'focus' | 'break';
 
@@ -24,10 +23,8 @@ export default function Pomodoro() {
   const [running, setRunning] = useState(false);
   const [remaining, setRemaining] = useState(25 * 60);
   const [sessions, setSessions] = useState(0);
-  // We store the end time instead of counting ticks, so the timer stays right
-  // even if the phone sleeps or the app goes to the background.
+  // The end time (not a tick count) keeps the timer right even if the phone sleeps.
   const endsAt = useRef<number | null>(null);
-
   const total = (phase === 'focus' ? focusMin : 5) * 60;
 
   const complete = async () => {
@@ -44,6 +41,10 @@ export default function Pomodoro() {
       setRemaining(focusMin * 60);
     }
   };
+  const completeRef = useRef(complete);
+  useEffect(() => {
+    completeRef.current = complete;
+  });
 
   useEffect(() => {
     if (!running) return;
@@ -51,7 +52,7 @@ export default function Pomodoro() {
       if (!endsAt.current) return;
       const left = Math.max(0, Math.round((endsAt.current - Date.now()) / 1000));
       setRemaining(left);
-      if (left === 0) complete();
+      if (left === 0) completeRef.current();
     };
     const t = setInterval(tick, 500);
     const sub = AppState.addEventListener('change', tick);
@@ -59,10 +60,10 @@ export default function Pomodoro() {
       clearInterval(t);
       sub.remove();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, phase]);
+  }, [running]);
 
   const start = () => {
+    haptics.tap();
     endsAt.current = Date.now() + remaining * 1000;
     setRunning(true);
   };
@@ -78,45 +79,51 @@ export default function Pomodoro() {
 
   const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
   const ss = String(remaining % 60).padStart(2, '0');
+  const tone = phase === 'focus' ? colors.accent : colors.success;
+  const pristine = !running && phase === 'focus' && remaining === focusMin * 60;
 
   return (
-    <Screen edges={[]}>
-      <Card style={{ alignItems: 'center', gap: 16, paddingVertical: 32 }}>
-        <Txt variant="label" color={phase === 'focus' ? colors.accent : colors.success}>
-          {phase === 'focus' ? '🎯 Focus' : '☕ Break'}
-        </Txt>
-        <ProgressRing
-          value={1 - remaining / total}
-          size={220}
-          stroke={16}
-          color={phase === 'focus' ? colors.accent : colors.success}
-          label={`${mm}:${ss}`}
-        />
-        <Txt variant="caption" muted>
+    <Screen
+      footer={
+        <View style={{ gap: space.xs }}>
+          {running ? (
+            <Button title="Pause" icon="pause" kind="secondary" onPress={pause} />
+          ) : (
+            <Button title={remaining < total ? 'Resume' : 'Start'} icon="play" onPress={start} haptic="none" />
+          )}
+          <Button title="Reset" kind="tertiary" icon="refresh" onPress={reset} />
+        </View>
+      }
+    >
+      <Card style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xxl }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+          <Icon name={phase === 'focus' ? 'bolt' : 'sun'} color={tone} />
+          <Txt variant="headline" color={phase === 'focus' ? colors.accent : colors.success}>
+            {phase === 'focus' ? 'Focus' : 'Break'}
+          </Txt>
+        </View>
+        <ProgressRing value={1 - remaining / total} size={230} stroke={14} color={tone}>
+          <Txt variant="largeTitle" style={{ fontVariant: ['tabular-nums'], fontSize: 48, lineHeight: 56 }} accessibilityLabel={`${mm} minutes ${ss} seconds left`}>
+            {mm}:{ss}
+          </Txt>
+        </ProgressRing>
+        <Txt variant="footnote" tone="secondary">
           {sessions} focus block{sessions === 1 ? '' : 's'} this session
         </Txt>
       </Card>
-      {!running && phase === 'focus' && remaining === focusMin * 60 && (
-        <Row style={{ justifyContent: 'center' }}>
-          {[15, 25, 45].map((m) => (
-            <Chip
-              key={m}
-              label={`${m} min`}
-              selected={focusMin === m}
-              onPress={() => {
-                setFocusMin(m);
-                setRemaining(m * 60);
-              }}
-            />
-          ))}
-        </Row>
+      {pristine && (
+        <Segmented
+          label="Focus length"
+          value={focusMin}
+          onChange={(m) => {
+            setFocusMin(m);
+            setRemaining(m * 60);
+          }}
+          options={[15, 25, 45].map((m) => ({ value: m, label: `${m} min` }))}
+        />
       )}
-      <View style={{ gap: 10 }}>
-        {running ? <Button title="Pause" kind="secondary" onPress={pause} /> : <Button title={remaining < total ? 'Resume' : 'Start'} onPress={start} />}
-        <Button title="Reset" kind="ghost" onPress={reset} />
-      </View>
-      <Txt variant="caption" muted center>
-        Each finished focus block logs study time and earns +{XP.pomodoro} XP. Keep the app open while the timer runs.
+      <Txt variant="footnote" tone="secondary" center>
+        Each finished focus block logs study time and earns +{XP.pomodoro} XP. Keep Uplink open while the timer runs.
       </Txt>
     </Screen>
   );

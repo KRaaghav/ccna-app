@@ -1,49 +1,63 @@
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import React from 'react';
-import { Button, Card, Screen, SectionTitle, Txt } from '../components/legacy';
-import { useTheme } from '../hooks/useTheme';
+import { Image, View } from 'react-native';
+import { Card, Icon, ListGroup, ListRow, Screen, SectionHeader, Txt } from '../components/ui';
+import { radius, space, useTheme } from '../theme';
 
 const DISCLAIMER = 'This app is not affiliated with or endorsed by Cisco. CCNA is a trademark of Cisco Systems.';
 const PRIVACY_URL = 'https://kraaghav.github.io/ccna-app/privacy.html';
+const SOURCE_URL = 'https://github.com/KRaaghav/ccna-app';
 
 export default function About() {
   const { colors } = useTheme();
   return (
-    <Screen edges={[]}>
-      <Card style={{ alignItems: 'center' }}>
-        <Txt style={{ fontSize: 48 }}>📡</Txt>
-        <Txt variant="title">Uplink</Txt>
-        <Txt muted>Version {Constants.expoConfig?.version ?? '1.0.0'}</Txt>
-        <Txt center>A free study app for the CCNA 200-301 exam. No ads, no paywall, no account.</Txt>
-      </Card>
+    <Screen>
+      <View style={{ alignItems: 'center', gap: space.xs, paddingVertical: space.md }}>
+        <Image source={require('../../assets/icon.png')} style={{ width: 88, height: 88, borderRadius: radius.xl }} accessibilityLabel="Uplink app icon" />
+        <Txt variant="title1">Uplink</Txt>
+        <Txt variant="subhead" tone="secondary">
+          Version {Constants.expoConfig?.version ?? '1.0.0'}
+        </Txt>
+        <Txt variant="callout" center>
+          A free study app for the CCNA 200-301 exam. No ads, no paywall, no account.
+        </Txt>
+      </View>
 
-      <Card style={{ borderColor: colors.warning, borderWidth: 1 }}>
-        <Txt variant="label">Disclaimer</Txt>
-        <Txt>{DISCLAIMER}</Txt>
-        <Txt variant="caption" muted>
-          All questions, flashcards and labs in this app are original. Scores in this app are practice estimates and
-          don’t guarantee a result on the real exam.
+      <Card style={{ backgroundColor: colors.warningSoft, borderColor: colors.warningSoft }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+          <Icon name="info" color={colors.warning} />
+          <Txt variant="headline">Disclaimer</Txt>
+        </View>
+        <Txt variant="callout">{DISCLAIMER}</Txt>
+        <Txt variant="footnote" tone="secondary">
+          All questions, flashcards and labs are original. Practice scores are estimates and don’t guarantee a result on the real exam.
         </Txt>
       </Card>
 
-      <SectionTitle>Privacy</SectionTitle>
-      <Card>
-        <Txt>• Your progress is stored only on your phone.</Txt>
-        <Txt>• No account, no tracking, no ads, no analytics.</Txt>
-        <Txt>
-          • AI features send only the question text, answers, your chat messages or lab config to our server, which
-          forwards them to the AI provider. Never your name or other personal info.
-        </Txt>
-        <Txt>• A random install ID is used only to enforce the daily AI limit.</Txt>
-        <Button kind="ghost" title="Full privacy policy" onPress={() => Linking.openURL(PRIVACY_URL)} />
+      <SectionHeader title="Privacy" />
+      <Card style={{ gap: space.xs }}>
+        {[
+          'Your progress is stored only on your phone.',
+          'No account, tracking, ads or analytics.',
+          'AI features send only the question, answers, your chat message or lab config. Never your name or other personal info.',
+          'A random install ID is used only for the daily AI limit.',
+        ].map((t) => (
+          <View key={t} style={{ flexDirection: 'row', gap: space.xs }}>
+            <Icon name="checkCircle" size={20} color={colors.success} />
+            <Txt variant="callout" style={{ flex: 1 }}>
+              {t}
+            </Txt>
+          </View>
+        ))}
       </Card>
-
-      <SectionTitle>Made by</SectionTitle>
-      <Card>
-        <Txt>Built by a high school student who passed the CCNA 200-301, to make studying faster and less boring.</Txt>
-        <Button kind="ghost" title="Source code on GitHub" onPress={() => Linking.openURL('https://github.com/KRaaghav/ccna-app')} />
-      </Card>
+      <ListGroup>
+        <ListRow icon="shield" title="Full privacy policy" onPress={() => Linking.openURL(PRIVACY_URL)} />
+        <ListRow icon="code" title="Source code" subtitle="github.com/KRaaghav/ccna-app" onPress={() => Linking.openURL(SOURCE_URL)} />
+      </ListGroup>
+      <Txt variant="footnote" tone="secondary" center>
+        Made by a student who passed the CCNA, to make studying faster and less boring.
+      </Txt>
     </Screen>
   );
 }

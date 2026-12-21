@@ -4,8 +4,8 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import React, { useState } from 'react';
 import { Platform } from 'react-native';
-import { useTheme } from '../hooks/useTheme';
-import { Button } from './legacy';
+import { useTheme } from '../theme';
+import { Button } from './ui';
 
 export function DateField({
   value,
@@ -20,7 +20,7 @@ export function DateField({
   minimumDate?: Date;
   label: string;
 }) {
-  const { isDark } = useTheme();
+  const { isDark, colors } = useTheme();
   const [open, setOpen] = useState(false);
   if (Platform.OS === 'ios') {
     return (
@@ -30,6 +30,7 @@ export function DateField({
         display="compact"
         minimumDate={minimumDate}
         themeVariant={isDark ? 'dark' : 'light'}
+        accentColor={colors.accent}
         accessibilityLabel={label}
         onValueChange={(_, d) => onChange(d)}
       />
@@ -38,7 +39,7 @@ export function DateField({
   const text = mode === 'date' ? value.toLocaleDateString() : value.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   return (
     <>
-      <Button small kind="secondary" title={text} onPress={() => setOpen(true)} accessibilityHint={label} />
+      <Button size="md" full={false} kind="secondary" title={text} onPress={() => setOpen(true)} accessibilityHint={label} />
       {open && (
         <DateTimePicker
           value={value}

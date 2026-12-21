@@ -1,23 +1,25 @@
 // "Ask the tutor" chat. Messages live only in memory for this visit.
 
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, Switch, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TextInput, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Chip, Row, Txt } from '../components/legacy';
+import { Chip, Icon, IconButton, Skeleton, Toggle, Txt } from '../components/ui';
+import { useHaptics } from '../hooks/useHaptics';
 import { useSettings } from '../hooks/useSettings';
-import { useTheme } from '../hooks/useTheme';
 import { aiConfigured, aiErrorMessage, AI_MESSAGES, askTutor, ChatMessage } from '../lib/ai';
-import { radius, space } from '../lib/theme';
+import { GUTTER, radius, space, type, useTheme } from '../theme';
 
 const STARTERS = [
-  'What is the difference between a router and a switch?',
-  'Explain OSPF DR/BDR election',
-  'When do I use a standard vs extended ACL?',
-  'How does PAT keep track of connections?',
+  'Router vs switch: what’s the difference?',
+  'How is the OSPF DR elected?',
+  'Standard vs extended ACLs?',
+  'How does PAT track connections?',
 ];
 
 export default function Tutor() {
   const { colors } = useTheme();
+  const haptics = useHaptics();
   const { settings, update } = useSettings();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -28,6 +30,7 @@ export default function Tutor() {
   const send = async (text = input) => {
     const content = text.trim();
     if (!content || loading) return;
+    haptics.tap();
     const next: ChatMessage[] = [...messages, { role: 'user', content }];
     setMessages(next);
     setInput('');
@@ -37,6 +40,7 @@ export default function Tutor() {
       const reply = await askTutor(next, settings.eli15);
       setMessages([...next, { role: 'assistant', content: reply }]);
     } catch (e) {
+      haptics.error();
       setError(aiErrorMessage(e));
       setMessages(messages); // drop the unanswered question so it can be retried
       setInput(content);
@@ -46,90 +50,100 @@ export default function Tutor() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-        <Row style={{ paddingHorizontal: space.lg, paddingVertical: space.sm }}>
-          <Txt variant="caption" style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: GUTTER, minHeight: 52, gap: space.xs }}>
+          <Icon name="sparkles" size={20} color={colors.ai} />
+          <Txt variant="subhead" style={{ flex: 1 }}>
             Explain like I’m 15
           </Txt>
-          <Switch
-            value={settings.eli15}
-            onValueChange={(v) => update({ eli15: v })}
-            trackColor={{ true: colors.accent }}
-            accessibilityLabel="Explain like I'm 15"
-          />
-        </Row>
+          <Toggle label="Explain like I’m 15" value={settings.eli15} onValueChange={(v) => update({ eli15: v })} />
+        </View>
         <ScrollView
           ref={scroll}
-          contentContainerStyle={{ padding: space.lg, gap: space.md }}
+          contentContainerStyle={{ padding: GUTTER, gap: space.sm }}
           onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
         >
           {messages.length === 0 && (
-            <View style={{ gap: space.md }}>
-              <Txt variant="heading">Ask anything about the CCNA ✨</Txt>
-              <Txt muted variant="caption">
-                The tutor sticks to networking topics and will tell you when it isn’t sure. AI can make mistakes — double-check
-                important facts. About 20 AI requests per day.
-              </Txt>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            <Animated.View entering={FadeInDown} style={{ gap: space.md, paddingTop: space.lg }}>
+              <View style={{ alignItems: 'center', gap: space.xs }}>
+                <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.aiSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="chat" size={32} color={colors.ai} />
+                </View>
+                <Txt variant="title2" center>
+                  Ask anything about the CCNA
+                </Txt>
+                <Txt variant="footnote" tone="secondary" center>
+                  The tutor sticks to networking and says when it isn’t sure. AI can make mistakes, so check important facts. You get about 20 AI requests a day.
+                </Txt>
+              </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, justifyContent: 'center' }}>
                 {STARTERS.map((s) => (
                   <Chip key={s} label={s} onPress={() => send(s)} />
                 ))}
               </View>
+            </Animated.View>
+          )}
+          {messages.map((m, i) => {
+            const mine = m.role === 'user';
+            return (
+              <Animated.View
+                key={i}
+                entering={FadeInDown.duration(200)}
+                accessible
+                accessibilityLabel={`${mine ? 'You' : 'Tutor'}: ${m.content}`}
+                style={{
+                  alignSelf: mine ? 'flex-end' : 'flex-start',
+                  maxWidth: '86%',
+                  backgroundColor: mine ? colors.accent : colors.surface,
+                  borderRadius: radius.xl,
+                  borderBottomRightRadius: mine ? radius.sm : radius.xl,
+                  borderBottomLeftRadius: mine ? radius.xl : radius.sm,
+                  paddingHorizontal: space.md,
+                  paddingVertical: space.sm,
+                }}
+              >
+                <Txt variant="body" selectable color={mine ? colors.onAccent : colors.text}>
+                  {m.content}
+                </Txt>
+              </Animated.View>
+            );
+          })}
+          {loading && (
+            <View accessible accessibilityLabel="Tutor is typing" style={{ alignSelf: 'flex-start', backgroundColor: colors.surface, borderRadius: radius.xl, padding: space.sm, gap: 6, width: 160 }}>
+              <Skeleton width="90%" height={10} />
+              <Skeleton width="60%" height={10} />
             </View>
           )}
-          {messages.map((m, i) => (
-            <View
-              key={i}
-              accessible
-              accessibilityLabel={`${m.role === 'user' ? 'You' : 'Tutor'}: ${m.content}`}
-              style={{
-                alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
-                maxWidth: '88%',
-                backgroundColor: m.role === 'user' ? colors.accent : colors.card,
-                borderRadius: radius.lg,
-                borderWidth: m.role === 'user' ? 0 : 1,
-                borderColor: colors.border,
-                padding: space.md,
-              }}
-            >
-              <Txt selectable color={m.role === 'user' ? colors.onAccent : colors.text}>
-                {m.content}
-              </Txt>
-            </View>
-          ))}
-          {loading && <ActivityIndicator color={colors.accent} style={{ alignSelf: 'flex-start' }} />}
           {error && (
-            <Txt color={colors.warning} variant="caption" accessibilityLiveRegion="polite">
-              {error}
-            </Txt>
+            <Animated.View entering={FadeInDown} style={{ backgroundColor: colors.warningSoft, borderRadius: radius.md, padding: space.sm, flexDirection: 'row', gap: space.xs }} accessibilityLiveRegion="polite">
+              <Icon name="info" size={20} color={colors.warning} />
+              <Txt variant="footnote" style={{ flex: 1 }}>
+                {error}
+              </Txt>
+            </Animated.View>
           )}
         </ScrollView>
-        <Row style={{ padding: space.md, borderTopWidth: 1, borderTopColor: colors.border }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.xs, paddingHorizontal: GUTTER, paddingVertical: space.xs, borderTopWidth: 1, borderTopColor: colors.border }}>
           <TextInput
             value={input}
             onChangeText={setInput}
             placeholder="Ask a CCNA question…"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.textTertiary}
             multiline
             maxLength={1500}
             accessibilityLabel="Message"
-            style={{
-              flex: 1,
-              backgroundColor: colors.card,
-              borderRadius: radius.md,
-              borderWidth: 1,
-              borderColor: colors.border,
-              paddingHorizontal: space.md,
-              paddingVertical: 10,
-              fontSize: 16,
-              color: colors.text,
-              maxHeight: 120,
-            }}
+            style={[
+              type.body,
+              { flex: 1, backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, paddingHorizontal: space.md, paddingTop: 11, paddingBottom: 11, color: colors.text, maxHeight: 120, minHeight: 44 },
+            ]}
           />
-          <Button small title="Send" onPress={() => send()} disabled={!input.trim() || loading} />
-        </Row>
+          <View style={{ backgroundColor: input.trim() && !loading ? colors.accent : colors.surfaceMuted, borderRadius: 22 }}>
+            <IconButton icon="send" label="Send message" color={input.trim() && !loading ? colors.onAccent : colors.textTertiary} onPress={() => send()} haptic="none" />
+          </View>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
