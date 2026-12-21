@@ -1,5 +1,6 @@
 // Badge definitions. Each badge is a pure check over a stats snapshot.
 
+import { LABS } from '../data/labs';
 import { MASTERED } from './scoring';
 import { Topic, TOPIC_IDS, TOPICS } from './types';
 
@@ -34,7 +35,7 @@ export const BADGES: Badge[] = [
   { id: 'subnet-100', title: 'Subnet Slayer', description: 'Solve 100 subnet problems', icon: '🧮', earned: (s) => s.subnetsSolved >= 100 },
   { id: 'cards-50', title: 'Memory Bank', description: 'Learn 50 flashcards', icon: '🧠', earned: (s) => s.cardsLearned >= 50 },
   { id: 'lab-1', title: 'Hands On', description: 'Complete a guided lab', icon: '🛠️', earned: (s) => s.labsCompleted >= 1 },
-  { id: 'lab-all', title: 'Lab Rat', description: 'Complete every guided lab', icon: '🐀', earned: (s) => s.labsCompleted >= 10 },
+  { id: 'lab-all', title: 'Lab Rat', description: 'Complete every guided lab', icon: '🐀', earned: (s) => s.labsCompleted >= LABS.length },
   { id: 'daily-7', title: 'Daily Driver', description: 'Finish 7 daily challenges', icon: '📅', earned: (s) => s.dailyChallenges >= 7 },
   { id: 'focus-300', title: 'Deep Focus', description: 'Log 5 hours of Pomodoro time', icon: '⏱️', earned: (s) => s.studyMinutes >= 300 },
   ...TOPIC_IDS.map((t) => ({
