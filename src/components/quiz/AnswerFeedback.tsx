@@ -1,7 +1,6 @@
 // The panel that slides in after an answer: result, correct answer, explanation,
 // bookmark, AI "Explain this" and "Report" for AI-made questions.
 
-import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
@@ -9,7 +8,7 @@ import { Alert, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSettings } from '../../hooks/useSettings';
 import { TOPICS_MAP } from '../../data/blueprint';
-import { aiConfigured, aiErrorMessage, claudeLink, explainAnswer, explainPrompt } from '../../lib/ai';
+import { aiConfigured, aiErrorMessage, explainAnswer } from '../../lib/ai';
 import { reportQuestion, toggleBookmark } from '../../lib/db';
 import { formatAnswer } from '../../lib/scoring';
 import { Question, UserResponse } from '../../lib/types';
@@ -58,12 +57,8 @@ export function AnswerFeedback({
   const tone = correct ? colors.success : colors.danger;
   const topic = TOPICS_MAP.find((t) => t.section === q.topic && t.title === q.subtopic);
   const [aiFailed, setAiFailed] = useState(false);
-  const askClaude = () =>
-    Linking.openURL(
-      claudeLink(
-        explainPrompt({ question: q.question, options: q.options, userAnswer: describeResponse(q, response), correctAnswer: formatAnswer(q), simple: settings.eli15 }),
-      ),
-    );
+  // Pip can answer offline from the study notes, so this always works.
+  const askPip = () => router.push({ pathname: '/tutor', params: { q: `${q.subtopic}: ${q.question}` } });
 
   const explain = async () => {
     setAiLoading(true);
@@ -161,7 +156,7 @@ export function AnswerFeedback({
           <Button size="md" full={false} kind="secondary" icon="sparkles" title={correct ? 'Explain more' : 'Explain this'} loading={aiLoading} onPress={explain} />
         )}
         {(!aiConfigured() || aiFailed) && (
-          <Button size="md" full={false} kind="secondary" icon="sparkles" title="Ask Claude to explain" accessibilityHint="Opens Claude with this question filled in" onPress={askClaude} />
+          <Button size="md" full={false} kind="secondary" icon="chat" title="Ask Pip" accessibilityHint="Opens Pip with this question" onPress={askPip} />
         )}
         {q.source === 'ai' && <Button size="md" full={false} kind="tertiary" icon="flag" title="Report" onPress={report} />}
       </View>
