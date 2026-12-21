@@ -4,12 +4,13 @@ import * as Notifications from 'expo-notifications';
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
-import { View } from 'react-native';
+import React, { useState } from 'react';
+import { Platform, View } from 'react-native';
+import { Button, Txt } from '../components/ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../hooks/useSettings';
 import { maintainStreak, migrate } from '../lib/db';
-import { useTheme } from '../theme';
+import { space, useTheme } from '../theme';
 
 // Show reminder banners even if the app is open.
 Notifications.setNotificationHandler({
@@ -51,9 +52,30 @@ const TITLES: Record<string, string> = {
 function Shell() {
   const { colors, isDark } = useTheme();
   const { loaded } = useSettings();
+  // Web only: the browser database can be briefly locked by another tab or a
+  // page that's still closing. Retry a few times, then explain instead of crashing.
+  const [attempt, setAttempt] = useState(0);
+  const [dbError, setDbError] = useState<Error | null>(null);
+  const onDbError = (e: Error) => {
+    if (attempt < 3) setTimeout(() => setAttempt((a) => a + 1), 800);
+    else setDbError(e);
+  };
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+  if (dbError) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.background, padding: space.xl, justifyContent: 'center', gap: space.md }}>
+        <Txt variant="title2" center>
+          Uplink is open somewhere else
+        </Txt>
+        <Txt variant="body" tone="secondary" center>
+          {Platform.OS === 'web' ? 'Close any other Uplink tabs, then reload this page.' : 'Please close and reopen Uplink.'}
+        </Txt>
+        {Platform.OS === 'web' && <Button title="Reload" onPress={() => globalThis.location?.reload()} />}
+      </View>
+    );
+  }
   return (
-    <SQLiteProvider databaseName="uplink.db" onInit={initDb}>
+    <SQLiteProvider key={attempt} databaseName="uplink.db" onInit={initDb} onError={onDbError}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
