@@ -13,7 +13,8 @@ No ads, no paywall, no account.
 
 | Area | What's included |
 |---|---|
-| **Practice** | Topic quizzes, mixed 10/25/50, a timed 100-question/120-minute exam weighted by topic, review mistakes, bookmarks, a weak-spot mode and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
+| **Study** | All 6 exam sections are split into 38 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 186 original questions in total. |
+| **Practice** | A 100-question/120-minute mock exam weighted like the real exam, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
 | **Subnet trainer** | Random IPv4 problems (network, broadcast, first/last host, host count, mask, wildcard), plus VLSM and IPv6 drills (shortening, expanding, EUI-64). Three difficulty levels, a timer, best times, and a step-by-step worked solution when you miss. |
 | **Flashcards** | SM-2 spaced repetition. Decks: ports, OSI/TCP-IP, show commands, acronyms, administrative distance and key terms. Swipe right if you know it, left if you're still learning. |
 | **Progress** | Mastery rings per topic, an accuracy chart, a readiness score, stats and badges. |
@@ -46,7 +47,8 @@ Expo Go has to support the same Expo SDK version as this project (SDK 58). If it
 ### Run the tests
 
 ```bash
-npm test            # 101 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab
+npm test            # 159 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab, theme contrast, question accuracy
+npx expo-doctor     # Expo project health check
 npm run typecheck   # TypeScript
 npx expo lint       # ESLint
 ```
@@ -56,27 +58,29 @@ npx expo lint       # ESLint
 ## 2. Project layout
 
 ```
-app/            Screens. Expo Router turns every file into a screen.
-  (tabs)/       Home, Practice, Lab, Cards, Progress
-  quiz.tsx      Runs every quiz mode
-  labs/ toolbox/ ...
-components/     Reusable UI: cards, buttons, QuestionView, Terminal, Topology, charts
-data/           questions.json, flashcards.json, labs.ts, reference tables
-lib/            Pure logic, all unit-tested
-  subnet.ts       IPv4/IPv6 math and problem generators
-  srs.ts          SM-2 spaced repetition
-  scoring.ts      Grading, weights, mastery, readiness, XP
-  streak.ts       Streaks and freezes
-  quizBuilder.ts  Weighted exams, weak-spot quizzes, daily challenge
-  studyPlan.ts    Week-by-week plan
-  ios/            The IOS simulator (parser, commands, show output, lab checks)
-  db.ts           All SQLite access
-  ai.ts           Client for the AI proxy
-hooks/          useSettings, useTheme, useHaptics, useFocusLoad
-backend/        Cloudflare Worker AI proxy (holds the API key)
-__tests__/      Jest tests
-docs/           Privacy policy page and launch checklist
+src/
+  app/            Screens. Expo Router turns every file into a screen.
+    (tabs)/       Home, Study, Labs, Cards, Progress
+    section/ topic/  Exam sections and study topics
+    quiz.tsx      Runs every quiz mode
+    labs/ toolbox/ ...
+  theme/          Design system: colors (light/dark), type scale, 4-pt spacing, motion
+  components/
+    ui/           Reusable building blocks: Text, Button, Card, ListRow, Icon, ProgressRing, Skeleton…
+    quiz/         QuestionView and AnswerFeedback
+    Terminal.tsx, Topology.tsx, DateField.tsx
+  data/
+    blueprint.ts  The study map: sections → topics → key points
+    questions/    s1.json … s6.json (bundled) and custom.json (yours)
+    flashcards.json, labs.ts, reference.ts
+  lib/            Pure logic, all unit-tested (subnet math, SM-2, scoring, IOS simulator, database)
+  hooks/          useSettings, useHaptics, useFocusLoad
+backend/          Cloudflare Worker AI proxy (holds the API key)
+__tests__/        Jest tests
+docs/             Design notes, privacy policy, launch checklist
 ```
+
+The design rules (type scale, touch targets, contrast and haptics) are in [`docs/design.md`](docs/design.md).
 
 **Storage:** questions and progress are stored in SQLite (`expo-sqlite`), and settings in AsyncStorage. Everything stays on the phone. The only network calls are the AI features.
 
@@ -86,10 +90,10 @@ docs/           Privacy policy page and launch checklist
 
 There are two ways to add questions:
 
-- **Bundle them with the app:** add them to `data/questions.json`. The app copies this file into its database on every launch, so changes show up after a reload.
+- **Bundle them with the app:** add them to `src/data/questions/custom.json`. The app copies the question files into its database on every launch, so changes show up after a reload.
 - **Import a file on the phone:** go to **Settings → Import questions (JSON)** and pick a `.json` file. Invalid questions are skipped, and the app tells you why.
 
-A file can be a plain list `[ ... ]` or `{ "questions": [ ... ] }`. Run `npm test` after editing `questions.json`. One test checks every bundled question.
+A file can be a plain list `[ ... ]` or `{ "questions": [ ... ] }`. Run `npm test` after editing. The tests check every bundled question. To include a question in a topic’s quick check, set `subtopic` to that topic’s exact title from `src/data/blueprint.ts` (for example `"OSPFv2"`).
 
 ### Fields
 
