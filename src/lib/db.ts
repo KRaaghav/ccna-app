@@ -9,7 +9,7 @@ import { topicMastery } from './scoring';
 import { currentStreak, dayKey, earnsFreeze, freezesToApply, longestStreak, MAX_FREEZES } from './streak';
 import { AttemptRecord, CardState, Question, QuizMode, SessionResult, Topic, TOPIC_IDS, TopicScore } from './types';
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 /** Runs once when the database opens (via SQLiteProvider onInit). */
 export async function migrate(db: SQLiteDatabase): Promise<void> {
@@ -100,6 +100,10 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
       'ALTER TABLE daily_log ADD COLUMN cards_reviewed INTEGER NOT NULL DEFAULT 0; ALTER TABLE daily_log ADD COLUMN sweep INTEGER NOT NULL DEFAULT 0;',
     );
   }
+  if (version < 4) {
+    // v4: exhibits (CLI output shown with a question).
+    await db.execAsync('ALTER TABLE questions ADD COLUMN exhibit TEXT');
+  }
   await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   // Bundled questions are refreshed on every launch so edits to the JSON show up.
   await upsertQuestions(db, BUNDLED_QUESTIONS);
@@ -113,6 +117,7 @@ type QuestionRow = {
   subtopic: string;
   type: string;
   question: string;
+  exhibit: string | null;
   options: string;
   match_targets: string | null;
   answer: string;
@@ -128,6 +133,7 @@ function rowToQuestion(r: QuestionRow): Question {
     subtopic: r.subtopic,
     type: r.type as Question['type'],
     question: r.question,
+    exhibit: r.exhibit ?? undefined,
     options: JSON.parse(r.options),
     matchTargets: r.match_targets ? JSON.parse(r.match_targets) : undefined,
     answer: JSON.parse(r.answer),
@@ -142,10 +148,10 @@ export async function upsertQuestions(db: SQLiteDatabase, questions: Question[])
   await db.withTransactionAsync(async () => {
     for (const q of questions) {
       await db.runAsync(
-        `INSERT INTO questions (id, topic, subtopic, type, question, options, match_targets, answer, explanation, difficulty, source)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO questions (id, topic, subtopic, type, question, options, match_targets, answer, explanation, difficulty, source, exhibit)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET topic=excluded.topic, subtopic=excluded.subtopic, type=excluded.type,
-           question=excluded.question, options=excluded.options, match_targets=excluded.match_targets,
+           question=excluded.question, exhibit=excluded.exhibit, options=excluded.options, match_targets=excluded.match_targets,
            answer=excluded.answer, explanation=excluded.explanation, difficulty=excluded.difficulty, source=excluded.source`,
         q.id,
         q.topic,
@@ -158,6 +164,7 @@ export async function upsertQuestions(db: SQLiteDatabase, questions: Question[])
         q.explanation,
         q.difficulty,
         q.source,
+        q.exhibit ?? null,
       );
     }
   });

@@ -31,6 +31,8 @@ export interface Question {
   subtopic: string;
   type: QuestionType;
   question: string;
+  /** Optional CLI output or config shown above the question (monospace). */
+  exhibit?: string;
   options: string[];
   /** Only for "match": the right-hand column. */
   matchTargets?: string[];

@@ -73,6 +73,16 @@ describe('computed answers are correct', () => {
     expect(subnetInfo('10.0.0.0', 26).hosts).toBeGreaterThanOrEqual(50);
     expect(subnetInfo('10.0.0.0', 27).hosts).toBeLessThan(50);
     expect(correctText('t5-024')).toBe(wildcardFromPrefix(20));
+    expect(correctText('t1-047')).toBe(subnetInfo('192.168.5.130', 26).network);
+    // t1-046: the right option is inside 172.16.8.0/21 and is neither network nor broadcast
+    const s21 = subnetInfo('172.16.8.0', 21);
+    expect(s21.broadcast).toBe('172.16.15.255');
+    expect(subnetInfo(correctText('t1-046'), 21).network).toBe('172.16.8.0');
+    expect([s21.network, s21.broadcast]).not.toContain(correctText('t1-046'));
+    // t1-048: the gateway is outside the PC's /25
+    expect(subnetInfo('10.1.1.200', 25).network).not.toBe(subnetInfo('10.1.1.1', 25).network);
+    // t2-046: displayed priority = configured + VLAN id
+    expect(Number(correctText('t2-046')) + 10).toBe(24586);
   });
   it('IPv6 shortening', () => {
     expect(correctText('t1-024')).toBe(compressIPv6('2001:0db8:0000:0000:0000:0000:0a00:0001'));

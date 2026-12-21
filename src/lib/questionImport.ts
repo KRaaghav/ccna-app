@@ -18,6 +18,7 @@ export function validateQuestion(raw: any): string[] {
   if (!TYPES.includes(raw.type)) err(`"type" must be one of ${TYPES.join(', ')}`);
   if (typeof raw.question !== 'string' || !raw.question.trim()) err('missing "question"');
   if (typeof raw.explanation !== 'string') err('missing "explanation"');
+  if (raw.exhibit !== undefined && typeof raw.exhibit !== 'string') err('"exhibit" must be text');
   if (![1, 2, 3].includes(raw.difficulty)) err('"difficulty" must be 1, 2 or 3');
   if (!Array.isArray(raw.options) || raw.options.some((o: unknown) => typeof o !== 'string')) {
     err('"options" must be a list of strings ([] for fill-in)');
@@ -46,7 +47,8 @@ export function validateQuestion(raw: any): string[] {
       break;
     case 'match': {
       const t = raw.matchTargets;
-      if (!Array.isArray(t) || t.length < n) err('"matchTargets" must have at least as many items as "options"');
+      // Targets may be reused (e.g. several protocols → "TCP"), so only require 2+ choices.
+      if (!Array.isArray(t) || t.length < 2) err('"matchTargets" must have at least 2 items');
       else if (!Array.isArray(raw.answer) || raw.answer.length !== n || !raw.answer.every((a: unknown) => isIndex(a, t.length)))
         err('"answer" must have one matchTargets index per option');
       break;

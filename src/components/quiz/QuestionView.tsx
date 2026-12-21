@@ -1,7 +1,7 @@
 // Renders any question type and collects the user's response.
 
 import React from 'react';
-import { TextInput, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { shuffle } from '../../lib/random';
 import { Question, TOPICS, UserResponse } from '../../lib/types';
@@ -56,6 +56,13 @@ export function QuestionView({ question: q, response, onChange, revealed }: Prop
         <Tag label={q.subtopic} color={colors.textSecondary} />
         {q.source === 'ai' && <Tag label="AI-made" icon="sparkles" color={colors.ai} />}
       </View>
+      {q.exhibit ? (
+        <ScrollView horizontal style={{ backgroundColor: colors.terminalBg, borderRadius: radius.md }} contentContainerStyle={{ padding: space.sm }} accessibilityLabel={`Exhibit: ${q.exhibit}`}>
+          <Txt variant="mono" color={colors.terminalText} selectable style={{ fontSize: 13, lineHeight: 18 }} maxFontSizeMultiplier={1.4}>
+            {q.exhibit}
+          </Txt>
+        </ScrollView>
+      ) : null}
       <Txt variant="title3" weight="600" accessibilityRole="header" style={{ lineHeight: 27 }}>
         {q.question}
       </Txt>
