@@ -221,3 +221,26 @@ describe('IPv6', () => {
     }
   });
 });
+
+import { binaryToIp, convertNumber, ipToBases, wildcardRange } from '../lib/convert';
+
+describe('toolbox conversions', () => {
+  it('converts between bases', () => {
+    expect(convertNumber('192', 'dec')).toEqual({ dec: '192', bin: '11000000', hex: '0xC0' });
+    expect(convertNumber('1010', 'bin')?.dec).toBe('10');
+    expect(convertNumber('ff', 'hex')?.dec).toBe('255');
+    expect(convertNumber('256', 'dec')?.bin).toBe('00000001 00000000');
+    expect(convertNumber('12a', 'dec')).toBeNull();
+    expect(convertNumber('2', 'bin')).toBeNull();
+  });
+  it('converts IP addresses', () => {
+    expect(ipToBases('192.168.1.10')?.bin).toBe('11000000.10101000.00000001.00001010');
+    expect(ipToBases('10.0.0.255')?.hex).toBe('0A.00.00.FF');
+    expect(binaryToIp('11000000.10101000.00000001.00001010')).toBe('192.168.1.10');
+  });
+  it('finds wildcard ranges', () => {
+    expect(wildcardRange('10.1.4.0', '0.0.3.255')).toEqual({ first: '10.1.4.0', last: '10.1.7.255', count: 1024 });
+    expect(wildcardRange('10.1.4.9', '0.0.0.0')).toEqual({ first: '10.1.4.9', last: '10.1.4.9', count: 1 });
+    expect(wildcardRange('10.1.4.0', '0.0.255.0')).toBeNull();
+  });
+});

@@ -1,0 +1,62 @@
+// Draws a lab's network diagram from node positions (0-100 grid).
+
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
+import type { Lab, NodeKind } from '../data/labs';
+import { useTheme } from '../hooks/useTheme';
+
+const ICON: Record<NodeKind, string> = { router: '🔁', switch: '🔀', pc: '💻', server: '🗄️', cloud: '☁️' };
+
+export function Topology({ topology, height = 220 }: { topology: Lab['topology']; height?: number }) {
+  const { colors } = useTheme();
+  const [width, setWidth] = useState(0);
+  const pos = (id: string) => {
+    const n = topology.nodes.find((x) => x.id === id)!;
+    return { x: (n.x / 100) * (width - 80) + 40, y: (n.y / 100) * (height - 60) + 26 };
+  };
+  const desc = `Network diagram: ${topology.links
+    .map((l) => `${topology.nodes.find((n) => n.id === l.a)?.label} to ${topology.nodes.find((n) => n.id === l.b)?.label}${l.label ? ` (${l.label})` : ''}`)
+    .join('; ')}`;
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessible accessibilityLabel={desc} style={{ height }}>
+      {width > 0 && (
+        <Svg width={width} height={height}>
+          {topology.links.map((l, i) => {
+            const a = pos(l.a);
+            const b = pos(l.b);
+            return (
+              <React.Fragment key={i}>
+                <Line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={colors.accent} strokeWidth={2.5} />
+                {l.label && (
+                  <SvgText x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 6} fontSize={10} fill={colors.textMuted} textAnchor="middle" fontWeight="600">
+                    {l.label}
+                  </SvgText>
+                )}
+              </React.Fragment>
+            );
+          })}
+          {topology.nodes.map((n) => {
+            const p = pos(n.id);
+            return (
+              <React.Fragment key={n.id}>
+                <Rect x={p.x - 24} y={p.y - 20} width={48} height={40} rx={12} fill={colors.card} stroke={colors.border} strokeWidth={1.5} />
+                <SvgText x={p.x} y={p.y + 7} fontSize={20} textAnchor="middle">
+                  {ICON[n.kind]}
+                </SvgText>
+                <SvgText x={p.x} y={p.y + 34} fontSize={12} fill={colors.text} textAnchor="middle" fontWeight="700">
+                  {n.label}
+                </SvgText>
+                {n.note && (
+                  <SvgText x={p.x} y={p.y + 47} fontSize={10} fill={colors.textMuted} textAnchor="middle">
+                    {n.note}
+                  </SvgText>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </Svg>
+      )}
+    </View>
+  );
+}
