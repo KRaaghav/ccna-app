@@ -33,7 +33,7 @@ export interface Colors {
   terminalInput: string;
   terminalError: string;
   overlay: string;
-  /** One color per exam section (1-6), for dots, rings and charts. */
+  /** One color per exam section (1-6), for dots, rings and charts — never for text. */
   topics: [string, string, string, string, string, string];
 }
 
@@ -63,7 +63,8 @@ export const light: Colors = {
   terminalInput: '#FFFFFF',
   terminalError: '#FF9D93',
   overlay: 'rgba(10, 12, 20, 0.45)',
-  topics: ['#2563EB', '#0F8A7E', '#B45309', '#BE185D', '#B91C1C', '#7C3AED'],
+  // Validated categorical palette (dataviz reference, slots 1-6). Always shown with a text label.
+  topics: ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300'],
 };
 
 export const dark: Colors = {
@@ -92,5 +93,5 @@ export const dark: Colors = {
   terminalInput: '#FFFFFF',
   terminalError: '#FF9D93',
   overlay: 'rgba(0, 0, 0, 0.6)',
-  topics: ['#60A5FA', '#2DD4BF', '#FBBF24', '#F472B6', '#F87171', '#A78BFA'],
+  topics: ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300'],
 };

@@ -7,6 +7,8 @@ export { Icon } from './Icon';
 export type { IconName } from './Icon';
 export { IconBadge, ListGroup, ListRow, SectionHeader } from './List';
 export { Pressy } from './Pressy';
+export { LineChart } from './LineChart';
+export type { Point } from './LineChart';
 export { ProgressBar, ProgressRing } from './Progress';
 export { Screen } from './Screen';
 export { formatClock, formatDuration, Row, StatTile } from './Stat';

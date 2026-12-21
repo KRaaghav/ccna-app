@@ -37,3 +37,15 @@ export function isDue(state: CardState | undefined, now = Date.now()): boolean {
 export function isLearned(state: CardState | undefined): boolean {
   return !!state && state.reps >= 2;
 }
+
+/** Short label for when a card would come back, e.g. "1m", "6d", "3w", "2mo". */
+export function intervalLabel(next: CardState, now = Date.now()): string {
+  const ms = Math.max(0, next.due - now);
+  const min = Math.round(ms / 60000);
+  if (min < 60) return `${Math.max(1, min)}m`;
+  const days = Math.round(ms / DAY_MS);
+  if (days < 1) return `${Math.round(min / 60)}h`;
+  if (days < 14) return `${days}d`;
+  if (days < 60) return `${Math.round(days / 7)}w`;
+  return `${Math.round(days / 30)}mo`;
+}

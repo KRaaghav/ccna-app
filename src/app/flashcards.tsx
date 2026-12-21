@@ -1,181 +1,212 @@
-// Swipe review. Right = "know it", left = "still learning". Tap to flip.
-// Buttons do the same thing for people who prefer tapping or use a screen reader.
+// Swipe review: right = "Know it", left = "Still learning", tap to flip.
+// The buttons do the same and show when the card will come back (Anki-style).
 
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, useWindowDimensions, View } from 'react-native';
-import { Button, Empty, ProgressBar, Row, Screen, Txt } from '../components/legacy';
+import React, { useEffect, useRef, useState } from 'react';
+import { PanResponder, useWindowDimensions, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { Button, EmptyState, Pressy, ProgressBar, Screen, SkeletonScreen, Txt } from '../components/ui';
 import { DECKS } from '../data/decks';
 import flashcards from '../data/flashcards.json';
 import { useHaptics } from '../hooks/useHaptics';
-import { useTheme } from '../hooks/useTheme';
 import { getCardStates, saveCardState } from '../lib/db';
-import { XP } from '../lib/scoring';
-import { isDue, newCardState, QUALITY, review } from '../lib/srs';
 import { shuffle } from '../lib/random';
+import { XP } from '../lib/scoring';
+import { intervalLabel, isDue, newCardState, QUALITY, review } from '../lib/srs';
 import { CardState, Flashcard, FlashDeck } from '../lib/types';
-import { radius, space } from '../lib/theme';
+import { radius, space, useTheme } from '../theme';
 
 const SESSION_MAX = 30;
-const SWIPE_THRESHOLD = 110;
-// Dragging updates `pan` from JS, so every animation on it uses the JS driver too
-// (mixing native and JS drivers on one value crashes).
+const SWIPE = 110;
 
 export default function FlashcardReview() {
   const { deck } = useLocalSearchParams<{ deck?: FlashDeck }>();
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const haptics = useHaptics();
+  const reduceMotion = useReducedMotion();
   const { width } = useWindowDimensions();
   const [queue, setQueue] = useState<Flashcard[] | null>(null);
   const [states, setStates] = useState<Map<string, CardState>>(new Map());
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(0);
   const [total, setTotal] = useState(0);
-  const [pan] = useState(() => new Animated.ValueXY());
+  const tx = useSharedValue(0);
+  const flip = useSharedValue(0);
 
   useEffect(() => {
     getCardStates(db).then((s) => {
       setStates(s);
-      const cards = (flashcards as Flashcard[]).filter((c) => (!deck || c.deck === deck) && isDue(s.get(c.id)));
-      const q = shuffle(cards).slice(0, SESSION_MAX);
+      const due = (flashcards as Flashcard[]).filter((c) => (!deck || c.deck === deck) && isDue(s.get(c.id)));
+      const q = shuffle(due).slice(0, SESSION_MAX);
       setQueue(q);
       setTotal(q.length);
     });
   }, [db, deck]);
 
   const card = queue?.[0];
-
-  // Refs so the PanResponder (created once) always sees the latest handler.
-  const gradeRef = useRef<(know: boolean) => void>(() => {});
+  const prev = card ? (states.get(card.id) ?? newCardState(card.id)) : null;
 
   const grade = async (know: boolean) => {
-    if (!card || !queue) return;
-    const prev = states.get(card.id) ?? newCardState(card.id);
+    if (!card || !queue || !prev) return;
     const next = review(prev, know ? QUALITY.KNOW : QUALITY.AGAIN);
     setStates(new Map(states).set(card.id, next));
     await saveCardState(db, next, XP.flashcard);
-    if (know) haptics.success();
-    else haptics.tap();
     // Missed cards go to the back of the queue so you see them again this session.
     const rest = queue.slice(1);
     setQueue(know ? rest : [...rest, card]);
     if (know) setDone((d) => d + 1);
     setFlipped(false);
-    pan.setValue({ x: 0, y: 0 });
+    flip.set(0);
+    tx.set(0);
   };
+
+  // Latest grade function for the gesture handlers, which are created once.
+  const gradeRef = useRef(grade);
   useEffect(() => {
     gradeRef.current = grade;
   });
-
   const widthRef = useRef(width);
   useEffect(() => {
     widthRef.current = width;
   }, [width]);
-
-  const fling = useCallback(
-    (know: boolean) => {
-      Animated.timing(pan, { toValue: { x: (know ? 1 : -1) * widthRef.current * 1.2, y: 0 }, duration: 200, useNativeDriver: false }).start(
-        () => gradeRef.current(know),
-      );
-    },
-    [pan],
-  );
+  // Slides the card off-screen, then grades it. Kept in a ref for the gesture handlers.
+  const flingRef = useRef<(know: boolean) => void>(() => {});
+  useEffect(() => {
+    flingRef.current = (know: boolean) => {
+      if (know) haptics.success();
+      else haptics.tap();
+      tx.set(withTiming((know ? 1 : -1) * widthRef.current * 1.3, { duration: 200 }));
+      setTimeout(() => gradeRef.current(know), 200);
+    };
+  }, [haptics, tx]);
 
   // The handlers only run during gestures; refs are read then, not during render.
   // eslint-disable-next-line react-hooks/refs
   const [responder] = useState(() =>
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy),
-      onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], { useNativeDriver: false }),
+      onPanResponderMove: (_, g) => tx.set(g.dx),
       onPanResponderRelease: (_, g) => {
-        if (g.dx > SWIPE_THRESHOLD) fling(true);
-        else if (g.dx < -SWIPE_THRESHOLD) fling(false);
-        else Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
+        if (g.dx > SWIPE) flingRef.current(true);
+        else if (g.dx < -SWIPE) flingRef.current(false);
+        else tx.set(withSpring(0));
       },
     }),
   );
 
-  const title = deck ? DECKS.find((d) => d.id === deck)?.title ?? 'Flashcards' : 'All due cards';
+  const toggleFlip = () => {
+    haptics.select();
+    const to = flipped ? 0 : 1;
+    setFlipped(!flipped);
+    flip.set(reduceMotion ? to : withTiming(to, { duration: 280 }));
+  };
 
-  if (!queue) return <Screen edges={[]}>{null}</Screen>;
+  const cardStyle = useAnimatedStyle(() => ({ transform: [{ translateX: tx.get() }, { rotate: `${tx.get() / 24}deg` }] }));
+  const frontStyle = useAnimatedStyle(() => ({ transform: [{ perspective: 1000 }, { rotateY: `${flip.get() * 180}deg` }] }));
+  const backStyle = useAnimatedStyle(() => ({ transform: [{ perspective: 1000 }, { rotateY: `${flip.get() * 180 + 180}deg` }] }));
+  const knowStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, tx.get() / SWIPE)) }));
+  const againStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, -tx.get() / SWIPE)) }));
 
-  if (!card) {
+  const title = deck ? (DECKS.find((d) => d.id === deck)?.title ?? 'Flashcards') : 'Due cards';
+
+  if (!queue) {
     return (
-      <Screen edges={[]}>
-        <Stack.Screen options={{ title }} />
-        <Empty
-          icon="🎉"
-          title={total ? 'Session complete!' : 'Nothing due right now'}
-          body={total ? `You reviewed ${total} card${total === 1 ? '' : 's'}. Come back later for more.` : 'Cards come back when they are due. Great job staying on top of it!'}
-        />
-        <Button title="Done" onPress={() => router.back()} />
+      <Screen>
+        <SkeletonScreen rows={2} />
       </Screen>
     );
   }
 
-  const rotate = pan.x.interpolate({ inputRange: [-width, 0, width], outputRange: ['-12deg', '0deg', '12deg'] });
-  const knowOpacity = pan.x.interpolate({ inputRange: [0, SWIPE_THRESHOLD], outputRange: [0, 1], extrapolate: 'clamp' });
-  const againOpacity = pan.x.interpolate({ inputRange: [-SWIPE_THRESHOLD, 0], outputRange: [1, 0], extrapolate: 'clamp' });
+  if (!card || !prev) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title }} />
+        <EmptyState
+          icon={total ? 'trophy' : 'checkCircle'}
+          title={total ? 'Session complete!' : 'Nothing due right now'}
+          body={total ? `You learned ${done} card${done === 1 ? '' : 's'}. New reviews will show up when they’re due.` : 'Cards come back when they’re due. Nice job staying on top of it.'}
+          actionLabel="Done"
+          onAction={() => router.back()}
+        />
+      </Screen>
+    );
+  }
+
+  const againLabel = intervalLabel(review(prev, QUALITY.AGAIN));
+  const knowLabel = intervalLabel(review(prev, QUALITY.KNOW));
+  const face = {
+    position: 'absolute' as const,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: radius.xl,
+    padding: space.xl,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: space.sm,
+    backfaceVisibility: 'hidden' as const,
+    borderWidth: 1,
+    borderColor: colors.border,
+  };
 
   return (
-    <Screen edges={['bottom']} scroll={false}>
+    <Screen
+      scroll={false}
+      footer={
+        <View style={{ flexDirection: 'row', gap: space.xs }}>
+          <Button title={`Still learning · ${againLabel}`} kind="secondary" onPress={() => flingRef.current(false)} style={{ flex: 1 }} haptic="none" />
+          <Button title={`Know it · ${knowLabel}`} onPress={() => flingRef.current(true)} style={{ flex: 1 }} haptic="none" />
+        </View>
+      }
+    >
       <Stack.Screen options={{ title }} />
       <View style={{ gap: 6 }}>
-        <Txt variant="caption" muted>
-          {done}/{total} learned this session • {queue.length} left
+        <Txt variant="footnote" tone="secondary" weight="600">
+          {done} OF {total} LEARNED · {queue.length} LEFT
         </Txt>
-        <ProgressBar value={total ? done / total : 0} height={6} />
+        <ProgressBar value={total ? done / total : 0} height={6} label="Session progress" />
       </View>
       <View style={{ flex: 1, justifyContent: 'center' }}>
-        <Animated.View
-          {...responder.panHandlers}
-          style={{ transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate }] }}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={flipped ? `Answer: ${card.back}` : `Question: ${card.front}. Tap to reveal the answer.`}
-            accessibilityHint="Swipe right if you know it, left if you're still learning"
-            onPress={() => {
-              setFlipped(!flipped);
-              haptics.tap();
-            }}
-            style={{
-              minHeight: 300,
-              backgroundColor: flipped ? colors.accentSoft : colors.card,
-              borderRadius: radius.lg,
-              borderWidth: 1,
-              borderColor: colors.border,
-              padding: space.xl,
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: space.md,
-            }}
+        <Animated.View {...responder.panHandlers} style={[{ height: 340 }, cardStyle]}>
+          <Pressy
+            onPress={toggleFlip}
+            pressScale={0.98}
+            accessibilityLabel={flipped ? `Answer: ${card.back}` : `Question: ${card.front}`}
+            accessibilityHint="Double tap to flip. Swipe right if you know it, left if you’re still learning."
+            style={{ flex: 1 }}
           >
-            <Txt variant="caption" muted>
-              {flipped ? 'ANSWER' : 'TAP TO FLIP'}
-            </Txt>
-            <Txt variant={flipped ? 'heading' : 'title'} center>
-              {flipped ? card.back : card.front}
-            </Txt>
-          </Pressable>
-          <Animated.View style={{ position: 'absolute', top: 16, left: 16, opacity: knowOpacity }}>
-            <Txt variant="heading" color={colors.success}>
-              KNOW IT ✓
+            <Animated.View style={[face, { backgroundColor: colors.surface }, frontStyle]}>
+              <Txt variant="footnote" tone="secondary" weight="600">
+                TAP TO FLIP
+              </Txt>
+              <Txt variant="title1" center>
+                {card.front}
+              </Txt>
+            </Animated.View>
+            <Animated.View style={[face, { backgroundColor: colors.accentSoft, borderColor: colors.accent }, backStyle]}>
+              <Txt variant="footnote" tone="accent" weight="600">
+                ANSWER
+              </Txt>
+              <Txt variant="title3" center>
+                {card.back}
+              </Txt>
+            </Animated.View>
+          </Pressy>
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: space.md, left: space.md, backgroundColor: colors.successSoft, borderRadius: radius.sm, paddingHorizontal: space.xs, paddingVertical: 4 }, knowStyle]}>
+            <Txt variant="headline" tone="success">
+              KNOW IT
             </Txt>
           </Animated.View>
-          <Animated.View style={{ position: 'absolute', top: 16, right: 16, opacity: againOpacity }}>
-            <Txt variant="heading" color={colors.danger}>
-              ↺ AGAIN
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: space.md, right: space.md, backgroundColor: colors.warningSoft, borderRadius: radius.sm, paddingHorizontal: space.xs, paddingVertical: 4 }, againStyle]}>
+            <Txt variant="headline" tone="warning">
+              STILL LEARNING
             </Txt>
           </Animated.View>
         </Animated.View>
       </View>
-      <Row>
-        <Button title="Still learning" kind="secondary" onPress={() => fling(false)} style={{ flex: 1 }} />
-        <Button title="Know it" onPress={() => fling(true)} style={{ flex: 1 }} />
-      </Row>
     </Screen>
   );
 }

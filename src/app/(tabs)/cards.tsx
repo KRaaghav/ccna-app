@@ -1,16 +1,25 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
 import { View } from 'react-native';
-import { Button, PressableCard, ProgressBar, Row, Screen, Txt } from '../../components/legacy';
+import Animated from 'react-native-reanimated';
+import { Button, Card, CardButton, Icon, IconBadge, IconName, ProgressBar, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
+import { DECKS } from '../../data/decks';
 import flashcards from '../../data/flashcards.json';
 import { useFocusLoad } from '../../hooks/useLoad';
-import { useTheme } from '../../hooks/useTheme';
 import { getCardStates } from '../../lib/db';
 import { isDue, isLearned } from '../../lib/srs';
-import { DECKS } from '../../data/decks';
 import { FlashDeck } from '../../lib/types';
+import { enter, space, useTheme } from '../../theme';
+
+const DECK_ICONS: Record<FlashDeck, IconName> = {
+  ports: 'server',
+  osi: 'grid',
+  commands: 'terminal',
+  acronyms: 'book',
+  ad: 'map',
+  terms: 'document',
+};
 
 export default function Cards() {
   const db = useSQLiteContext();
@@ -28,40 +37,51 @@ export default function Cards() {
   const all = stats();
 
   return (
-    <Screen>
-      <Txt variant="title" accessibilityRole="header">
-        Flashcards
-      </Txt>
-      <Txt muted>
-        Spaced repetition: cards you know come back less often, ones you miss come back soon.
-      </Txt>
-      <Button
-        title={all.due ? `Review all due (${all.due})` : 'All caught up! 🎉'}
-        disabled={!all.due}
-        onPress={() => router.push('/flashcards')}
-      />
-      {DECKS.map((d) => {
-        const s = stats(d.id);
-        return (
-          <PressableCard
-            key={d.id}
-            onPress={() => router.push({ pathname: '/flashcards', params: { deck: d.id } })}
-            accessibilityLabel={`${d.title}. ${s.due} due, ${s.learned} of ${s.total} learned`}
-          >
-            <Row>
-              <Txt style={{ fontSize: 26 }}>{d.icon}</Txt>
-              <View style={{ flex: 1 }}>
-                <Txt variant="label">{d.title}</Txt>
-                <Txt variant="caption" muted>
-                  {s.due} due • {s.learned}/{s.total} learned
+    <Screen tab title="Flashcards" subtitle={`${all.learned} OF ${all.total} LEARNED`}>
+      {!states ? (
+        <SkeletonScreen rows={6} />
+      ) : (
+        <>
+          <Animated.View entering={enter(0)}>
+            <Card style={{ gap: space.sm, padding: space.lg }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+                <Icon name="cards" solid color={colors.accent} />
+                <Txt variant="title3" style={{ flex: 1 }}>
+                  {all.due ? `${all.due} cards due` : 'All caught up!'}
                 </Txt>
               </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-            </Row>
-            <ProgressBar value={s.total ? s.learned / s.total : 0} height={6} />
-          </PressableCard>
-        );
-      })}
+              <Txt variant="footnote" tone="secondary">
+                Spaced repetition: cards you know come back less often, and cards you miss come back soon.
+              </Txt>
+              <Button title={all.due ? 'Review due cards' : 'Nothing due right now'} icon="play" disabled={!all.due} onPress={() => router.push('/flashcards')} />
+            </Card>
+          </Animated.View>
+          <SectionHeader title="Decks" />
+          {DECKS.map((d, i) => {
+            const s = stats(d.id);
+            return (
+              <Animated.View key={d.id} entering={enter(i + 1)}>
+                <CardButton
+                  onPress={() => router.push({ pathname: '/flashcards', params: { deck: d.id } })}
+                  accessibilityLabel={`${d.title}. ${s.due} due. ${s.learned} of ${s.total} learned.`}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                    <IconBadge name={DECK_ICONS[d.id]} color={colors.topics[i % 6]} />
+                    <View style={{ flex: 1 }}>
+                      <Txt variant="headline">{d.title}</Txt>
+                      <Txt variant="footnote" tone="secondary">
+                        {s.due} due · {s.learned}/{s.total} learned
+                      </Txt>
+                    </View>
+                    <Icon name="chevronRight" size={18} color={colors.textTertiary} />
+                  </View>
+                  <ProgressBar value={s.total ? s.learned / s.total : 0} height={6} color={colors.topics[i % 6]} label={`${d.title} learned`} />
+                </CardButton>
+              </Animated.View>
+            );
+          })}
+        </>
+      )}
     </Screen>
   );
 }

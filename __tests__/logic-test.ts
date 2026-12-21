@@ -11,7 +11,7 @@ import {
   weightedCounts,
   xpForAnswer,
 } from '../src/lib/scoring';
-import { DAY_MS, isDue, isLearned, newCardState, QUALITY, review } from '../src/lib/srs';
+import { DAY_MS, intervalLabel, isDue, isLearned, newCardState, QUALITY, review } from '../src/lib/srs';
 import { addDays, currentStreak, daysBetween, earnsFreeze, freezesToApply, longestStreak } from '../src/lib/streak';
 import { buildStudyPlan } from '../src/lib/studyPlan';
 import { Question, Topic } from '../src/lib/types';
@@ -223,5 +223,16 @@ describe('badges and plan', () => {
   it('handles an exam that is very close', () => {
     const plan = buildStudyPlan('2026-12-21', '2026-12-23', 10, zeroMastery);
     expect(plan.weeks).toHaveLength(1);
+  });
+});
+
+describe('interval labels', () => {
+  it('formats the time until the next review', () => {
+    const now = 0;
+    expect(intervalLabel({ cardId: 'c', ease: 2.5, interval: 0, reps: 0, due: 60_000 }, now)).toBe('1m');
+    expect(intervalLabel({ cardId: 'c', ease: 2.5, interval: 1, reps: 1, due: DAY_MS }, now)).toBe('1d');
+    expect(intervalLabel({ cardId: 'c', ease: 2.5, interval: 6, reps: 2, due: 6 * DAY_MS }, now)).toBe('6d');
+    expect(intervalLabel({ cardId: 'c', ease: 2.5, interval: 21, reps: 3, due: 21 * DAY_MS }, now)).toBe('3w');
+    expect(intervalLabel({ cardId: 'c', ease: 2.5, interval: 90, reps: 4, due: 90 * DAY_MS }, now)).toBe('3mo');
   });
 });

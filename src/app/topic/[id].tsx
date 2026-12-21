@@ -57,7 +57,7 @@ export default function TopicScreen() {
                 justifyContent: 'center',
               }}
             >
-              <Txt variant="subhead" weight="700" color={color}>
+              <Txt variant="subhead" weight="700">
                 {i + 1}
               </Txt>
             </View>

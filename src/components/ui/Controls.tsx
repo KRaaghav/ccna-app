@@ -85,7 +85,9 @@ export function Segmented<T extends string | number>({
   );
 }
 
+/** Small label. The color tints the background and the dot/icon; text stays in a text color for contrast. */
 export function Tag({ label, color, icon }: { label: string; color: string; icon?: IconName }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -99,8 +101,8 @@ export function Tag({ label, color, icon }: { label: string; color: string; icon
         backgroundColor: color + '1F',
       }}
     >
-      {icon && <Icon name={icon} size={13} color={color} />}
-      <Txt variant="caption" weight="600" color={color} maxFontSizeMultiplier={1.5}>
+      {icon ? <Icon name={icon} size={13} color={color} /> : <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color }} />}
+      <Txt variant="caption" weight="600" color={colors.text} maxFontSizeMultiplier={1.5}>
         {label}
       </Txt>
     </View>
