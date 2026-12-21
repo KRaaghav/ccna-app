@@ -1,0 +1,39 @@
+// SM-2 spaced repetition (the algorithm behind Anki/SuperMemo), simplified to
+// the two buttons the flashcard screen shows.
+
+import { CardState } from './types';
+
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Quality 0-5 from SM-2. The swipe UI uses KNOW = 4 and AGAIN = 1. */
+export const QUALITY = { AGAIN: 1, KNOW: 4 } as const;
+
+export function newCardState(cardId: string, now = Date.now()): CardState {
+  return { cardId, ease: 2.5, interval: 0, reps: 0, due: now };
+}
+
+/**
+ * Returns the card's next state after a review.
+ * - Fail (quality < 3): start over; show again in 1 minute (later in the same session).
+ * - Pass: 1 day, then 6 days, then interval × ease.
+ * Ease drifts up for easy answers, down for hard ones, but never below 1.3.
+ */
+export function review(state: CardState, quality: number, now = Date.now()): CardState {
+  const q = Math.max(0, Math.min(5, quality));
+  const ease = Math.max(1.3, state.ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+  if (q < 3) {
+    return { ...state, ease, reps: 0, interval: 0, due: now + 60 * 1000 };
+  }
+  const reps = state.reps + 1;
+  const interval = reps === 1 ? 1 : reps === 2 ? 6 : Math.round(state.interval * ease);
+  return { ...state, ease, reps, interval, due: now + interval * DAY_MS };
+}
+
+export function isDue(state: CardState | undefined, now = Date.now()): boolean {
+  return !state || state.due <= now;
+}
+
+/** A card counts as "learned" once it has survived a few reviews in a row. */
+export function isLearned(state: CardState | undefined): boolean {
+  return !!state && state.reps >= 2;
+}

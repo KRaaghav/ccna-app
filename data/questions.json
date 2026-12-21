@@ -1,0 +1,491 @@
+[
+  {
+    "id": "t1-001", "topic": 1, "subtopic": "OSI model", "type": "single", "difficulty": 1,
+    "question": "A switch builds its forwarding table from source MAC addresses. At which OSI layer does it mainly operate?",
+    "options": ["Layer 1 – Physical", "Layer 2 – Data Link", "Layer 3 – Network", "Layer 4 – Transport"],
+    "answer": 1,
+    "explanation": "Switches forward frames using MAC addresses, which belong to the Data Link layer (Layer 2). Routers use IP addresses at Layer 3.",
+    "source": "original"
+  },
+  {
+    "id": "t1-002", "topic": 1, "subtopic": "Switching", "type": "single", "difficulty": 1,
+    "question": "A switch receives a frame whose destination MAC is FFFF.FFFF.FFFF. What does it do?",
+    "options": ["Drops the frame", "Sends it only to the default gateway", "Floods it out every port in the same VLAN except the port it arrived on", "Sends it out every port on the switch, including other VLANs"],
+    "answer": 2,
+    "explanation": "FFFF.FFFF.FFFF is the broadcast MAC. Broadcasts are flooded within the VLAN (the broadcast domain) but never out the port they came in on, and never into other VLANs.",
+    "source": "original"
+  },
+  {
+    "id": "t1-003", "topic": 1, "subtopic": "TCP and UDP", "type": "multi", "difficulty": 1,
+    "question": "Which TWO statements describe UDP?",
+    "options": ["It is connectionless", "It does not retransmit lost segments", "It uses a three-way handshake", "It uses windowing for flow control"],
+    "answer": [0, 1],
+    "explanation": "UDP just sends datagrams: no handshake, no sequencing, no retransmission and no windowing. Those reliability features belong to TCP.",
+    "source": "original"
+  },
+  {
+    "id": "t1-004", "topic": 1, "subtopic": "TCP and UDP", "type": "order", "difficulty": 1,
+    "question": "Put the TCP three-way handshake messages in the order they are sent.",
+    "options": ["ACK", "SYN", "SYN-ACK"],
+    "answer": [1, 2, 0],
+    "explanation": "The client sends SYN, the server answers SYN-ACK, and the client confirms with ACK. Only then does data flow.",
+    "source": "original"
+  },
+  {
+    "id": "t1-005", "topic": 1, "subtopic": "Cabling", "type": "single", "difficulty": 2,
+    "question": "Auto-MDIX is disabled. Which copper cable correctly connects a PC's NIC to a switch access port?",
+    "options": ["Crossover", "Straight-through", "Rollover", "Serial DCE"],
+    "answer": 1,
+    "explanation": "Unlike devices (PC ↔ switch, router ↔ switch) use straight-through cables. Like devices (switch ↔ switch, PC ↔ PC) use crossover when auto-MDIX is off. Rollover is for the console port.",
+    "source": "original"
+  },
+  {
+    "id": "t1-006", "topic": 1, "subtopic": "IPv4 addressing", "type": "single", "difficulty": 2,
+    "question": "Which of these IPv4 addresses is a private (RFC 1918) address?",
+    "options": ["172.32.10.1", "192.169.1.1", "172.20.5.4", "11.0.0.1"],
+    "answer": 2,
+    "explanation": "The private ranges are 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0–172.31.255.255) and 192.168.0.0/16. 172.20.5.4 is inside 172.16.0.0/12; 172.32.x.x is just outside it.",
+    "source": "original"
+  },
+  {
+    "id": "t1-007", "topic": 1, "subtopic": "Subnetting", "type": "fill", "difficulty": 1,
+    "question": "How many usable host addresses are in a /26 subnet? (Type a number.)",
+    "options": [],
+    "answer": ["62"],
+    "explanation": "A /26 leaves 32 − 26 = 6 host bits. 2^6 = 64 addresses, minus the network and broadcast addresses = 62 usable hosts.",
+    "source": "original"
+  },
+  {
+    "id": "t1-008", "topic": 1, "subtopic": "IPv6", "type": "single", "difficulty": 1,
+    "question": "Which type of IPv6 address always starts with FE80::/10 and is only valid on the local link?",
+    "options": ["Global unicast", "Unique local", "Link-local", "Multicast"],
+    "answer": 2,
+    "explanation": "Link-local addresses (FE80::/10) are created automatically on every IPv6 interface and never routed off the link. Unique local is FC00::/7, multicast is FF00::/8.",
+    "source": "original"
+  },
+  {
+    "id": "t1-009", "topic": 1, "subtopic": "Devices", "type": "match", "difficulty": 1,
+    "question": "Match each device to the OSI layer it mainly works at.",
+    "options": ["Router", "Hub", "Switch"],
+    "matchTargets": ["Layer 1", "Layer 2", "Layer 3"],
+    "answer": [2, 0, 1],
+    "explanation": "A hub just repeats electrical signals (Layer 1). A switch forwards by MAC address (Layer 2). A router forwards by IP address (Layer 3).",
+    "source": "original"
+  },
+  {
+    "id": "t1-010", "topic": 1, "subtopic": "Wireless", "type": "single", "difficulty": 2,
+    "question": "In the 2.4 GHz band (US channels), which set of channels does not overlap?",
+    "options": ["1, 5, 9", "1, 6, 11", "2, 7, 12", "1, 4, 8, 11"],
+    "answer": 1,
+    "explanation": "Each 2.4 GHz channel is about 22 MHz wide but channels are only 5 MHz apart, so you need a gap of 5 channels. 1, 6 and 11 are the classic non-overlapping set.",
+    "source": "original"
+  },
+
+  {
+    "id": "t2-001", "topic": 2, "subtopic": "STP", "type": "single", "difficulty": 1,
+    "question": "Which protocol stops Layer 2 loops by putting redundant switch ports into a blocking state?",
+    "options": ["VTP", "STP", "CDP", "HSRP"],
+    "answer": 1,
+    "explanation": "Spanning Tree Protocol picks a loop-free tree and blocks the extra links. Without it, broadcasts would loop forever and cause a broadcast storm.",
+    "source": "original"
+  },
+  {
+    "id": "t2-002", "topic": 2, "subtopic": "Trunking", "type": "single", "difficulty": 1,
+    "question": "Unless you change it, which VLAN is the native (untagged) VLAN on an 802.1Q trunk?",
+    "options": ["VLAN 0", "VLAN 1", "VLAN 99", "VLAN 1002"],
+    "answer": 1,
+    "explanation": "By default the native VLAN is VLAN 1. Frames in the native VLAN cross the trunk without a tag. It's best practice to change it to an unused VLAN.",
+    "source": "original"
+  },
+  {
+    "id": "t2-003", "topic": 2, "subtopic": "STP", "type": "single", "difficulty": 2,
+    "question": "In Rapid PVST+, which port role is a ready-to-go backup path toward the root bridge, used if the root port fails?",
+    "options": ["Designated port", "Backup port", "Alternate port", "Edge port"],
+    "answer": 2,
+    "explanation": "An alternate port has a different path to the root and takes over quickly if the root port fails. A backup port is a backup for a designated port on the same shared segment.",
+    "source": "original"
+  },
+  {
+    "id": "t2-004", "topic": 2, "subtopic": "VLANs", "type": "multi", "difficulty": 1,
+    "question": "Which TWO interface commands make a port a static access port in VLAN 20?",
+    "options": ["switchport mode access", "switchport access vlan 20", "switchport trunk allowed vlan 20", "encapsulation dot1q 20"],
+    "answer": [0, 1],
+    "explanation": "'switchport mode access' stops trunk negotiation and 'switchport access vlan 20' puts the port in VLAN 20. 'encapsulation dot1q' is for router subinterfaces.",
+    "source": "original"
+  },
+  {
+    "id": "t2-005", "topic": 2, "subtopic": "EtherChannel", "type": "single", "difficulty": 1,
+    "question": "Which EtherChannel negotiation protocol is Cisco-proprietary?",
+    "options": ["LACP", "PAgP", "LLDP", "802.3ad"],
+    "answer": 1,
+    "explanation": "PAgP (modes desirable/auto) is Cisco-only. LACP (802.3ad, modes active/passive) is the open standard.",
+    "source": "original"
+  },
+  {
+    "id": "t2-006", "topic": 2, "subtopic": "EtherChannel", "type": "single", "difficulty": 2,
+    "question": "Which pair of channel-group modes will successfully form an EtherChannel?",
+    "options": ["passive / passive", "active / passive", "on / active", "auto / auto"],
+    "answer": 1,
+    "explanation": "With LACP, at least one side must be active. Passive/passive and auto/auto both wait for the other side, so nothing forms. 'on' does no negotiation, so it only works with 'on'.",
+    "source": "original"
+  },
+  {
+    "id": "t2-007", "topic": 2, "subtopic": "VLANs", "type": "fill", "difficulty": 1,
+    "question": "Which show command lists every VLAN with its name, status and assigned access ports in a compact table?",
+    "options": [],
+    "answer": ["show vlan brief", "sh vlan brief", "sh vlan br", "show vlan br"],
+    "explanation": "'show vlan brief' is the quickest way to check which access ports are in which VLAN. Trunk ports don't appear in this list.",
+    "source": "original"
+  },
+  {
+    "id": "t2-008", "topic": 2, "subtopic": "Wireless", "type": "single", "difficulty": 2,
+    "question": "Lightweight access points tunnel their control and data traffic to a wireless LAN controller using which protocol?",
+    "options": ["CAPWAP", "LWAPP-S", "RADIUS", "GRE"],
+    "answer": 0,
+    "explanation": "CAPWAP builds a control tunnel (UDP 5246) and a data tunnel (UDP 5247) between the AP and the WLC. This is the split-MAC architecture.",
+    "source": "original"
+  },
+  {
+    "id": "t2-009", "topic": 2, "subtopic": "STP", "type": "order", "difficulty": 2,
+    "question": "Put the classic 802.1D STP port states in the order a port moves through on its way to forwarding.",
+    "options": ["Learning", "Blocking", "Forwarding", "Listening"],
+    "answer": [1, 3, 0, 2],
+    "explanation": "Blocking → Listening (15 s forward delay) → Learning (another 15 s, builds the MAC table) → Forwarding. That delay is why RSTP was invented.",
+    "source": "original"
+  },
+  {
+    "id": "t2-010", "topic": 2, "subtopic": "Discovery protocols", "type": "single", "difficulty": 1,
+    "question": "Which neighbor-discovery protocol is a vendor-neutral standard (IEEE 802.1AB)?",
+    "options": ["CDP", "LLDP", "VTP", "DTP"],
+    "answer": 1,
+    "explanation": "LLDP works across vendors. CDP does the same job but is Cisco-proprietary and on by default on Cisco devices.",
+    "source": "original"
+  },
+
+  {
+    "id": "t3-001", "topic": 3, "subtopic": "Administrative distance", "type": "single", "difficulty": 1,
+    "question": "What is the default administrative distance of OSPF?",
+    "options": ["90", "100", "110", "120"],
+    "answer": 2,
+    "explanation": "OSPF = 110. EIGRP internal = 90, RIP = 120. A lower AD is more trusted when two sources know the same prefix.",
+    "source": "original"
+  },
+  {
+    "id": "t3-002", "topic": 3, "subtopic": "Route selection", "type": "single", "difficulty": 2,
+    "question": "A router has these routes: 10.1.0.0/16 via R-A, 10.1.1.0/24 via R-B, 0.0.0.0/0 via R-C. Where does it send a packet for 10.1.1.50?",
+    "options": ["R-A", "R-B", "R-C", "It load-balances across all three"],
+    "answer": 1,
+    "explanation": "The router always uses the longest prefix match. 10.1.1.50 matches all three routes, but /24 is the most specific, so R-B wins.",
+    "source": "original"
+  },
+  {
+    "id": "t3-003", "topic": 3, "subtopic": "Route selection", "type": "single", "difficulty": 2,
+    "question": "Same routing table: 10.1.0.0/16 via R-A, 10.1.1.0/24 via R-B, 0.0.0.0/0 via R-C. Where does a packet for 10.1.2.9 go?",
+    "options": ["R-A", "R-B", "R-C", "It is dropped"],
+    "answer": 0,
+    "explanation": "10.1.2.9 is not inside 10.1.1.0/24, but it is inside 10.1.0.0/16. That's more specific than the default route, so it goes to R-A.",
+    "source": "original"
+  },
+  {
+    "id": "t3-004", "topic": 3, "subtopic": "OSPF", "type": "single", "difficulty": 2,
+    "question": "No router-id command is configured. The router has Loopback0 1.1.1.1, Loopback1 2.2.2.2 and G0/0 192.168.1.1 (all up). What is the OSPF router ID?",
+    "options": ["1.1.1.1", "2.2.2.2", "192.168.1.1", "0.0.0.0"],
+    "answer": 1,
+    "explanation": "Order: manual router-id first, then the highest loopback IP, then the highest physical interface IP. Loopbacks beat physical interfaces even if the physical IP is higher.",
+    "source": "original"
+  },
+  {
+    "id": "t3-005", "topic": 3, "subtopic": "OSPF", "type": "multi", "difficulty": 2,
+    "question": "Which TWO values must match for two OSPF routers to become neighbors on a link?",
+    "options": ["Area ID", "Hello and dead timers", "Router ID", "OSPF process ID"],
+    "answer": [0, 1],
+    "explanation": "Area, hello/dead timers, subnet/mask, authentication and MTU must match. Router IDs must be different, and the process ID is only locally significant.",
+    "source": "original"
+  },
+  {
+    "id": "t3-006", "topic": 3, "subtopic": "Static routing", "type": "fill", "difficulty": 1,
+    "question": "Type the global config command for a default static route using next hop 203.0.113.1.",
+    "options": [],
+    "answer": ["ip route 0.0.0.0 0.0.0.0 203.0.113.1"],
+    "explanation": "'ip route <network> <mask> <next-hop>'. A default route uses 0.0.0.0 0.0.0.0 as the network and mask, so it matches every destination.",
+    "source": "original"
+  },
+  {
+    "id": "t3-007", "topic": 3, "subtopic": "Static routing", "type": "single", "difficulty": 2,
+    "question": "What makes a static route a 'floating' static route?",
+    "options": ["It uses an exit interface instead of a next hop", "Its administrative distance is set higher than the primary route's", "It points to Null0", "It is learned through redistribution"],
+    "answer": 1,
+    "explanation": "A floating static route has a higher AD (for example 'ip route ... 130') so it stays out of the routing table until the primary route (for example OSPF at 110) disappears.",
+    "source": "original"
+  },
+  {
+    "id": "t3-008", "topic": 3, "subtopic": "FHRP", "type": "single", "difficulty": 1,
+    "question": "Which first-hop redundancy protocol is Cisco-proprietary and uses one active and one standby router?",
+    "options": ["VRRP", "GLBP", "HSRP", "CARP"],
+    "answer": 2,
+    "explanation": "HSRP is Cisco's active/standby FHRP. VRRP is the open standard (master/backup). GLBP is Cisco's load-balancing FHRP.",
+    "source": "original"
+  },
+  {
+    "id": "t3-009", "topic": 3, "subtopic": "Administrative distance", "type": "match", "difficulty": 2,
+    "question": "Match each route source to its default administrative distance.",
+    "options": ["OSPF", "Static route", "RIP", "Directly connected", "eBGP"],
+    "matchTargets": ["0", "1", "20", "110", "120"],
+    "answer": [3, 1, 4, 0, 2],
+    "explanation": "Connected 0, static 1, eBGP 20, EIGRP 90, OSPF 110, RIP 120. Lower is more trusted.",
+    "source": "original"
+  },
+  {
+    "id": "t3-010", "topic": 3, "subtopic": "Routing table", "type": "single", "difficulty": 1,
+    "question": "In the routing table entry 'O 10.5.0.0/16 [110/20] via 10.0.0.2', what does [110/20] mean?",
+    "options": ["Metric 110, hop count 20", "Administrative distance 110, metric 20", "Process ID 110, area 20", "Cost 110, AD 20"],
+    "answer": 1,
+    "explanation": "The format is [administrative distance/metric]. 110 tells you it's OSPF and 20 is the OSPF cost to reach the network.",
+    "source": "original"
+  },
+
+  {
+    "id": "t4-001", "topic": 4, "subtopic": "NAT", "type": "single", "difficulty": 1,
+    "question": "What does PAT (NAT overload) let you do?",
+    "options": ["Give every inside host its own public IP", "Translate many inside hosts to one public IP using different port numbers", "Encrypt traffic leaving the network", "Translate IPv4 to IPv6"],
+    "answer": 1,
+    "explanation": "PAT tracks each session by source port, so hundreds of inside hosts can share one public address. It's what most home routers do.",
+    "source": "original"
+  },
+  {
+    "id": "t4-002", "topic": 4, "subtopic": "NAT", "type": "single", "difficulty": 2,
+    "question": "In NAT terminology, what is the 'inside local' address?",
+    "options": ["The private address of an inside host, as seen on the inside network", "The public address an inside host is translated to", "The address of an outside server as seen from the internet", "The router's loopback address"],
+    "answer": 0,
+    "explanation": "Inside local = your host's real (usually private) address. Inside global = the public address it is translated to. 'Local' means seen from the inside; 'global' means seen from the outside.",
+    "source": "original"
+  },
+  {
+    "id": "t4-003", "topic": 4, "subtopic": "DHCP", "type": "order", "difficulty": 1,
+    "question": "Put the four DHCP messages in order as a client gets an address.",
+    "options": ["Request", "Acknowledge", "Discover", "Offer"],
+    "answer": [2, 3, 0, 1],
+    "explanation": "DORA: Discover (client broadcast), Offer (server), Request (client accepts one offer), Acknowledge (server confirms the lease).",
+    "source": "original"
+  },
+  {
+    "id": "t4-004", "topic": 4, "subtopic": "DHCP", "type": "single", "difficulty": 1,
+    "question": "Clients in VLAN 10 need addresses from a DHCP server in a different subnet. Which command goes on the router's VLAN 10 interface?",
+    "options": ["ip dhcp pool", "ip helper-address <server-ip>", "ip dhcp snooping", "ip forward-protocol dhcp"],
+    "answer": 1,
+    "explanation": "DHCP Discover is a broadcast, and routers don't forward broadcasts. 'ip helper-address' turns it into a unicast to the server (a DHCP relay).",
+    "source": "original"
+  },
+  {
+    "id": "t4-005", "topic": 4, "subtopic": "NTP", "type": "single", "difficulty": 2,
+    "question": "What does a lower NTP stratum number mean?",
+    "options": ["The device is closer to an authoritative time source", "The clock is less accurate", "More hops away from the reference clock", "The device is an NTP client only"],
+    "answer": 0,
+    "explanation": "Stratum 0 is the reference clock (an atomic or GPS clock). Each hop away adds 1. Lower stratum means closer to the source, which is usually better.",
+    "source": "original"
+  },
+  {
+    "id": "t4-006", "topic": 4, "subtopic": "Syslog", "type": "multi", "difficulty": 2,
+    "question": "Which TWO syslog severity levels are MORE severe than Warning (level 4)?",
+    "options": ["Error (3)", "Critical (2)", "Notice (5)", "Informational (6)"],
+    "answer": [0, 1],
+    "explanation": "In syslog, a lower number is more severe: 0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notice, 6 Informational, 7 Debugging.",
+    "source": "original"
+  },
+  {
+    "id": "t4-007", "topic": 4, "subtopic": "Ports", "type": "fill", "difficulty": 1,
+    "question": "Which UDP port does TFTP use? (Type a number.)",
+    "options": [],
+    "answer": ["69"],
+    "explanation": "TFTP uses UDP 69. It has no login, which makes it simple for copying IOS images and configs, but it is not secure.",
+    "source": "original"
+  },
+  {
+    "id": "t4-008", "topic": 4, "subtopic": "QoS", "type": "single", "difficulty": 2,
+    "question": "Which DSCP per-hop behavior is normally used for voice traffic?",
+    "options": ["AF41", "CS1", "EF (DSCP 46)", "Default (DSCP 0)"],
+    "answer": 2,
+    "explanation": "Expedited Forwarding (DSCP 46) is meant for low-delay, low-jitter traffic such as voice. It usually goes into a priority (LLQ) queue.",
+    "source": "original"
+  },
+  {
+    "id": "t4-009", "topic": 4, "subtopic": "DNS", "type": "single", "difficulty": 1,
+    "question": "Which DNS record type maps a hostname to an IPv6 address?",
+    "options": ["A", "AAAA", "PTR", "MX"],
+    "answer": 1,
+    "explanation": "A records map names to IPv4 and AAAA (\"quad-A\") records map names to IPv6. PTR does the reverse lookup and MX points to mail servers.",
+    "source": "original"
+  },
+  {
+    "id": "t4-010", "topic": 4, "subtopic": "NAT", "type": "single", "difficulty": 2,
+    "question": "What does 'ip nat inside source list 1 interface g0/1 overload' configure?",
+    "options": ["Static NAT for one host", "Dynamic NAT using a pool", "PAT, using G0/1's address for hosts permitted by ACL 1", "NAT for traffic entering G0/1 from the internet"],
+    "answer": 2,
+    "explanation": "ACL 1 picks which inside hosts get translated, 'interface g0/1' uses that interface's IP as the public address, and 'overload' turns on port translation (PAT).",
+    "source": "original"
+  },
+
+  {
+    "id": "t5-001", "topic": 5, "subtopic": "ACLs", "type": "single", "difficulty": 1,
+    "question": "A standard IPv4 ACL can only match on which field?",
+    "options": ["Destination IP", "Source IP", "Protocol and port", "Source MAC"],
+    "answer": 1,
+    "explanation": "Standard ACLs (1–99, 1300–1999) check only the source IP address. Extended ACLs can also match the destination, protocol and ports.",
+    "source": "original"
+  },
+  {
+    "id": "t5-002", "topic": 5, "subtopic": "ACLs", "type": "single", "difficulty": 2,
+    "question": "Where should a standard ACL usually be applied?",
+    "options": ["As close to the source as possible", "As close to the destination as possible", "On every interface", "Only on the internet-facing interface"],
+    "answer": 1,
+    "explanation": "Standard ACLs only see the source. Placed near the source, they would block that host from everything. Place them near the destination; place extended ACLs near the source.",
+    "source": "original"
+  },
+  {
+    "id": "t5-003", "topic": 5, "subtopic": "ACLs", "type": "single", "difficulty": 1,
+    "question": "What happens to a packet that doesn't match any line of an applied ACL?",
+    "options": ["It is permitted", "It is denied by the implicit 'deny any' at the end", "It is logged and permitted", "It is sent to the CPU"],
+    "answer": 1,
+    "explanation": "Every ACL ends with an invisible 'deny any'. An ACL with only deny lines therefore blocks everything, so add a 'permit any' if you need one.",
+    "source": "original"
+  },
+  {
+    "id": "t5-004", "topic": 5, "subtopic": "Port security", "type": "multi", "difficulty": 2,
+    "question": "Which TWO port-security violation modes drop the offending frames but keep the port up?",
+    "options": ["protect", "restrict", "shutdown", "err-disable"],
+    "answer": [0, 1],
+    "explanation": "Protect silently drops frames. Restrict drops them and also logs and counts violations. Shutdown (the default) puts the port into err-disabled state.",
+    "source": "original"
+  },
+  {
+    "id": "t5-005", "topic": 5, "subtopic": "Wireless security", "type": "single", "difficulty": 2,
+    "question": "Which Wi-Fi security standard replaces the pre-shared key handshake with SAE (Simultaneous Authentication of Equals)?",
+    "options": ["WEP", "WPA", "WPA2", "WPA3"],
+    "answer": 3,
+    "explanation": "WPA3-Personal uses SAE, which protects against offline password-guessing attacks that work against WPA2-PSK.",
+    "source": "original"
+  },
+  {
+    "id": "t5-006", "topic": 5, "subtopic": "DHCP snooping", "type": "single", "difficulty": 2,
+    "question": "With DHCP snooping enabled, which switch port should be configured as trusted?",
+    "options": ["Every access port", "The uplink toward the legitimate DHCP server", "Ports connected to printers", "No ports; all are trusted by default"],
+    "answer": 1,
+    "explanation": "All ports are untrusted by default once snooping is on. Only ports leading to real DHCP servers should be trusted, so rogue servers on access ports can't hand out addresses.",
+    "source": "original"
+  },
+  {
+    "id": "t5-007", "topic": 5, "subtopic": "DAI", "type": "single", "difficulty": 3,
+    "question": "Dynamic ARP Inspection checks ARP packets against which table by default?",
+    "options": ["The MAC address table", "The DHCP snooping binding table", "The routing table", "The CAM overflow table"],
+    "answer": 1,
+    "explanation": "DAI compares the IP-to-MAC pairs in each ARP packet with the bindings DHCP snooping learned. A mismatch is dropped, which stops ARP spoofing.",
+    "source": "original"
+  },
+  {
+    "id": "t5-008", "topic": 5, "subtopic": "ACLs", "type": "fill", "difficulty": 1,
+    "question": "In an ACL, which keyword means the same as a wildcard mask of 0.0.0.0 (one exact address)?",
+    "options": [],
+    "answer": ["host"],
+    "explanation": "'host 10.1.1.5' equals '10.1.1.5 0.0.0.0'. Likewise 'any' equals '0.0.0.0 255.255.255.255'.",
+    "source": "original"
+  },
+  {
+    "id": "t5-009", "topic": 5, "subtopic": "AAA", "type": "match", "difficulty": 1,
+    "question": "Match each part of AAA to what it does.",
+    "options": ["Accounting", "Authentication", "Authorization"],
+    "matchTargets": ["Verifies who the user is", "Decides what the user is allowed to do", "Records what the user did"],
+    "answer": [2, 0, 1],
+    "explanation": "Authentication = who are you? Authorization = what can you do? Accounting = what did you do? RADIUS and TACACS+ servers handle AAA centrally.",
+    "source": "original"
+  },
+  {
+    "id": "t5-010", "topic": 5, "subtopic": "Device hardening", "type": "single", "difficulty": 1,
+    "question": "Which line (VTY) command allows remote logins only over SSH?",
+    "options": ["login local", "transport input ssh", "ip ssh version 2", "crypto key generate rsa"],
+    "answer": 1,
+    "explanation": "'transport input ssh' blocks Telnet on the VTY lines. You still need a hostname, domain name, RSA keys and local users for SSH to work.",
+    "source": "original"
+  },
+
+  {
+    "id": "t6-001", "topic": 6, "subtopic": "REST APIs", "type": "single", "difficulty": 1,
+    "question": "Which HTTP method does a REST API use to read data without changing it?",
+    "options": ["POST", "GET", "PUT", "DELETE"],
+    "answer": 1,
+    "explanation": "GET = read. POST = create, PUT/PATCH = update, DELETE = delete. This mapping is called CRUD.",
+    "source": "original"
+  },
+  {
+    "id": "t6-002", "topic": 6, "subtopic": "REST APIs", "type": "single", "difficulty": 1,
+    "question": "In CRUD terms, which HTTP method usually performs 'Create'?",
+    "options": ["GET", "POST", "PATCH", "HEAD"],
+    "answer": 1,
+    "explanation": "POST creates a new resource. Create = POST, Read = GET, Update = PUT/PATCH, Delete = DELETE.",
+    "source": "original"
+  },
+  {
+    "id": "t6-003", "topic": 6, "subtopic": "JSON", "type": "single", "difficulty": 2,
+    "question": "Which of these is valid JSON?",
+    "options": ["{'vlan': 10, 'name': 'Sales'}", "{\"vlan\": 10, \"name\": \"Sales\"}", "{vlan: 10, name: \"Sales\"}", "{\"vlan\" = 10, \"name\" = \"Sales\"}"],
+    "answer": 1,
+    "explanation": "JSON keys and strings need double quotes, and keys are separated from values by colons. Single quotes or unquoted keys are not valid JSON.",
+    "source": "original"
+  },
+  {
+    "id": "t6-004", "topic": 6, "subtopic": "Config management", "type": "single", "difficulty": 1,
+    "question": "Which configuration management tool is agentless and pushes changes over SSH?",
+    "options": ["Puppet", "Chef", "Ansible", "SaltStack (with minions)"],
+    "answer": 2,
+    "explanation": "Ansible needs nothing installed on the managed device: it connects over SSH and pushes changes. Puppet and Chef traditionally use agents that pull config.",
+    "source": "original"
+  },
+  {
+    "id": "t6-005", "topic": 6, "subtopic": "SDN", "type": "multi", "difficulty": 2,
+    "question": "Which TWO statements about controller-based networking are true?",
+    "options": ["Northbound APIs connect the controller to applications", "Southbound APIs connect the controller to network devices", "Each device runs a fully independent control plane", "Southbound APIs connect the controller to user scripts"],
+    "answer": [0, 1],
+    "explanation": "Think of the controller in the middle: apps and scripts talk to it from above (northbound, often REST), and it programs devices below (southbound, for example NETCONF or OpenFlow).",
+    "source": "original"
+  },
+  {
+    "id": "t6-006", "topic": 6, "subtopic": "Config management", "type": "single", "difficulty": 2,
+    "question": "Which tool describes desired state in files called 'manifests'?",
+    "options": ["Ansible", "Puppet", "Chef", "Terraform"],
+    "answer": 1,
+    "explanation": "Puppet uses manifests. Ansible uses playbooks (YAML) and Chef uses recipes and cookbooks.",
+    "source": "original"
+  },
+  {
+    "id": "t6-007", "topic": 6, "subtopic": "Data formats", "type": "fill", "difficulty": 1,
+    "question": "Ansible playbooks are written in which data format that relies on indentation instead of brackets?",
+    "options": [],
+    "answer": ["YAML", "yml"],
+    "explanation": "YAML uses indentation and dashes for lists. It is easier for people to read than JSON or XML.",
+    "source": "original"
+  },
+  {
+    "id": "t6-008", "topic": 6, "subtopic": "SDN", "type": "single", "difficulty": 2,
+    "question": "In a controller-based (SDN) design, which plane is centralized on the controller?",
+    "options": ["Data plane", "Control plane", "Management plane only", "Power plane"],
+    "answer": 1,
+    "explanation": "The controller makes the forwarding decisions (control plane) and devices just forward packets (data plane). In traditional networks, every box runs its own control plane.",
+    "source": "original"
+  },
+  {
+    "id": "t6-009", "topic": 6, "subtopic": "REST APIs", "type": "match", "difficulty": 2,
+    "question": "Match each HTTP status code to its meaning.",
+    "options": ["404", "200", "401", "201"],
+    "matchTargets": ["OK", "Created", "Unauthorized", "Not Found"],
+    "answer": [3, 0, 2, 1],
+    "explanation": "2xx = success (200 OK, 201 Created), 4xx = client error (401 Unauthorized, 403 Forbidden, 404 Not Found), 5xx = server error.",
+    "source": "original"
+  },
+  {
+    "id": "t6-010", "topic": 6, "subtopic": "JSON", "type": "single", "difficulty": 1,
+    "question": "In JSON, which characters wrap an array (an ordered list)?",
+    "options": ["{ }", "[ ]", "( )", "< >"],
+    "answer": 1,
+    "explanation": "Square brackets hold arrays like [10, 20, 30]. Curly braces hold objects (key/value pairs).",
+    "source": "original"
+  }
+]

@@ -1,0 +1,227 @@
+import { earnedBadgeIds, BadgeStats } from '../lib/badges';
+import { buildDailyChallenge, buildWeakQuiz, buildWeightedQuiz, weakestTopics } from '../lib/quizBuilder';
+import { seeded } from '../lib/random';
+import {
+  formatAnswer,
+  isCorrect,
+  levelInfo,
+  readinessScore,
+  topicBreakdown,
+  topicMastery,
+  weightedCounts,
+  xpForAnswer,
+} from '../lib/scoring';
+import { DAY_MS, isDue, isLearned, newCardState, QUALITY, review } from '../lib/srs';
+import { addDays, currentStreak, daysBetween, earnsFreeze, freezesToApply, longestStreak } from '../lib/streak';
+import { buildStudyPlan } from '../lib/studyPlan';
+import { Question, Topic } from '../lib/types';
+
+const q = (over: Partial<Question>): Question => ({
+  id: 'x',
+  topic: 1,
+  subtopic: 's',
+  type: 'single',
+  question: '?',
+  options: ['a', 'b', 'c', 'd'],
+  answer: 0,
+  explanation: '',
+  difficulty: 1,
+  source: 'original',
+  ...over,
+});
+
+const zeroMastery: Record<Topic, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+
+describe('isCorrect', () => {
+  it('grades single answer', () => {
+    expect(isCorrect(q({ answer: 2 }), 2)).toBe(true);
+    expect(isCorrect(q({ answer: 2 }), 1)).toBe(false);
+    expect(isCorrect(q({ answer: 2 }), null)).toBe(false);
+  });
+  it('grades multi answer regardless of order', () => {
+    const m = q({ type: 'multi', answer: [0, 3] });
+    expect(isCorrect(m, [3, 0])).toBe(true);
+    expect(isCorrect(m, [0])).toBe(false);
+    expect(isCorrect(m, [0, 1, 3])).toBe(false);
+  });
+  it('grades order and match exactly', () => {
+    const o = q({ type: 'order', answer: [2, 0, 1] });
+    expect(isCorrect(o, [2, 0, 1])).toBe(true);
+    expect(isCorrect(o, [0, 2, 1])).toBe(false);
+    const m = q({ type: 'match', options: ['a', 'b'], matchTargets: ['x', 'y'], answer: [1, 0] });
+    expect(isCorrect(m, [1, 0])).toBe(true);
+    expect(isCorrect(m, [0, 1])).toBe(false);
+  });
+  it('grades fill-in leniently on case and spaces', () => {
+    const f = q({ type: 'fill', answer: ['show ip route', 'sh ip route'] });
+    expect(isCorrect(f, ['  Show  IP route '])).toBe(true);
+    expect(isCorrect(f, ['sh ip route'])).toBe(true);
+    expect(isCorrect(f, ['show route'])).toBe(false);
+  });
+  it('formats answers', () => {
+    expect(formatAnswer(q({ answer: 1 }))).toBe('b');
+    expect(formatAnswer(q({ type: 'multi', answer: [0, 2] }))).toBe('a • c');
+    expect(formatAnswer(q({ type: 'match', options: ['a', 'b'], matchTargets: ['x', 'y'], answer: [1, 0] }))).toBe('a → y\nb → x');
+  });
+});
+
+describe('weights and breakdown', () => {
+  it('splits 100 questions exactly by the official weights', () => {
+    expect(weightedCounts(100)).toEqual({ 1: 20, 2: 20, 3: 25, 4: 10, 5: 15, 6: 10 });
+  });
+  it('always sums to the requested total', () => {
+    for (const n of [1, 7, 10, 25, 33, 50, 99]) {
+      expect(Object.values(weightedCounts(n)).reduce((a, b) => a + b, 0)).toBe(n);
+    }
+  });
+  it('breaks down by topic', () => {
+    expect(
+      topicBreakdown([
+        { topic: 1, correct: true },
+        { topic: 1, correct: false },
+        { topic: 3, correct: true },
+      ]),
+    ).toEqual([
+      { topic: 1, correct: 1, total: 2 },
+      { topic: 3, correct: 1, total: 1 },
+    ]);
+  });
+});
+
+describe('mastery, readiness, XP', () => {
+  it('needs volume before mastery is high', () => {
+    expect(topicMastery([])).toBe(0);
+    expect(topicMastery([true, true])).toBeCloseTo(0.1);
+    expect(topicMastery(Array(20).fill(true))).toBe(1);
+    expect(topicMastery([...Array(15).fill(true), ...Array(5).fill(false)])).toBe(0.75);
+  });
+  it('uses recent exams when available', () => {
+    expect(readinessScore([90], zeroMastery)).toBe(90);
+    expect(readinessScore([90, 80, 70], zeroMastery)).toBe(83);
+  });
+  it('caps readiness without a full exam', () => {
+    expect(readinessScore([], { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 })).toBe(70);
+    expect(readinessScore([], zeroMastery)).toBe(0);
+  });
+  it('levels up on a growing curve', () => {
+    expect(levelInfo(0)).toEqual({ level: 1, into: 0, needed: 100 });
+    expect(levelInfo(100)).toEqual({ level: 2, into: 0, needed: 150 });
+    expect(levelInfo(260)).toEqual({ level: 3, into: 10, needed: 200 });
+    expect(xpForAnswer(true, 3)).toBe(20);
+    expect(xpForAnswer(false, 3)).toBe(2);
+  });
+});
+
+describe('SM-2', () => {
+  const now = 1_000_000;
+  it('schedules 1 day, 6 days, then grows by ease', () => {
+    let s = newCardState('c', now);
+    expect(isDue(s, now)).toBe(true);
+    s = review(s, QUALITY.KNOW, now);
+    expect(s.interval).toBe(1);
+    expect(s.due).toBe(now + DAY_MS);
+    s = review(s, QUALITY.KNOW, now);
+    expect(s.interval).toBe(6);
+    expect(isLearned(s)).toBe(true);
+    s = review(s, QUALITY.KNOW, now);
+    expect(s.interval).toBe(Math.round(6 * s.ease));
+  });
+  it('resets on a miss and lowers ease, but never below 1.3', () => {
+    let s = review(review(newCardState('c', now), QUALITY.KNOW, now), QUALITY.KNOW, now);
+    s = review(s, QUALITY.AGAIN, now);
+    expect(s.reps).toBe(0);
+    expect(s.due).toBe(now + 60_000);
+    for (let i = 0; i < 20; i++) s = review(s, QUALITY.AGAIN, now);
+    expect(s.ease).toBe(1.3);
+  });
+});
+
+describe('streaks', () => {
+  const set = (...d: string[]) => new Set(d);
+  it('does date math across months', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+    expect(daysBetween('2026-12-25', '2027-01-01')).toBe(7);
+  });
+  it('counts a streak ending today or yesterday', () => {
+    expect(currentStreak(set('2026-12-19', '2026-12-20', '2026-12-21'), '2026-12-21')).toBe(3);
+    expect(currentStreak(set('2026-12-19', '2026-12-20'), '2026-12-21')).toBe(2);
+    expect(currentStreak(set('2026-12-18', '2026-12-19'), '2026-12-21')).toBe(0);
+  });
+  it('finds the longest streak', () => {
+    expect(longestStreak(set('2026-01-01', '2026-01-02', '2026-01-05', '2026-01-06', '2026-01-07'))).toBe(3);
+  });
+  it('applies freezes only when they cover the whole gap', () => {
+    const covered = set('2026-12-17', '2026-12-18');
+    expect(freezesToApply(covered, '2026-12-20', 1)).toEqual(['2026-12-19']);
+    expect(freezesToApply(covered, '2026-12-21', 1)).toEqual([]);
+    expect(freezesToApply(covered, '2026-12-21', 2)).toEqual(['2026-12-19', '2026-12-20']);
+    expect(freezesToApply(covered, '2026-12-19', 2)).toEqual([]);
+    expect(earnsFreeze(7)).toBe(true);
+    expect(earnsFreeze(8)).toBe(false);
+  });
+});
+
+describe('quiz builder', () => {
+  const pool: Question[] = [];
+  for (let t = 1; t <= 6; t++) for (let i = 0; i < 30; i++) pool.push(q({ id: `t${t}-${i}`, topic: t as Topic }));
+
+  it('builds a weighted exam with no duplicates', () => {
+    const exam = buildWeightedQuiz(pool, 100, seeded(1));
+    expect(exam).toHaveLength(100);
+    expect(new Set(exam.map((x) => x.id)).size).toBe(100);
+    expect(exam.filter((x) => x.topic === 3)).toHaveLength(25);
+  });
+
+  it('fills shortfalls from other topics', () => {
+    const small = pool.filter((x) => x.topic !== 3 || x.id.endsWith('-0'));
+    expect(buildWeightedQuiz(small, 100, seeded(2))).toHaveLength(100);
+  });
+
+  it('prioritises missed questions and weak topics', () => {
+    const mastery = { 1: 0.9, 2: 0.9, 3: 0.9, 4: 0.1, 5: 0.2, 6: 0.9 } as Record<Topic, number>;
+    expect(weakestTopics(mastery, 2)).toEqual([4, 5]);
+    const quiz = buildWeakQuiz(pool, [{ questionId: 't1-5', wrong: 3, right: 0 }], mastery, 10, seeded(3));
+    expect(quiz).toHaveLength(10);
+    expect(quiz.some((x) => x.id === 't1-5')).toBe(true);
+    expect(quiz.filter((x) => x.topic === 4 || x.topic === 5).length).toBe(9);
+  });
+
+  it('gives the same daily challenge all day, different tomorrow', () => {
+    const a = buildDailyChallenge(pool, '2026-12-21').map((x) => x.id);
+    expect(a).toHaveLength(5);
+    expect(buildDailyChallenge(pool, '2026-12-21').map((x) => x.id)).toEqual(a);
+    expect(buildDailyChallenge(pool, '2026-12-22').map((x) => x.id)).not.toEqual(a);
+  });
+});
+
+describe('badges and plan', () => {
+  it('awards badges from stats', () => {
+    const s: BadgeStats = {
+      questionsAnswered: 1,
+      fullExams: 1,
+      bestExamPercent: 70,
+      longestStreak: 7,
+      subnetsSolved: 100,
+      cardsLearned: 0,
+      labsCompleted: 0,
+      mastery: { ...zeroMastery, 3: 0.9 },
+      dailyChallenges: 0,
+      studyMinutes: 0,
+    };
+    expect(earnedBadgeIds(s).sort()).toEqual(['first-exam', 'first-q', 'master-3', 'streak-7', 'subnet-100']);
+  });
+
+  it('plans weeks up to the exam and focuses weak topics first', () => {
+    const plan = buildStudyPlan('2026-12-21', '2027-02-01', 6, { 1: 0.9, 2: 0.9, 3: 0.1, 4: 0.9, 5: 0.9, 6: 0.9 });
+    expect(plan.weeksLeft).toBe(6);
+    expect(plan.weeks).toHaveLength(6);
+    expect(plan.weeks[0].focus[0]).toBe(3);
+    expect(plan.weeks[5].tasks[0]).toMatch(/full exams/);
+  });
+
+  it('handles an exam that is very close', () => {
+    const plan = buildStudyPlan('2026-12-21', '2026-12-23', 10, zeroMastery);
+    expect(plan.weeks).toHaveLength(1);
+  });
+});
