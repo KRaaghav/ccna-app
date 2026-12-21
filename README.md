@@ -1,1 +1,190 @@
-# ccna-app
+# Uplink: CCNA study app
+
+A free, offline-first mobile app for passing the **Cisco CCNA 200-301**. It has quizzes weighted like the real exam, a subnetting trainer, spaced-repetition flashcards, a simulated Cisco IOS command line with guided labs, and an AI tutor.
+
+No ads, no paywall, no account.
+
+> **Disclaimer:** This app is not affiliated with or endorsed by Cisco. CCNA is a trademark of Cisco Systems.
+> All questions, flashcards and labs in this repo are original.
+
+---
+
+## Features
+
+| Area | What's included |
+|---|---|
+| **Practice** | Topic quizzes, mixed 10/25/50, a timed 100-question/120-minute exam weighted by topic, review mistakes, bookmarks, a weak-spot mode and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
+| **Subnet trainer** | Random IPv4 problems (network, broadcast, first/last host, host count, mask, wildcard), plus VLSM and IPv6 drills (shortening, expanding, EUI-64). Three difficulty levels, a timer, best times, and a step-by-step worked solution when you miss. |
+| **Flashcards** | SM-2 spaced repetition. Decks: ports, OSI/TCP-IP, show commands, acronyms, administrative distance and key terms. Swipe right if you know it, left if you're still learning. |
+| **Progress** | Mastery rings per topic, an accuracy chart, a readiness score, stats and badges. |
+| **Habits** | Daily goal, XP and levels, streaks with streak freezes, badges, a study plan built from your exam date, a Pomodoro timer and a daily reminder. |
+| **IOS simulator** | Router and switch CLI with abbreviations, `?` help, tab-complete, history and `show` commands. |
+| **Guided labs** | 11 labs with topology diagrams and live auto-checks: VLANs and trunking, inter-VLAN routing, static and floating routes, OSPF, standard and extended ACLs, NAT/PAT, DHCP, port security, SSH and EtherChannel. |
+| **Toolbox** | Subnet calculator, binary/decimal/hex converter, wildcard calculator, port lookup, AD table and a searchable cheat sheet. |
+| **AI tutor** | "Explain this" on every question, a CCNA-only chat with an "explain like I'm 15" option, AI-generated questions for weak topics, and a lab coach that gives hints. Limited to about 20 requests per day. |
+| **Your data** | Export and import a backup file, and import your own question files. |
+
+---
+
+## 1. Run it on your iPhone
+
+You need a Mac with [Node.js](https://nodejs.org) 22 or newer, and the **Expo Go** app on your iPhone (from the App Store).
+
+```bash
+git clone https://github.com/KRaaghav/ccna-app.git
+cd ccna-app
+npm install
+npx expo start
+```
+
+**What you should see:** a QR code in the terminal. Open the iPhone **Camera**, point it at the QR code and tap the banner. Expo Go opens Uplink, and the first launch shows the welcome screens.
+
+If the phone can't connect, make sure it's on the same Wi-Fi as your Mac, or run `npx expo start --tunnel`.
+
+Expo Go has to support the same Expo SDK version as this project (SDK 58). If it says the project is incompatible, update Expo Go from the App Store.
+
+### Run the tests
+
+```bash
+npm test            # 101 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab
+npm run typecheck   # TypeScript
+npx expo lint       # ESLint
+```
+
+---
+
+## 2. Project layout
+
+```
+app/            Screens. Expo Router turns every file into a screen.
+  (tabs)/       Home, Practice, Lab, Cards, Progress
+  quiz.tsx      Runs every quiz mode
+  labs/ toolbox/ ...
+components/     Reusable UI: cards, buttons, QuestionView, Terminal, Topology, charts
+data/           questions.json, flashcards.json, labs.ts, reference tables
+lib/            Pure logic, all unit-tested
+  subnet.ts       IPv4/IPv6 math and problem generators
+  srs.ts          SM-2 spaced repetition
+  scoring.ts      Grading, weights, mastery, readiness, XP
+  streak.ts       Streaks and freezes
+  quizBuilder.ts  Weighted exams, weak-spot quizzes, daily challenge
+  studyPlan.ts    Week-by-week plan
+  ios/            The IOS simulator (parser, commands, show output, lab checks)
+  db.ts           All SQLite access
+  ai.ts           Client for the AI proxy
+hooks/          useSettings, useTheme, useHaptics, useFocusLoad
+backend/        Cloudflare Worker AI proxy (holds the API key)
+__tests__/      Jest tests
+docs/           Privacy policy page and launch checklist
+```
+
+**Storage:** questions and progress are stored in SQLite (`expo-sqlite`), and settings in AsyncStorage. Everything stays on the phone. The only network calls are the AI features.
+
+---
+
+## 3. Adding your own questions
+
+There are two ways to add questions:
+
+- **Bundle them with the app:** add them to `data/questions.json`. The app copies this file into its database on every launch, so changes show up after a reload.
+- **Import a file on the phone:** go to **Settings → Import questions (JSON)** and pick a `.json` file. Invalid questions are skipped, and the app tells you why.
+
+A file can be a plain list `[ ... ]` or `{ "questions": [ ... ] }`. Run `npm test` after editing `questions.json`. One test checks every bundled question.
+
+### Fields
+
+| Field | Required | Notes |
+|---|---|---|
+| `id` | yes | Unique text, e.g. `"t3-ospf-012"`. Reusing an id overwrites that question. |
+| `topic` | yes | `1` Network Fundamentals, `2` Network Access, `3` IP Connectivity, `4` IP Services, `5` Security Fundamentals, `6` Automation & Programmability |
+| `subtopic` | yes | Short label, e.g. `"OSPF"` |
+| `type` | yes | `"single"`, `"multi"`, `"order"`, `"match"` or `"fill"` |
+| `question` | yes | The question text |
+| `options` | yes | A list of strings (`[]` for fill-in) |
+| `matchTargets` | match only | The right-hand column |
+| `answer` | yes | Depends on the type (see below). **Indexes start at 0.** |
+| `explanation` | yes | Shown after answering |
+| `difficulty` | yes | `1`, `2` or `3` |
+| `source` | no | `"original"` (default) or `"ai"` |
+
+### `answer` for each type
+
+```jsonc
+// single: index of the right option
+{ "type": "single", "options": ["90", "110", "120"], "answer": 1 }
+
+// multi: every right index
+{ "type": "multi", "options": ["A", "B", "C", "D"], "answer": [0, 2] }
+
+// order: option indexes in the correct order
+{ "type": "order", "options": ["ACK", "SYN", "SYN-ACK"], "answer": [1, 2, 0] }
+
+// match: for each option, the index of its partner in matchTargets
+{ "type": "match", "options": ["Router", "Hub"], "matchTargets": ["Layer 1", "Layer 3"], "answer": [1, 0] }
+
+// fill: every accepted answer (case and extra spaces are ignored)
+{ "type": "fill", "options": [], "answer": ["show vlan brief", "sh vlan br"] }
+```
+
+A complete example:
+
+```json
+{
+  "id": "t3-101",
+  "topic": 3,
+  "subtopic": "OSPF",
+  "type": "single",
+  "question": "Which OSPF state means two routers are fully adjacent?",
+  "options": ["2-Way", "ExStart", "Full", "Loading"],
+  "answer": 2,
+  "explanation": "Full means the databases are synchronized. 2-Way is normal between DROTHERs.",
+  "difficulty": 1,
+  "source": "original"
+}
+```
+
+**Keep it original.** Don't copy questions from Boson, Jeremy's IT Lab, Cisco, Pocket Prep or any other paid or copyrighted source.
+
+---
+
+## 4. Deploy the AI backend (free)
+
+The app never contains an API key. It talks to a small **Cloudflare Worker** in `backend/`. The Worker keeps your Anthropic key as a secret, builds every prompt itself, and limits each install to about 20 AI requests per day.
+
+1. Create a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and an [Anthropic API key](https://console.anthropic.com).
+2. In a terminal:
+   ```bash
+   cd backend
+   npm install
+   npx wrangler login                          # opens the browser
+   npx wrangler kv namespace create RATE_LIMIT # copy the "id" it prints
+   ```
+3. Paste that id into `backend/wrangler.toml`, replacing `REPLACE_WITH_YOUR_KV_NAMESPACE_ID`.
+4. Store your key as a secret. It is never written to a file:
+   ```bash
+   npx wrangler secret put ANTHROPIC_API_KEY   # paste the key when asked
+   npx wrangler deploy
+   ```
+   **What you should see:** a URL like `https://uplink-ai-proxy.<you>.workers.dev`. Opening it in a browser shows `{"ok":true,...}`.
+5. Back in the project root, create `.env`. It's git-ignored, so it never gets committed:
+   ```bash
+   cp .env.example .env
+   # then set EXPO_PUBLIC_AI_URL=https://uplink-ai-proxy.<you>.workers.dev
+   ```
+6. Restart `npx expo start`. "Explain this", the tutor, AI practice and the lab coach now work.
+
+**Limits and cost:** `DAILY_LIMIT` (per install, default 20) and `GLOBAL_DAILY_LIMIT` (whole app, default 2000) are set in `wrangler.toml`. The global cap protects your bill. The model is `claude-haiku-5-5`, which is cheap and fast. Set a monthly spend limit in the Anthropic console too.
+
+**Free tier note:** Cloudflare's free KV tier allows 1,000 writes a day. Each AI request uses 2 writes, so the free tier supports about 500 AI requests a day. The paid Workers plan ($5/month) removes this cap.
+
+**Local backend testing:** copy `backend/.dev.vars.example` to `backend/.dev.vars` (git-ignored), add your key, then run `npm run dev` inside `backend/`.
+
+---
+
+## 5. Publishing
+
+See [`docs/launch.md`](docs/launch.md) for the full checklist: EAS builds, store accounts, screenshots, the privacy policy URL and store listing text.
+
+## Privacy
+
+There's no account, no analytics and no ads. Progress never leaves the phone unless you export it. AI requests send only the question text and answers, your chat message or your lab config, plus a random install ID used for the daily limit. Full policy: [`docs/privacy.html`](docs/privacy.html).
