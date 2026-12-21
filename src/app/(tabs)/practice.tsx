@@ -1,143 +1,165 @@
-import { Ionicons } from '@expo/vector-icons';
+// Study tab: the full mock exam, quick practice modes, and the 6 exam sections.
+
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import React from 'react';
+import React, { useState } from 'react';
 import { Alert, View } from 'react-native';
-import { Chip, PressableCard, ProgressBar, Row, Screen, SectionTitle, Txt } from '../../components/legacy';
+import Animated from 'react-native-reanimated';
+import {
+  Button,
+  Card,
+  CardButton,
+  Icon,
+  IconBadge,
+  ListGroup,
+  ListRow,
+  ProgressBar,
+  Screen,
+  SectionHeader,
+  Segmented,
+  SkeletonScreen,
+  Txt,
+} from '../../components/ui';
+import { SECTIONS, topicsForSection } from '../../data/blueprint';
 import { useFocusLoad } from '../../hooks/useLoad';
-import { useTheme } from '../../hooks/useTheme';
-import { getBookmarkIds, getMastery, getMistakeIds, questionCounts } from '../../lib/db';
-import { QuizMode, Topic, TOPIC_IDS, TOPICS } from '../../lib/types';
-import { topicColors } from '../../lib/theme';
+import { getBestByRef, getBookmarkIds, getMastery, getMistakeIds, getSessions, questionCounts } from '../../lib/db';
+import { EXAM, SECTION_EXAM } from '../../lib/quizSession';
+import { QuizMode } from '../../lib/types';
+import { enter, space, topicColor, useTheme } from '../../theme';
 
-const start = (mode: QuizMode, extra: Record<string, string> = {}) =>
-  router.push({ pathname: '/quiz', params: { mode, ...extra } });
+const start = (mode: QuizMode, extra: Record<string, string> = {}) => router.push({ pathname: '/quiz', params: { mode, ...extra } });
 
-function ModeCard({
-  icon,
-  title,
-  body,
-  onPress,
-  color,
-}: {
-  icon: React.ComponentProps<typeof Ionicons>['name'];
-  title: string;
-  body: string;
-  onPress: () => void;
-  color?: string;
-}) {
-  const { colors } = useTheme();
-  return (
-    <PressableCard onPress={onPress} accessibilityLabel={`${title}. ${body}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-      <View
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: 14,
-          backgroundColor: colors.accentSoft,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Ionicons name={icon} size={22} color={color ?? colors.accent} />
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Txt variant="label">{title}</Txt>
-        <Txt variant="caption" muted>
-          {body}
-        </Txt>
-      </View>
-      <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-    </PressableCard>
-  );
-}
-
-export default function Practice() {
+export default function Study() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
-  const [mixedCount, setMixedCount] = React.useState(10);
-  const { data } = useFocusLoad(async () => ({
-    counts: await questionCounts(db),
-    mastery: await getMastery(db),
-    mistakes: (await getMistakeIds(db)).length,
-    bookmarks: (await getBookmarkIds(db)).length,
-  }));
+  const [mixedCount, setMixedCount] = useState(10);
+  const { data } = useFocusLoad(async () => {
+    const [counts, mastery, mistakes, bookmarks, quick, mocks] = await Promise.all([
+      questionCounts(db),
+      getMastery(db),
+      getMistakeIds(db),
+      getBookmarkIds(db),
+      getBestByRef(db, 'quick'),
+      getSessions(db, 'exam', 1),
+    ]);
+    return { counts, mastery, mistakes: mistakes.length, bookmarks: bookmarks.length, quick, lastMock: mocks[0] };
+  });
 
-  const total = data ? Object.values(data.counts).reduce((a, b) => a + b, 0) : 0;
+  if (!data) {
+    return (
+      <Screen tab title="Study">
+        <SkeletonScreen rows={5} />
+      </Screen>
+    );
+  }
+
+  const total = Object.values(data.counts).reduce((a, b) => a + b, 0);
+  const lastMockPct = data.lastMock ? Math.round((data.lastMock.correct / data.lastMock.total) * 100) : null;
 
   return (
-    <Screen>
-      <Txt variant="title" accessibilityRole="header">
-        Practice
+    <Screen tab title="Study" subtitle={`${total} QUESTIONS`}>
+      <Animated.View entering={enter(0)}>
+        <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent, gap: space.sm, padding: space.lg }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+            <Icon name="trophy" solid color={colors.onAccent} />
+            <Txt variant="headline" color={colors.onAccent}>
+              Full mock exam
+            </Txt>
+          </View>
+          <Txt variant="callout" color={colors.onAccent}>
+            {EXAM.count} questions in {EXAM.seconds / 60} minutes, weighted like the real CCNA. Answers are revealed at the end.
+          </Txt>
+          {lastMockPct !== null && (
+            <Txt variant="footnote" color={colors.onAccent} weight="600">
+              Last score: {lastMockPct}%
+            </Txt>
+          )}
+          <Button
+            title="Start mock exam"
+            kind="secondary"
+            style={{ backgroundColor: colors.onAccent }}
+            onPress={() =>
+              Alert.alert('Start the full mock exam?', `You’ll have ${EXAM.seconds / 60} minutes for ${EXAM.count} questions. Like the real exam, you can’t go back.`, [
+                { text: 'Not now', style: 'cancel' },
+                { text: 'Start', onPress: () => start('exam') },
+              ])
+            }
+          />
+        </Card>
+      </Animated.View>
+
+      <SectionHeader title="Quick practice" />
+      <Animated.View entering={enter(1)}>
+        <Card style={{ gap: space.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <IconBadge name="swap" />
+            <View style={{ flex: 1 }}>
+              <Txt variant="headline">Mixed quiz</Txt>
+              <Txt variant="footnote" tone="secondary">
+                Every section, weighted like the exam
+              </Txt>
+            </View>
+          </View>
+          <Segmented
+            label="Number of questions"
+            value={mixedCount}
+            onChange={setMixedCount}
+            options={[10, 25, 50].map((n) => ({ value: n, label: `${n} questions` }))}
+          />
+          <Button title={`Start ${mixedCount}-question quiz`} kind="secondary" onPress={() => start('mixed', { count: String(mixedCount) })} />
+        </Card>
+      </Animated.View>
+      <Animated.View entering={enter(2)}>
+        <ListGroup>
+          <ListRow icon="bolt" iconColor={colors.warning} title="Weak spots" subtitle="Your lowest topics and most-missed questions" onPress={() => start('weak')} />
+          <ListRow
+            icon="refresh"
+            iconColor={colors.danger}
+            title="Review mistakes"
+            subtitle={data.mistakes ? `${data.mistakes} question${data.mistakes === 1 ? '' : 's'} to fix` : 'Nothing to review yet'}
+            onPress={() => start('mistakes', { count: '25' })}
+          />
+          <ListRow
+            icon="bookmark"
+            title="Bookmarked"
+            subtitle={data.bookmarks ? `${data.bookmarks} saved` : 'Save questions to see them here'}
+            onPress={() => start('bookmarks')}
+          />
+          <ListRow icon="sparkles" iconColor={colors.ai} title="AI practice" subtitle="Fresh AI-made questions for weak topics" onPress={() => router.push('/ai-practice')} />
+        </ListGroup>
+      </Animated.View>
+
+      <SectionHeader title="Exam sections" />
+      {SECTIONS.map((s, i) => {
+        const topics = topicsForSection(s.id);
+        const checked = topics.filter((t) => (data.quick[t.id] ?? 0) >= 0.8).length;
+        const color = topicColor(colors, s.id);
+        return (
+          <Animated.View key={s.id} entering={enter(i + 3)}>
+            <CardButton
+              onPress={() => router.push({ pathname: '/section/[id]', params: { id: String(s.id) } })}
+              accessibilityLabel={`Section ${s.id}, ${s.title}, ${Math.round(s.weight * 100)} percent of the exam. ${Math.round(data.mastery[s.id] * 100)} percent mastery. ${checked} of ${topics.length} topics checked.`}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <IconBadge name={s.icon} color={color} size={40} />
+                <View style={{ flex: 1 }}>
+                  <Txt variant="headline">
+                    {s.id}. {s.title}
+                  </Txt>
+                  <Txt variant="footnote" tone="secondary">
+                    {Math.round(s.weight * 100)}% of exam · {data.counts[s.id]} questions · {checked}/{topics.length} topics checked
+                  </Txt>
+                </View>
+                <Icon name="chevronRight" size={18} color={colors.textTertiary} />
+              </View>
+              <ProgressBar value={data.mastery[s.id]} color={color} height={6} label={`${s.title} mastery`} />
+            </CardButton>
+          </Animated.View>
+        );
+      })}
+      <Txt variant="footnote" tone="secondary" center>
+        Each section has a {SECTION_EXAM.count}-question practice exam and a quick check for every topic.
       </Txt>
-      <Txt muted>{total} questions in your bank</Txt>
-
-      <SectionTitle>Quizzes</SectionTitle>
-      <PressableCard onPress={() => start('mixed', { count: String(mixedCount) })} accessibilityLabel={`Mixed quiz, ${mixedCount} questions`}>
-        <Row>
-          <Ionicons name="shuffle" size={22} color={colors.accent} />
-          <Txt variant="label" style={{ flex: 1 }}>
-            Mixed quiz
-          </Txt>
-          <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-        </Row>
-        <Txt variant="caption" muted>
-          Questions from every topic, weighted like the real exam
-        </Txt>
-        <Row>
-          {[10, 25, 50].map((n) => (
-            <Chip key={n} label={`${n}`} selected={mixedCount === n} onPress={() => setMixedCount(n)} />
-          ))}
-        </Row>
-      </PressableCard>
-      <ModeCard
-        icon="timer"
-        title="Full exam"
-        body="100 questions • 120 minutes • no hints until the end"
-        onPress={() =>
-          Alert.alert('Start a full exam?', 'You have 120 minutes for 100 questions. Like the real exam, you can’t go back to earlier questions.', [
-            { text: 'Not now', style: 'cancel' },
-            { text: 'Start', onPress: () => start('exam') },
-          ])
-        }
-      />
-      <ModeCard icon="flash" title="Weak-spot mode" body="Built from your lowest topics and most-missed questions" onPress={() => start('weak')} />
-      <ModeCard
-        icon="refresh"
-        title="Review mistakes"
-        body={data?.mistakes ? `${data.mistakes} question${data.mistakes === 1 ? '' : 's'} to fix` : 'Nothing to review yet'}
-        onPress={() => start('mistakes', { count: '25' })}
-      />
-      <ModeCard
-        icon="bookmark"
-        title="Bookmarked only"
-        body={data?.bookmarks ? `${data.bookmarks} saved` : 'Bookmark questions to see them here'}
-        onPress={() => start('bookmarks')}
-      />
-      <ModeCard icon="sparkles" color={colors.ai} title="AI practice" body="Fresh AI-made questions for your weak topics" onPress={() => router.push('/ai-practice')} />
-
-      <SectionTitle>By topic</SectionTitle>
-      {TOPIC_IDS.map((t: Topic) => (
-        <PressableCard
-          key={t}
-          onPress={() => start('topic', { topic: String(t), count: '10' })}
-          accessibilityLabel={`${TOPICS[t].name}, ${Math.round((data?.mastery[t] ?? 0) * 100)} percent mastery`}
-        >
-          <Row>
-            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: topicColors[t - 1] }} />
-            <Txt variant="label" style={{ flex: 1 }}>
-              {t}. {TOPICS[t].name}
-            </Txt>
-            <Txt variant="caption" muted>
-              {Math.round(TOPICS[t].weight * 100)}% of exam
-            </Txt>
-          </Row>
-          <ProgressBar value={data?.mastery[t] ?? 0} color={topicColors[t - 1]} height={6} />
-          <Txt variant="caption" muted>
-            {data?.counts[t] ?? 0} questions • {Math.round((data?.mastery[t] ?? 0) * 100)}% mastery
-          </Txt>
-        </PressableCard>
-      ))}
     </Screen>
   );
 }

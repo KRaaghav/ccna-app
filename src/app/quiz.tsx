@@ -2,29 +2,24 @@
 
 import { router, Stack, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
+import Animated, { FadeIn, SlideInRight } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Feedback } from '../components/Feedback';
-import { initialResponse, isComplete, QuestionView } from '../components/QuestionView';
-import { Button, Card, Empty, ProgressBar, Row, Txt } from '../components/legacy';
+import { AnswerFeedback } from '../components/quiz/AnswerFeedback';
+import { initialResponse, isComplete, QuestionView } from '../components/quiz/QuestionView';
+import { Button, EmptyState, formatClock, Icon, ProgressBar, SkeletonScreen, Txt } from '../components/ui';
+import { topicById } from '../data/blueprint';
 import { useHaptics } from '../hooks/useHaptics';
-import { useTheme } from '../hooks/useTheme';
 import { getBookmarkIds, logActivity, recordAttempt, recordSubnetRun, saveSession } from '../lib/db';
-import { EXAM, hidesFeedback, loadQuiz, MODE_TITLES } from '../lib/quizSession';
+import { hidesFeedback, loadQuiz, MODE_TITLES, timeLimit } from '../lib/quizSession';
 import { isCorrect, topicBreakdown, XP, xpForAnswer } from '../lib/scoring';
 import { checkSubnetAnswer, generateSubnetProblem, SubnetProblem } from '../lib/subnet';
 import { AttemptRecord, Question, QuizMode, Topic, UserResponse } from '../lib/types';
-import { radius, space } from '../lib/theme';
-
-function formatClock(sec: number) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
-}
+import { GUTTER, radius, space, type, useTheme } from '../theme';
 
 export default function QuizScreen() {
-  const params = useLocalSearchParams<{ mode: QuizMode; topic?: string; count?: string; ids?: string }>();
+  const params = useLocalSearchParams<{ mode: QuizMode; topic?: string; count?: string; ids?: string; ref?: string }>();
   const mode = (params.mode ?? 'mixed') as QuizMode;
   const db = useSQLiteContext();
   const { colors } = useTheme();
@@ -35,23 +30,27 @@ export default function QuizScreen() {
   const [response, setResponse] = useState<UserResponse | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
-  const [secondsLeft, setSecondsLeft] = useState(EXAM.seconds);
-  // Daily challenge ends with one subnetting problem.
+  const limit = timeLimit(mode);
+  const [secondsLeft, setSecondsLeft] = useState(limit ?? 0);
+  // The daily challenge ends with one subnetting problem.
   const [subnet, setSubnet] = useState<SubnetProblem | null>(null);
   const [subnetInput, setSubnetInput] = useState('');
   const [subnetResult, setSubnetResult] = useState<boolean | null>(null);
 
   const attempts = useRef<AttemptRecord[]>([]);
-  // Both are set when the questions finish loading.
+  // Both are set once the questions load.
   const startedAt = useRef(0);
   const questionStart = useRef(0);
   const finished = useRef(false);
   const examMode = hidesFeedback(mode);
+  const ref = mode === 'quick' ? (params.ref ?? null) : mode === 'section' ? (params.topic ?? null) : null;
+  const title = mode === 'quick' && params.ref ? topicById(params.ref)?.title ?? MODE_TITLES.quick : MODE_TITLES[mode];
 
   // Ask before leaving mid-quiz (answers so far still count toward stats).
   const [leaving, setLeaving] = useState(false);
   const disablePrevention = usePreventRemove(!!questions?.length && !leaving, ({ repeat }) => {
-    Alert.alert('Leave quiz?', "Your answers so far are saved to your stats, but you won't get a results page.", [
+    haptics.warn();
+    Alert.alert('Leave this quiz?', 'Your answers so far still count toward your stats, but you won’t get a results page.', [
       { text: 'Keep going', style: 'cancel' },
       {
         text: 'Leave',
@@ -72,6 +71,7 @@ export default function QuizScreen() {
         topic: params.topic ? (Number(params.topic) as Topic) : undefined,
         count: params.count ? Number(params.count) : undefined,
         ids: params.ids ? params.ids.split(',') : undefined,
+        ref: params.ref,
       });
       setBookmarks(new Set(await getBookmarkIds(db)));
       setQuestions(qs);
@@ -79,39 +79,39 @@ export default function QuizScreen() {
       startedAt.current = Date.now();
       questionStart.current = Date.now();
     })();
-  }, [db, mode, params.topic, params.count, params.ids]);
+  }, [db, mode, params.topic, params.count, params.ids, params.ref]);
 
   const q = questions?.[index];
-  const onLastQuestion = questions ? index === questions.length - 1 : false;
+  const onLast = questions ? index === questions.length - 1 : false;
 
   const finish = useCallback(async () => {
     if (finished.current || !questions) return;
     finished.current = true;
     const list = attempts.current;
-    const correct = list.filter((a) => a.correct).length;
-    const answeredIds = new Set(list.map((a) => a.questionId));
-    // In a timed exam, unanswered questions count as missed.
-    const unanswered = questions.filter((x) => !answeredIds.has(x.id));
-    const scored = [...list, ...unanswered.map((x) => ({ questionId: x.id, topic: x.topic, correct: false }))];
+    const answered = new Set(list.map((a) => a.questionId));
+    // In timed exams, unanswered questions count as missed.
+    const scored = [...list, ...questions.filter((x) => !answered.has(x.id)).map((x) => ({ questionId: x.id, topic: x.topic, correct: false }))];
     const id = await saveSession(db, {
       mode,
-      correct,
+      correct: list.filter((a) => a.correct).length,
       total: questions.length,
       durationMs: Date.now() - startedAt.current,
       topicScores: topicBreakdown(scored),
       missedIds: scored.filter((a) => !a.correct).map((a) => a.questionId),
+      ref,
     });
     if (mode === 'exam') await logActivity(db, { xp: XP.examFinished });
+    if (mode === 'section') await logActivity(db, { xp: XP.examFinished / 2 });
     if (mode === 'daily') await logActivity(db, { xp: XP.dailyChallenge, dailyDone: true });
     disablePrevention();
     router.replace({ pathname: '/results/[id]', params: { id: String(id) } });
-  }, [db, mode, questions, disablePrevention]);
+  }, [db, mode, questions, ref, disablePrevention]);
 
-  // Exam countdown; auto-submits at zero.
+  // Countdown for timed exams; submits automatically at zero.
   useEffect(() => {
-    if (mode !== 'exam' || !questions?.length) return;
+    if (!limit || !questions?.length) return;
     const t = setInterval(() => {
-      const left = EXAM.seconds - Math.floor((Date.now() - startedAt.current) / 1000);
+      const left = limit - Math.floor((Date.now() - startedAt.current) / 1000);
       setSecondsLeft(Math.max(0, left));
       if (left <= 0) {
         clearInterval(t);
@@ -119,33 +119,11 @@ export default function QuizScreen() {
       }
     }, 1000);
     return () => clearInterval(t);
-  }, [mode, questions, finish]);
-
-  const submit = async () => {
-    if (!q) return;
-    const ok = isCorrect(q, response);
-    const attempt: AttemptRecord = {
-      questionId: q.id,
-      topic: q.topic,
-      correct: ok,
-      response: response ?? [],
-      // eslint-disable-next-line react-hooks/purity -- runs on button press, not during render
-      timeMs: Date.now() - questionStart.current,
-    };
-    attempts.current.push(attempt);
-    await recordAttempt(db, attempt, xpForAnswer(ok, q.difficulty));
-    if (examMode) {
-      next();
-    } else {
-      if (ok) haptics.success();
-      else haptics.error();
-      setRevealed(true);
-    }
-  };
+  }, [limit, questions, finish]);
 
   const next = () => {
     if (!questions) return;
-    if (onLastQuestion) {
+    if (onLast) {
       if (mode === 'daily' && !subnet) {
         setSubnet(generateSubnetProblem('medium'));
         questionStart.current = Date.now();
@@ -161,86 +139,106 @@ export default function QuizScreen() {
     questionStart.current = Date.now();
   };
 
+  const submit = async () => {
+    if (!q) return;
+    const ok = isCorrect(q, response);
+    const attempt: AttemptRecord = {
+      questionId: q.id,
+      topic: q.topic,
+      correct: ok,
+      response: response ?? [],
+      timeMs: Date.now() - questionStart.current,
+    };
+    attempts.current.push(attempt);
+    await recordAttempt(db, attempt, xpForAnswer(ok, q.difficulty));
+    if (examMode) {
+      haptics.tap();
+      next();
+    } else {
+      if (ok) haptics.success();
+      else haptics.error();
+      setRevealed(true);
+    }
+  };
+
   const submitSubnet = async () => {
     if (!subnet) return;
     const ok = checkSubnetAnswer(subnet, subnetInput);
     setSubnetResult(ok);
     if (ok) haptics.success();
     else haptics.error();
-    await recordSubnetRun(
-      db,
-      { kind: 'ipv4', difficulty: 'medium', correct: ok, timeMs: Date.now() - questionStart.current },
-      ok ? XP.subnetCorrect : 0,
-    );
+    await recordSubnetRun(db, { kind: 'ipv4', difficulty: 'medium', correct: ok, timeMs: Date.now() - questionStart.current }, ok ? XP.subnetCorrect : 0);
   };
 
-  const header = useMemo(
-    () => (
-      <Stack.Screen
-        options={{
-          title: MODE_TITLES[mode],
-          headerRight:
-            mode === 'exam'
-              ? () => (
-                  <Txt variant="label" color={secondsLeft < 300 ? colors.danger : colors.text}>
-                    ⏱ {formatClock(secondsLeft)}
-                  </Txt>
-                )
-              : undefined,
-        }}
-      />
-    ),
-    [mode, secondsLeft, colors],
+  const confirmFinish = () =>
+    Alert.alert('Finish now?', 'Unanswered questions will count as wrong.', [
+      { text: 'Keep going', style: 'cancel' },
+      { text: 'Finish', onPress: finish },
+    ]);
+
+  const header = (
+    <Stack.Screen
+      options={{
+        title,
+        headerRight: limit
+          ? () => (
+              <View accessible accessibilityLabel={`Time left ${formatClock(secondsLeft)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <Icon name="clock" size={18} color={secondsLeft < 300 ? colors.danger : colors.textSecondary} />
+                <Txt variant="headline" color={secondsLeft < 300 ? colors.danger : colors.text} style={{ fontVariant: ['tabular-nums'] }}>
+                  {formatClock(secondsLeft)}
+                </Txt>
+              </View>
+            )
+          : undefined,
+      }}
+    />
   );
 
   if (!questions) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
+      <View style={{ flex: 1, backgroundColor: colors.background, padding: GUTTER }}>
         {header}
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonScreen rows={4} />
       </View>
     );
   }
 
   if (questions.length === 0) {
-    const msg: Partial<Record<QuizMode, [string, string]>> = {
-      mistakes: ['🎉', 'No mistakes to review — nice work!'],
-      bookmarks: ['🔖', 'No bookmarks yet. Tap the bookmark icon after answering a question.'],
+    const empty: Partial<Record<QuizMode, [string, string]>> = {
+      mistakes: ['Nothing to review', 'You haven’t missed anything yet. Nice work!'],
+      bookmarks: ['No bookmarks yet', 'Tap the bookmark icon after answering a question to save it here.'],
     };
-    const [icon, text] = msg[mode] ?? ['📭', 'No questions available for this quiz yet.'];
+    const [t, b] = empty[mode] ?? ['No questions yet', 'There are no questions for this quiz right now.'];
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, padding: space.lg }} edges={['bottom']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: GUTTER }} edges={['bottom']}>
         {header}
-        <Empty icon={icon} title={text} />
-        <Button title="Back" kind="secondary" onPress={() => router.back()} style={{ marginTop: space.lg }} />
+        <EmptyState icon={mode === 'bookmarks' ? 'bookmark' : 'checkCircle'} title={t} body={b} actionLabel="Back" onAction={() => router.back()} />
       </SafeAreaView>
     );
   }
 
+  const progress = (index + (revealed || subnet ? 1 : 0)) / questions.length;
+  const lastLabel = mode === 'daily' ? 'Bonus subnet problem' : 'See results';
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom']}>
       {header}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={100}>
-        <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm, gap: 6 }}>
-          <Row>
-            <Txt variant="caption" muted style={{ flex: 1 }}>
-              {subnet ? 'Bonus: subnetting' : `Question ${index + 1} of ${questions.length}`}
+        <View style={{ paddingHorizontal: GUTTER, paddingTop: space.xs, gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Txt variant="footnote" tone="secondary" weight="600" style={{ flex: 1 }}>
+              {subnet ? 'BONUS · SUBNETTING' : `QUESTION ${index + 1} OF ${questions.length}`}
             </Txt>
-            {examMode && (
-              <Button small kind="ghost" title="Finish exam" onPress={() =>
-                Alert.alert('Finish now?', 'Unanswered questions count as wrong.', [
-                  { text: 'Cancel', style: 'cancel' },
-                  { text: 'Finish', onPress: finish },
-                ])
-              } />
-            )}
-          </Row>
-          <ProgressBar value={(index + (revealed || subnet ? 1 : 0)) / questions.length} height={6} />
+            {examMode && <Button size="md" full={false} kind="tertiary" title="Finish" onPress={confirmFinish} />}
+          </View>
+          <ProgressBar value={progress} height={6} label="Quiz progress" />
         </View>
-        <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: GUTTER, gap: space.md, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
           {subnet ? (
-            <Card>
-              <Txt variant="heading">{subnet.prompt}</Txt>
+            <Animated.View entering={FadeIn} style={{ gap: space.sm }}>
+              <Txt variant="title3" weight="600" accessibilityRole="header">
+                {subnet.prompt}
+              </Txt>
               <TextInput
                 value={subnetInput}
                 onChangeText={setSubnetInput}
@@ -249,34 +247,28 @@ export default function QuizScreen() {
                 autoCorrect={false}
                 keyboardType="numbers-and-punctuation"
                 placeholder="Your answer"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={colors.textTertiary}
                 accessibilityLabel="Subnet answer"
-                style={{
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  borderRadius: radius.md,
-                  padding: space.lg,
-                  fontSize: 18,
-                  fontFamily: 'Menlo',
-                  color: colors.text,
-                  backgroundColor: colors.bg,
-                }}
+                style={[type.mono, { fontSize: 18, borderWidth: 1.5, borderColor: colors.accent, borderRadius: radius.md, padding: space.md, color: colors.text, backgroundColor: colors.surface }]}
               />
               {subnetResult !== null && (
-                <View style={{ gap: 6 }}>
-                  <Txt variant="heading" color={subnetResult ? colors.success : colors.danger}>
+                <Animated.View
+                  entering={FadeIn}
+                  style={{ backgroundColor: subnetResult ? colors.successSoft : colors.dangerSoft, padding: space.md, borderRadius: radius.lg, gap: 6 }}
+                >
+                  <Txt variant="title3" tone={subnetResult ? 'success' : 'danger'}>
                     {subnetResult ? 'Correct!' : `Answer: ${subnet.answer}`}
                   </Txt>
-                  {!subnetResult && subnet.steps.map((s, i) => <Txt key={i} variant="caption">{`${i + 1}. ${s}`}</Txt>)}
-                </View>
+                  {!subnetResult && subnet.steps.map((s, i) => <Txt key={i} variant="callout">{`${i + 1}. ${s}`}</Txt>)}
+                </Animated.View>
               )}
-            </Card>
+            </Animated.View>
           ) : (
             q && (
-              <>
-                <QuestionView key={q.id} question={q} response={response} onChange={setResponse} revealed={revealed} />
+              <Animated.View key={q.id} entering={SlideInRight.duration(220)} style={{ gap: space.md }}>
+                <QuestionView question={q} response={response} onChange={setResponse} revealed={revealed} />
                 {revealed && (
-                  <Feedback
+                  <AnswerFeedback
                     question={q}
                     response={response}
                     correct={isCorrect(q, response)}
@@ -289,26 +281,28 @@ export default function QuizScreen() {
                         return n;
                       })
                     }
+                    onReported={next}
                   />
                 )}
-              </>
+              </Animated.View>
             )
           )}
         </ScrollView>
-        <View style={{ padding: space.lg, paddingTop: space.sm, borderTopWidth: 1, borderTopColor: colors.border }}>
+        <View style={{ paddingHorizontal: GUTTER, paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background }}>
           {subnet ? (
             subnetResult === null ? (
               <Button title="Check" onPress={submitSubnet} disabled={!subnetInput.trim()} />
             ) : (
-              <Button title="See results" onPress={finish} />
+              <Button title="See results" iconRight="arrowRight" onPress={finish} />
             )
           ) : revealed ? (
-            <Button title={onLastQuestion ? (mode === 'daily' ? 'Bonus subnet problem →' : 'See results') : 'Next question'} onPress={next} />
+            <Button title={onLast ? lastLabel : 'Continue'} iconRight="arrowRight" onPress={next} />
           ) : (
             <Button
-              title={examMode ? (onLastQuestion ? 'Submit & finish' : 'Next') : 'Check answer'}
+              title={examMode ? (onLast ? 'Submit exam' : 'Next') : 'Check answer'}
               onPress={submit}
               disabled={!q || !isComplete(q, response)}
+              haptic="none"
             />
           )}
         </View>

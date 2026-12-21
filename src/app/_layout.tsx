@@ -1,4 +1,4 @@
-// App shell: settings, database and navigation stack.
+// App shell: settings, database, theme and the navigation stack.
 
 import * as Notifications from 'expo-notifications';
 import { Stack } from 'expo-router';
@@ -7,9 +7,9 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { maintainStreak, migrate } from '../lib/db';
 import { SettingsProvider, useSettings } from '../hooks/useSettings';
-import { useTheme } from '../hooks/useTheme';
+import { maintainStreak, migrate } from '../lib/db';
+import { useTheme } from '../theme';
 
 // Show reminder banners even if the app is open.
 Notifications.setNotificationHandler({
@@ -26,41 +26,54 @@ async function initDb(db: Parameters<typeof migrate>[0]) {
   await maintainStreak(db);
 }
 
+const TITLES: Record<string, string> = {
+  quiz: 'Quiz',
+  'results/[id]': 'Results',
+  'section/[id]': 'Section',
+  'topic/[id]': 'Topic',
+  subnet: 'Subnet Trainer',
+  flashcards: 'Flashcards',
+  settings: 'Settings',
+  about: 'About',
+  plan: 'Study Plan',
+  pomodoro: 'Focus Timer',
+  badges: 'Badges',
+  simulator: 'IOS Simulator',
+  'labs/index': 'Guided Labs',
+  'labs/[id]': 'Lab',
+  'toolbox/index': 'Toolbox',
+  'toolbox/[tool]': 'Tool',
+  tutor: 'AI Tutor',
+  'ai-practice': 'AI Practice',
+};
+
 function Shell() {
   const { colors, isDark } = useTheme();
   const { loaded } = useSettings();
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
   return (
     <SQLiteProvider databaseName="uplink.db" onInit={initDb}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.bg },
+          headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.accent,
-          headerTitleStyle: { color: colors.text, fontWeight: '700' },
+          headerTitleStyle: { color: colors.text, fontWeight: '600' },
           headerShadowVisible: false,
-          contentStyle: { backgroundColor: colors.bg },
+          contentStyle: { backgroundColor: colors.background },
           headerBackButtonDisplayMode: 'minimal',
+          animation: 'default',
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="quiz" options={{ title: 'Quiz', gestureEnabled: false }} />
-        <Stack.Screen name="results/[id]" options={{ title: 'Results' }} />
-        <Stack.Screen name="subnet" options={{ title: 'Subnet Trainer' }} />
-        <Stack.Screen name="flashcards" options={{ title: 'Flashcards' }} />
-        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-        <Stack.Screen name="about" options={{ title: 'About' }} />
-        <Stack.Screen name="plan" options={{ title: 'Study Plan' }} />
-        <Stack.Screen name="pomodoro" options={{ title: 'Focus Timer' }} />
-        <Stack.Screen name="badges" options={{ title: 'Badges' }} />
-        <Stack.Screen name="simulator" options={{ title: 'IOS Simulator' }} />
-        <Stack.Screen name="labs/index" options={{ title: 'Guided Labs' }} />
-        <Stack.Screen name="labs/[id]" options={{ title: 'Lab' }} />
-        <Stack.Screen name="toolbox/index" options={{ title: 'Toolbox' }} />
-        <Stack.Screen name="toolbox/[tool]" options={{ title: 'Tool' }} />
-        <Stack.Screen name="tutor" options={{ title: 'AI Tutor' }} />
-        <Stack.Screen name="ai-practice" options={{ title: 'AI Practice' }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
+        <Stack.Screen name="quiz" options={{ title: TITLES.quiz, gestureEnabled: false }} />
+        <Stack.Screen name="results/[id]" options={{ title: TITLES['results/[id]'], animation: 'fade' }} />
+        {Object.entries(TITLES)
+          .filter(([name]) => !['quiz', 'results/[id]'].includes(name))
+          .map(([name, title]) => (
+            <Stack.Screen key={name} name={name} options={{ title }} />
+          ))}
       </Stack>
     </SQLiteProvider>
   );

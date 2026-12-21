@@ -1,25 +1,50 @@
-import { Ionicons } from '@expo/vector-icons';
+// Home: streak, today's goal, one "Study next" recommendation, countdown, XP.
+
 import { Redirect, router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import {
+  Button,
+  Card,
+  CardButton,
+  Icon,
+  IconButton,
+  IconName,
+  ListGroup,
+  ListRow,
+  ProgressBar,
+  ProgressRing,
+  Screen,
+  SectionHeader,
+  SkeletonScreen,
+  Txt,
+} from '../../components/ui';
+import { TOPICS_MAP } from '../../data/blueprint';
 import flashcards from '../../data/flashcards.json';
-import { Button, Card, FadeIn, PressableCard, ProgressBar, Row, Screen, SectionTitle, StatTile, Txt } from '../../components/legacy';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { useSettings } from '../../hooks/useSettings';
-import { useTheme } from '../../hooks/useTheme';
 import { BADGES } from '../../lib/badges';
-import { checkNewBadges, getCardStates, getMastery, getSummary } from '../../lib/db';
+import { checkNewBadges, getBestByRef, getCardStates, getDailyLog, getMastery, getSummary } from '../../lib/db';
 import { weakestTopics } from '../../lib/quizBuilder';
 import { levelInfo } from '../../lib/scoring';
 import { isDue } from '../../lib/srs';
-import { daysBetween, dayKey } from '../../lib/streak';
-import { TOPICS } from '../../lib/types';
-import { radius, space } from '../../lib/theme';
+import { addDays, dayKey, daysBetween } from '../../lib/streak';
+import { enter, radius, space, useTheme } from '../../theme';
 
 function greeting() {
   const h = new Date().getHours();
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  return h < 12 ? 'GOOD MORNING' : h < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING';
+}
+
+const WEEKDAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+interface NextStep {
+  icon: IconName;
+  title: string;
+  reason: string;
+  go: () => void;
 }
 
 export default function Home() {
@@ -28,181 +53,184 @@ export default function Home() {
   const { settings } = useSettings();
 
   const { data } = useFocusLoad(async () => {
-    const [summary, states, mastery, fresh] = await Promise.all([
+    const [summary, states, mastery, quick, log, fresh] = await Promise.all([
       getSummary(db),
       getCardStates(db),
       getMastery(db),
+      getBestByRef(db, 'quick'),
+      getDailyLog(db),
       checkNewBadges(db),
     ]);
     if (fresh.length) {
-      const names = fresh.map((id) => BADGES.find((b) => b.id === id)).filter(Boolean).map((b) => `${b!.icon} ${b!.title}`);
-      Alert.alert(fresh.length === 1 ? 'New badge unlocked!' : 'New badges unlocked!', names.join('\n'));
+      const names = fresh.map((id) => BADGES.find((b) => b.id === id)?.title).filter(Boolean);
+      Alert.alert(fresh.length === 1 ? 'New badge unlocked! 🏅' : 'New badges unlocked! 🏅', names.join('\n'));
     }
     const dueCards = flashcards.filter((c) => isDue(states.get(c.id))).length;
-    return { summary, dueCards, weakest: weakestTopics(mastery, 1)[0] };
+    // Next topic to study: in the weakest section, the first topic without a passing quick check.
+    const order = weakestTopics(mastery, 6);
+    const nextTopic = order.flatMap((s) => TOPICS_MAP.filter((t) => t.section === s)).find((t) => (quick[t.id] ?? 0) < 0.8);
+    const active = new Set(log.filter((d) => d.xp > 0 || d.frozen).map((d) => d.day));
+    return { summary, dueCards, nextTopic, active };
   });
 
   if (!settings.onboarded) return <Redirect href="/onboarding" />;
 
-  const s = data?.summary;
-  const lvl = levelInfo(s?.xp ?? 0);
-  const todayQs = s?.today?.questions ?? 0;
-  const dailyDone = !!s?.today?.daily_done;
-  const daysLeft = settings.examDate ? daysBetween(dayKey(), settings.examDate) : null;
+  if (!data) {
+    return (
+      <Screen tab title="Ready to study?" subtitle={greeting()}>
+        <SkeletonScreen rows={3} />
+      </Screen>
+    );
+  }
 
-  // "Continue studying" picks the most useful next thing.
-  const continueAction = (): { label: string; go: () => void } => {
-    if (!dailyDone) return { label: 'Daily challenge', go: () => router.push({ pathname: '/quiz', params: { mode: 'daily' } }) };
-    if ((data?.dueCards ?? 0) >= 10) return { label: `${data!.dueCards} flashcards due`, go: () => router.push('/flashcards') };
-    return { label: 'Weak-spot quiz', go: () => router.push({ pathname: '/quiz', params: { mode: 'weak' } }) };
-  };
-  const next = continueAction();
+  const s = data.summary;
+  const lvl = levelInfo(s.xp);
+  const todayQs = s.today?.questions ?? 0;
+  const studiedToday = (s.today?.xp ?? 0) > 0;
+  const dailyDone = !!s.today?.daily_done;
+  const daysLeft = settings.examDate ? daysBetween(dayKey(), settings.examDate) : null;
+  const today = dayKey();
+
+  const next: NextStep = !dailyDone
+    ? { icon: 'bolt', title: 'Daily challenge', reason: '5 questions and a subnet problem, +50 XP', go: () => router.push({ pathname: '/quiz', params: { mode: 'daily' } }) }
+    : data.dueCards >= 10
+      ? { icon: 'cards', title: `${data.dueCards} flashcards due`, reason: 'Reviewing on time locks them into memory', go: () => router.push('/flashcards') }
+      : data.nextTopic
+        ? {
+            icon: 'book',
+            title: data.nextTopic.title,
+            reason: 'Next up in your weakest section',
+            go: () => router.push({ pathname: '/topic/[id]', params: { id: data.nextTopic!.id } }),
+          }
+        : { icon: 'bolt', title: 'Weak-spot quiz', reason: 'Built from your most-missed questions', go: () => router.push({ pathname: '/quiz', params: { mode: 'weak' } }) };
 
   return (
-    <Screen>
-      <Row>
-        <View style={{ flex: 1 }}>
-          <Txt variant="caption" muted>
-            {greeting()}
-          </Txt>
-          <Txt variant="title" accessibilityRole="header">
-            Ready to study?
-          </Txt>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Settings" hitSlop={10} onPress={() => router.push('/settings')}>
-          <Ionicons name="settings-outline" size={26} color={colors.text} />
-        </Pressable>
-      </Row>
-
-      <FadeIn>
-        <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent, gap: space.md }}>
-          <Row>
-            <Txt color={colors.onAccent} variant="label" style={{ flex: 1 }}>
-              Today’s goal
-            </Txt>
-            <Txt color={colors.onAccent} variant="label">
-              {Math.min(todayQs, settings.dailyGoal)}/{settings.dailyGoal} questions
-            </Txt>
-          </Row>
-          <View style={{ height: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' }}>
-            <View
-              style={{
-                height: 10,
-                width: `${Math.min(100, (todayQs / settings.dailyGoal) * 100)}%`,
-                backgroundColor: colors.onAccent,
-                borderRadius: 10,
-              }}
-            />
+    <Screen
+      tab
+      title="Ready to study?"
+      subtitle={greeting()}
+      headerRight={<IconButton icon="cog" label="Settings" onPress={() => router.push('/settings')} />}
+    >
+      {/* Today: goal ring + the one recommended next step */}
+      <Animated.View entering={enter(0)}>
+        <Card style={{ padding: space.lg, gap: space.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <ProgressRing value={todayQs / settings.dailyGoal} size={76} stroke={8}>
+              <Txt variant="headline" style={{ fontVariant: ['tabular-nums'] }}>
+                {Math.min(todayQs, settings.dailyGoal)}
+              </Txt>
+              <Txt variant="caption" tone="secondary">
+                of {settings.dailyGoal}
+              </Txt>
+            </ProgressRing>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt variant="footnote" tone="secondary" weight="600">
+                STUDY NEXT
+              </Txt>
+              <Txt variant="title3">{next.title}</Txt>
+              <Txt variant="footnote" tone="secondary">
+                {next.reason}
+              </Txt>
+            </View>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Continue studying: ${next.label}`}
-            onPress={next.go}
-            style={({ pressed }) => ({
-              backgroundColor: colors.onAccent,
-              borderRadius: radius.pill,
-              paddingVertical: 14,
-              alignItems: 'center',
-              opacity: pressed ? 0.85 : 1,
-            })}
-          >
-            <Txt variant="label" color={colors.accent}>
-              Continue studying → {next.label}
-            </Txt>
-          </Pressable>
+          <Button title="Continue studying" icon={next.icon} onPress={next.go} />
         </Card>
-      </FadeIn>
+      </Animated.View>
 
-      <Row>
-        <StatTile label="Streak" value={`${s?.streak ?? 0} day${s?.streak === 1 ? '' : 's'}`} icon="🔥" />
-        <StatTile label="Freezes" value={s?.freezes ?? 0} icon="🧊" />
-        <StatTile label="Level" value={lvl.level} icon="⭐" />
-      </Row>
-      <Card>
-        <Row>
-          <Txt variant="label" style={{ flex: 1 }}>
-            Level {lvl.level}
-          </Txt>
-          <Txt variant="caption" muted>
-            {lvl.into}/{lvl.needed} XP
-          </Txt>
-        </Row>
-        <ProgressBar value={lvl.into / lvl.needed} />
-        <Txt variant="caption" muted>
-          {s?.xp ?? 0} XP total
-        </Txt>
-      </Card>
-
-      <PressableCard onPress={() => router.push(settings.examDate ? '/plan' : '/settings')} accessibilityLabel="Exam countdown">
-        <Row>
-          <Txt style={{ fontSize: 30 }}>📅</Txt>
-          <View style={{ flex: 1 }}>
-            {daysLeft === null ? (
-              <>
-                <Txt variant="label">Set your exam date</Txt>
-                <Txt variant="caption" muted>
-                  Get a countdown and a personal study plan
-                </Txt>
-              </>
-            ) : daysLeft >= 0 ? (
-              <>
-                <Txt variant="heading">{daysLeft === 0 ? 'Exam day — you got this!' : `${daysLeft} days to your exam`}</Txt>
-                <Txt variant="caption" muted>
-                  Tap for your study plan
-                </Txt>
-              </>
-            ) : (
-              <>
-                <Txt variant="label">Exam date has passed</Txt>
-                <Txt variant="caption" muted>
-                  Update it in Settings
-                </Txt>
-              </>
-            )}
+      {/* Streak with this week's activity */}
+      <Animated.View entering={enter(1)}>
+        <Card style={{ gap: space.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+            <Icon name="fire" solid size={30} color={s.streak > 0 ? colors.streak : colors.textTertiary} />
+            <View style={{ flex: 1 }}>
+              <Txt variant="title3">
+                {s.streak} day streak
+              </Txt>
+              <Txt variant="footnote" tone={s.streak > 0 && !studiedToday ? 'warning' : 'secondary'} weight={s.streak > 0 && !studiedToday ? '600' : '400'}>
+                {s.streak === 0
+                  ? 'Answer a question to start a streak'
+                  : studiedToday
+                    ? 'Safe for today. Nice!'
+                    : 'Study today to keep it going'}
+              </Txt>
+            </View>
+            <View accessible accessibilityLabel={`${s.freezes} streak freezes`} style={{ alignItems: 'center' }}>
+              <Txt variant="headline">🧊 {s.freezes}</Txt>
+              <Txt variant="caption" tone="secondary">
+                freezes
+              </Txt>
+            </View>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-        </Row>
-      </PressableCard>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} accessibilityLabel="This week's study days">
+            {Array.from({ length: 7 }, (_, i) => {
+              const day = addDays(today, i - 6);
+              const on = data.active.has(day);
+              const isToday = day === today;
+              const [y, m, d] = day.split('-').map(Number);
+              return (
+                <View key={day} style={{ alignItems: 'center', gap: 4 }} accessible accessibilityLabel={`${day}: ${on ? 'studied' : 'no study'}`}>
+                  <Txt variant="caption" tone="secondary" weight={isToday ? '700' : '400'}>
+                    {WEEKDAY[new Date(y, m - 1, d).getDay()]}
+                  </Txt>
+                  <View
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 16,
+                      backgroundColor: on ? colors.streak : colors.surfaceMuted,
+                      borderWidth: isToday ? 2 : 0,
+                      borderColor: colors.accent,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {on && <Icon name="check" size={16} color={colors.onAccent} />}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </Card>
+      </Animated.View>
 
-      <SectionTitle>Daily challenge</SectionTitle>
-      <Card>
-        <Row>
-          <Txt style={{ fontSize: 28 }}>{dailyDone ? '✅' : '🎯'}</Txt>
-          <View style={{ flex: 1 }}>
-            <Txt variant="label">{dailyDone ? 'Done for today!' : '5 questions + 1 subnet problem'}</Txt>
-            <Txt variant="caption" muted>
-              {dailyDone ? 'Come back tomorrow for a new one' : '+50 XP bonus'}
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <Animated.View entering={enter(2)} style={{ flex: 1 }}>
+          <CardButton
+            onPress={() => router.push(settings.examDate ? '/plan' : '/settings')}
+            accessibilityLabel={daysLeft === null ? 'Set your exam date' : `${daysLeft} days until your exam. Open study plan.`}
+            style={{ flex: 1 }}
+          >
+            <Icon name="calendar" color={colors.accent} />
+            <Txt variant="title2" style={{ fontVariant: ['tabular-nums'] }}>
+              {daysLeft === null ? '—' : Math.max(0, daysLeft)}
             </Txt>
-          </View>
-          {!dailyDone && <Button small title="Start" onPress={() => router.push({ pathname: '/quiz', params: { mode: 'daily' } })} />}
-        </Row>
-      </Card>
-
-      <SectionTitle>Study tools</SectionTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-        {[
-          { icon: '🗺️', title: 'Study plan', go: () => router.push('/plan') },
-          { icon: '⏱️', title: 'Focus timer', go: () => router.push('/pomodoro') },
-          { icon: '✨', title: 'Ask the tutor', go: () => router.push('/tutor') },
-          { icon: '🏅', title: 'Badges', go: () => router.push('/badges') },
-        ].map((t) => (
-          <PressableCard key={t.title} onPress={t.go} accessibilityLabel={t.title} style={{ flexBasis: '47%', flexGrow: 1, alignItems: 'flex-start' }}>
-            <Txt style={{ fontSize: 26 }}>{t.icon}</Txt>
-            <Txt variant="label">{t.title}</Txt>
-          </PressableCard>
-        ))}
+            <Txt variant="footnote" tone="secondary">
+              {daysLeft === null ? 'Set exam date' : daysLeft === 0 ? 'Exam day!' : 'days to exam'}
+            </Txt>
+          </CardButton>
+        </Animated.View>
+        <Animated.View entering={enter(3)} style={{ flex: 1 }}>
+          <CardButton onPress={() => router.push('/badges')} accessibilityLabel={`Level ${lvl.level}, ${lvl.into} of ${lvl.needed} XP`} style={{ flex: 1 }}>
+            <Icon name="star" solid color={colors.warning} />
+            <Txt variant="title2">Level {lvl.level}</Txt>
+            <ProgressBar value={lvl.into / lvl.needed} height={6} color={colors.warning} />
+            <Txt variant="footnote" tone="secondary">
+              {lvl.needed - lvl.into} XP to next
+            </Txt>
+          </CardButton>
+        </Animated.View>
       </View>
 
-      {data?.weakest && s && s.questionsAnswered > 0 && (
-        <Card alt>
-          <Txt variant="caption" muted>
-            💡 Tip
-          </Txt>
-          <Txt>
-            Your weakest area is <Txt variant="label">{TOPICS[data.weakest].name}</Txt>. A weak-spot quiz will focus there.
-          </Txt>
-        </Card>
-      )}
+      <SectionHeader title="Tools" />
+      <Animated.View entering={enter(4)}>
+        <ListGroup>
+          <ListRow icon="map" title="Study plan" subtitle="Week-by-week, built around your exam date" onPress={() => router.push('/plan')} />
+          <ListRow icon="clock" iconColor={colors.warning} title="Focus timer" subtitle="25-minute Pomodoro sessions" onPress={() => router.push('/pomodoro')} />
+          <ListRow icon="chat" iconColor={colors.ai} title="Ask the tutor" subtitle="AI help with any CCNA topic" onPress={() => router.push('/tutor')} />
+          <ListRow icon="trophy" iconColor={colors.streak} title="Badges" subtitle="Milestones you’ve earned" onPress={() => router.push('/badges')} />
+        </ListGroup>
+      </Animated.View>
+      <View style={{ height: radius.sm }} />
     </Screen>
   );
 }

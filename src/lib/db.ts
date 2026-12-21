@@ -8,7 +8,7 @@ import { topicMastery } from './scoring';
 import { currentStreak, dayKey, earnsFreeze, freezesToApply, longestStreak, MAX_FREEZES } from './streak';
 import { AttemptRecord, CardState, Question, QuizMode, SessionResult, Topic, TOPIC_IDS, TopicScore } from './types';
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 /** Runs once when the database opens (via SQLiteProvider onInit). */
 export async function migrate(db: SQLiteDatabase): Promise<void> {
@@ -89,6 +89,10 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
       );
     `);
   }
+  if (version < 2) {
+    // v2: remember which section/topic a session was for.
+    await db.execAsync('ALTER TABLE sessions ADD COLUMN ref TEXT');
+  }
   await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   // Bundled questions are refreshed on every launch so edits to the JSON show up.
   await upsertQuestions(db, BUNDLED_QUESTIONS);
@@ -152,12 +156,19 @@ export async function upsertQuestions(db: SQLiteDatabase, questions: Question[])
   });
 }
 
-export async function getQuestions(db: SQLiteDatabase, opts: { topic?: Topic; ids?: string[] } = {}): Promise<Question[]> {
+export async function getQuestions(
+  db: SQLiteDatabase,
+  opts: { topic?: Topic; subtopic?: string; ids?: string[] } = {},
+): Promise<Question[]> {
   let sql = 'SELECT * FROM questions WHERE reported = 0';
   const params: (string | number)[] = [];
   if (opts.topic) {
     sql += ' AND topic = ?';
     params.push(opts.topic);
+  }
+  if (opts.subtopic) {
+    sql += ' AND subtopic = ?';
+    params.push(opts.subtopic);
   }
   if (opts.ids) {
     if (opts.ids.length === 0) return [];
@@ -239,10 +250,18 @@ export async function recordAttempt(db: SQLiteDatabase, a: AttemptRecord, xp: nu
 
 export async function saveSession(
   db: SQLiteDatabase,
-  s: { mode: QuizMode; correct: number; total: number; durationMs: number; topicScores: TopicScore[]; missedIds: string[] },
+  s: {
+    mode: QuizMode;
+    correct: number;
+    total: number;
+    durationMs: number;
+    topicScores: TopicScore[];
+    missedIds: string[];
+    ref?: string | null;
+  },
 ): Promise<number> {
   const res = await db.runAsync(
-    'INSERT INTO sessions (mode, correct, total, duration_ms, topic_scores, missed_ids, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO sessions (mode, correct, total, duration_ms, topic_scores, missed_ids, created_at, ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     s.mode,
     s.correct,
     s.total,
@@ -250,6 +269,7 @@ export async function saveSession(
     JSON.stringify(s.topicScores),
     JSON.stringify(s.missedIds),
     Date.now(),
+    s.ref ?? null,
   );
   return res.lastInsertRowId;
 }
@@ -263,6 +283,7 @@ type SessionRow = {
   topic_scores: string;
   missed_ids: string;
   created_at: number;
+  ref: string | null;
 };
 
 const rowToSession = (r: SessionRow): SessionResult => ({
@@ -274,6 +295,7 @@ const rowToSession = (r: SessionRow): SessionResult => ({
   topicScores: JSON.parse(r.topic_scores),
   missedIds: JSON.parse(r.missed_ids),
   createdAt: r.created_at,
+  ref: r.ref ?? null,
 });
 
 export async function getSession(db: SQLiteDatabase, id: number): Promise<SessionResult | null> {
@@ -324,6 +346,15 @@ export async function getAccuracyByDay(db: SQLiteDatabase, days = 30): Promise<{
     map.set(k, v);
   }
   return [...map.entries()].map(([day, v]) => ({ day, pct: Math.round((v.c / v.n) * 100), n: v.n }));
+}
+
+/** Best score (0-1) per ref for a mode, e.g. each topic's quick check or each section exam. */
+export async function getBestByRef(db: SQLiteDatabase, mode: QuizMode): Promise<Record<string, number>> {
+  const rows = await db.getAllAsync<{ ref: string; best: number }>(
+    'SELECT ref, MAX(CAST(correct AS REAL) / total) AS best FROM sessions WHERE mode = ? AND ref IS NOT NULL AND total > 0 GROUP BY ref',
+    mode,
+  );
+  return Object.fromEntries(rows.map((r) => [r.ref, r.best]));
 }
 
 // ---------- Flashcards ----------

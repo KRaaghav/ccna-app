@@ -43,7 +43,17 @@ export interface Question {
 /** What the user submitted. Same shapes as Answer (fill = [typedText]). */
 export type UserResponse = number | number[] | string[];
 
-export type QuizMode = 'topic' | 'mixed' | 'exam' | 'mistakes' | 'bookmarks' | 'weak' | 'daily' | 'placement';
+export type QuizMode =
+  | 'topic'
+  | 'mixed'
+  | 'exam'
+  | 'section'
+  | 'quick'
+  | 'mistakes'
+  | 'bookmarks'
+  | 'weak'
+  | 'daily'
+  | 'placement';
 
 export interface QuizConfig {
   mode: QuizMode;
@@ -76,6 +86,8 @@ export interface SessionResult {
   topicScores: TopicScore[];
   missedIds: string[];
   createdAt: number;
+  /** Section number or topic id the quiz was for (section exams, quick checks). */
+  ref: string | null;
 }
 
 export type FlashDeck = 'ports' | 'osi' | 'commands' | 'acronyms' | 'ad' | 'terms';

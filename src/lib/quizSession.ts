@@ -1,6 +1,8 @@
-// Turns quiz screen parameters into a concrete list of questions.
+// Turns quiz screen parameters into a concrete list of questions, plus the
+// per-mode rules (timer, when feedback is shown, title).
 
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { topicById } from '../data/blueprint';
 import { getBookmarkIds, getMastery, getMistakeIds, getQuestions, getQuestionStats } from './db';
 import { buildDailyChallenge, buildWeakQuiz, buildWeightedQuiz, pickQuestions } from './quizBuilder';
 import { dayKey } from './streak';
@@ -9,16 +11,24 @@ import { Question, QuizMode, Topic } from './types';
 export interface QuizParams {
   mode: QuizMode;
   topic?: Topic;
+  /** Study-map topic id, for quick checks. */
+  ref?: string;
   count?: number;
   ids?: string[];
 }
 
+/** Full mock exam: 100 questions weighted like the real exam, 120 minutes. */
 export const EXAM = { count: 100, seconds: 120 * 60 };
+/** Section practice exam: 25 questions, 30 minutes. */
+export const SECTION_EXAM = { count: 25, seconds: 30 * 60 };
+export const QUICK_CHECK = 5;
 
 export const MODE_TITLES: Record<QuizMode, string> = {
   topic: 'Topic Quiz',
   mixed: 'Mixed Quiz',
-  exam: 'Full Exam',
+  exam: 'Full Mock Exam',
+  section: 'Section Exam',
+  quick: 'Quick Check',
   mistakes: 'Review Mistakes',
   bookmarks: 'Bookmarked',
   weak: 'Weak Spots',
@@ -26,8 +36,12 @@ export const MODE_TITLES: Record<QuizMode, string> = {
   placement: 'Placement Quiz',
 };
 
-/** Modes that hide the answer until the end, like the real exam. */
-export const hidesFeedback = (mode: QuizMode) => mode === 'exam';
+/** Exam-style modes hide answers until the end, like the real test. */
+export const hidesFeedback = (mode: QuizMode) => mode === 'exam' || mode === 'section';
+
+/** Time limit in seconds, or null for untimed modes. */
+export const timeLimit = (mode: QuizMode): number | null =>
+  mode === 'exam' ? EXAM.seconds : mode === 'section' ? SECTION_EXAM.seconds : null;
 
 export async function loadQuiz(db: SQLiteDatabase, p: QuizParams): Promise<Question[]> {
   if (p.ids) return getQuestions(db, { ids: p.ids });
@@ -35,6 +49,13 @@ export async function loadQuiz(db: SQLiteDatabase, p: QuizParams): Promise<Quest
   switch (p.mode) {
     case 'topic':
       return pickQuestions(await getQuestions(db, { topic: p.topic }), count);
+    case 'section':
+      return pickQuestions(await getQuestions(db, { topic: p.topic }), SECTION_EXAM.count);
+    case 'quick': {
+      const t = p.ref ? topicById(p.ref) : undefined;
+      if (!t) return [];
+      return pickQuestions(await getQuestions(db, { topic: t.section, subtopic: t.title }), QUICK_CHECK);
+    }
     case 'mixed':
     case 'placement':
       return buildWeightedQuiz(await getQuestions(db), count);
