@@ -55,13 +55,14 @@ function Field({ value, onChange, editable, label, placeholder, state }: { value
 }
 
 export default function SubnetTrainer() {
-  const params = useLocalSearchParams<{ kind?: Kind }>();
+  const params = useLocalSearchParams<{ kind?: Kind; difficulty?: Difficulty }>();
   const kind: Kind = params.kind ?? 'ipv4';
+  const startDifficulty: Difficulty = params.difficulty ?? 'easy';
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const haptics = useHaptics();
-  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
-  const [problem, setProblem] = useState<Problem>(() => make(kind, 'easy'));
+  const [difficulty, setDifficulty] = useState<Difficulty>(startDifficulty);
+  const [problem, setProblem] = useState<Problem>(() => make(kind, startDifficulty));
   const [inputs, setInputs] = useState<string[]>(() => (problem.kind === 'vlsm' ? problem.p.solution.map(() => '') : ['']));
   const [result, setResult] = useState<boolean[] | null>(null);
   const [elapsed, setElapsed] = useState(0);

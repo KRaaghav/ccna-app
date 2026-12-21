@@ -3,12 +3,13 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { BUNDLED_QUESTIONS } from '../data/questions';
 import { BadgeStats, earnedBadgeIds } from './badges';
+import { DailyChallenge, dailyChallenges, subnetDifficultyForDay, SWEEP_BONUS_XP, topicOfTheDay } from './daily';
 import { QuestionStat } from './quizBuilder';
 import { topicMastery } from './scoring';
 import { currentStreak, dayKey, earnsFreeze, freezesToApply, longestStreak, MAX_FREEZES } from './streak';
 import { AttemptRecord, CardState, Question, QuizMode, SessionResult, Topic, TOPIC_IDS, TopicScore } from './types';
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 /** Runs once when the database opens (via SQLiteProvider onInit). */
 export async function migrate(db: SQLiteDatabase): Promise<void> {
@@ -92,6 +93,12 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
   if (version < 2) {
     // v2: remember which section/topic a session was for.
     await db.execAsync('ALTER TABLE sessions ADD COLUMN ref TEXT');
+  }
+  if (version < 3) {
+    // v3: daily challenge counters.
+    await db.execAsync(
+      'ALTER TABLE daily_log ADD COLUMN cards_reviewed INTEGER NOT NULL DEFAULT 0; ALTER TABLE daily_log ADD COLUMN sweep INTEGER NOT NULL DEFAULT 0;',
+    );
   }
   await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   // Bundled questions are refreshed on every launch so edits to the JSON show up.
@@ -376,7 +383,7 @@ export async function saveCardState(db: SQLiteDatabase, s: CardState, xp: number
     s.reps,
     s.due,
   );
-  await logActivity(db, { xp });
+  await logActivity(db, { xp, cardsReviewed: 1 });
 }
 
 // ---------- Subnet trainer ----------
@@ -415,17 +422,19 @@ export async function getSubnetStats(db: SQLiteDatabase): Promise<{ solved: numb
 
 export async function logActivity(
   db: SQLiteDatabase,
-  a: { xp?: number; questions?: number; studyMinutes?: number; dailyDone?: boolean },
+  a: { xp?: number; questions?: number; studyMinutes?: number; dailyDone?: boolean; cardsReviewed?: number },
 ): Promise<void> {
   await db.runAsync(
-    `INSERT INTO daily_log (day, xp, questions, study_minutes, daily_done) VALUES (?, ?, ?, ?, ?)
+    `INSERT INTO daily_log (day, xp, questions, study_minutes, daily_done, cards_reviewed) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT(day) DO UPDATE SET xp = xp + excluded.xp, questions = questions + excluded.questions,
-       study_minutes = study_minutes + excluded.study_minutes, daily_done = MAX(daily_done, excluded.daily_done)`,
+       study_minutes = study_minutes + excluded.study_minutes, daily_done = MAX(daily_done, excluded.daily_done),
+       cards_reviewed = cards_reviewed + excluded.cards_reviewed`,
     dayKey(),
     a.xp ?? 0,
     a.questions ?? 0,
     a.studyMinutes ?? 0,
     a.dailyDone ? 1 : 0,
+    a.cardsReviewed ?? 0,
   );
 }
 
@@ -436,6 +445,8 @@ export interface DayRow {
   study_minutes: number;
   daily_done: number;
   frozen: number;
+  cards_reviewed: number;
+  sweep: number;
 }
 
 export async function getDailyLog(db: SQLiteDatabase): Promise<DayRow[]> {
@@ -579,6 +590,7 @@ export async function getBadgeStats(db: SQLiteDatabase): Promise<BadgeStats> {
     mastery: await getMastery(db),
     dailyChallenges: log.filter((d) => d.daily_done).length,
     studyMinutes: log.reduce((s, d) => s + d.study_minutes, 0),
+    dailySweeps: log.filter((d) => d.sweep).length,
   };
 }
 
@@ -589,4 +601,45 @@ export async function checkNewBadges(db: SQLiteDatabase): Promise<string[]> {
   const fresh = earned.filter((id) => !known.has(id));
   if (fresh.length) await setMeta(db, 'badges', JSON.stringify(earned));
   return fresh;
+}
+
+// ---------- Daily challenges ----------
+
+function startOfToday(): number {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+/**
+ * Today's challenge progress. If every challenge is done for the first time
+ * today, this also records the "sweep" and awards the bonus XP (once per day).
+ */
+export async function getDailyStatus(db: SQLiteDatabase): Promise<{ challenges: DailyChallenge[]; sweptNow: boolean; swept: boolean }> {
+  const day = dayKey();
+  const since = startOfToday();
+  const row = await db.getFirstAsync<DayRow>('SELECT * FROM daily_log WHERE day = ?', day);
+  const subnets = await db.getFirstAsync<{ n: number }>(
+    'SELECT COUNT(*) AS n FROM subnet_runs WHERE correct = 1 AND created_at >= ? AND difficulty = ?',
+    since,
+    subnetDifficultyForDay(day),
+  );
+  const topic = await db.getFirstAsync<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM sessions WHERE mode = 'quick' AND ref = ? AND created_at >= ?",
+    topicOfTheDay(day).id,
+    since,
+  );
+  const challenges = dailyChallenges(day, {
+    quizDone: !!row?.daily_done,
+    subnetsSolved: subnets?.n ?? 0,
+    cardsReviewed: row?.cards_reviewed ?? 0,
+    topicChecked: (topic?.n ?? 0) > 0,
+  });
+  const all = challenges.every((c) => c.done);
+  if (all && !row?.sweep) {
+    await logActivity(db, { xp: SWEEP_BONUS_XP });
+    await db.runAsync('UPDATE daily_log SET sweep = 1 WHERE day = ?', day);
+    return { challenges, sweptNow: true, swept: true };
+  }
+  return { challenges, sweptNow: false, swept: !!row?.sweep };
 }

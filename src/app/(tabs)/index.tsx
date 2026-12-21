@@ -26,7 +26,10 @@ import flashcards from '../../data/flashcards.json';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { useSettings } from '../../hooks/useSettings';
 import { BADGES } from '../../lib/badges';
-import { checkNewBadges, getBestByRef, getCardStates, getDailyLog, getMastery, getSummary } from '../../lib/db';
+import { DailyChallenges } from '../../components/DailyChallenges';
+import { useHaptics } from '../../hooks/useHaptics';
+import { SWEEP_BONUS_XP } from '../../lib/daily';
+import { checkNewBadges, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getMastery, getSummary } from '../../lib/db';
 import { weakestTopics } from '../../lib/quizBuilder';
 import { levelInfo } from '../../lib/scoring';
 import { isDue } from '../../lib/srs';
@@ -51,8 +54,15 @@ export default function Home() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const { settings } = useSettings();
+  const haptics = useHaptics();
 
   const { data } = useFocusLoad(async () => {
+    // Daily status first: finishing every challenge awards XP, which the summary should include.
+    const daily = await getDailyStatus(db);
+    if (daily.sweptNow) {
+      haptics.success();
+      Alert.alert('Clean sweep! 🎉', `All daily challenges done. +${SWEEP_BONUS_XP} XP`);
+    }
     const [summary, states, mastery, quick, log, fresh] = await Promise.all([
       getSummary(db),
       getCardStates(db),
@@ -70,7 +80,7 @@ export default function Home() {
     const order = weakestTopics(mastery, 6);
     const nextTopic = order.flatMap((s) => TOPICS_MAP.filter((t) => t.section === s)).find((t) => (quick[t.id] ?? 0) < 0.8);
     const active = new Set(log.filter((d) => d.xp > 0 || d.frozen).map((d) => d.day));
-    return { summary, dueCards, nextTopic, active };
+    return { summary, dueCards, nextTopic, active, daily };
   });
 
   if (!settings.onboarded) return <Redirect href="/onboarding" />;
@@ -135,6 +145,10 @@ export default function Home() {
           </View>
           <Button title="Continue studying" icon={next.icon} onPress={next.go} />
         </Card>
+      </Animated.View>
+
+      <Animated.View entering={enter(1)}>
+        <DailyChallenges challenges={data.daily.challenges} swept={data.daily.swept} />
       </Animated.View>
 
       {/* Streak with this week's activity */}

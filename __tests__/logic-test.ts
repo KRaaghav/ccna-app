@@ -14,6 +14,7 @@ import {
 import { DAY_MS, intervalLabel, isDue, isLearned, newCardState, QUALITY, review } from '../src/lib/srs';
 import { addDays, currentStreak, daysBetween, earnsFreeze, freezesToApply, longestStreak } from '../src/lib/streak';
 import { buildStudyPlan } from '../src/lib/studyPlan';
+import { dailyChallenges, subnetDifficultyForDay, topicOfTheDay } from '../src/lib/daily';
 import { EXAM, hidesFeedback, MODE_TITLES, SECTION_EXAM, timeLimit } from '../src/lib/quizSession';
 import { Question, QuizMode, Topic } from '../src/lib/types';
 
@@ -209,6 +210,7 @@ describe('badges and plan', () => {
       mastery: { ...zeroMastery, 3: 0.9 },
       dailyChallenges: 0,
       studyMinutes: 0,
+      dailySweeps: 0,
     };
     expect(earnedBadgeIds(s).sort()).toEqual(['first-exam', 'first-q', 'master-3', 'streak-7', 'subnet-100']);
   });
@@ -251,5 +253,20 @@ describe('quiz modes', () => {
     for (const m of ['topic', 'mixed', 'exam', 'section', 'quick', 'mistakes', 'bookmarks', 'weak', 'daily', 'placement'] as QuizMode[]) {
       expect(MODE_TITLES[m]).toBeTruthy();
     }
+  });
+});
+
+describe('daily challenges', () => {
+  it('picks the same topic all day and rotates difficulty by weekday', () => {
+    expect(topicOfTheDay('2026-12-21').id).toBe(topicOfTheDay('2026-12-21').id);
+    expect(subnetDifficultyForDay('2026-12-21')).toBe('easy'); // Monday
+    expect(subnetDifficultyForDay('2026-12-23')).toBe('medium'); // Wednesday
+    expect(subnetDifficultyForDay('2026-12-26')).toBe('hard'); // Saturday
+  });
+  it('tracks progress toward each challenge', () => {
+    const c = dailyChallenges('2026-12-21', { quizDone: true, subnetsSolved: 3, cardsReviewed: 20, topicChecked: false });
+    expect(c.map((x) => x.done)).toEqual([true, false, true, false]);
+    expect(c[1].progress).toBe(3);
+    expect(c[2].progress).toBe(15);
   });
 });
