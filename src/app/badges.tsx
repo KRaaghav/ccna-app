@@ -2,6 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { Medal } from '../components/Medal';
 import { Icon, Screen, SkeletonScreen, Txt } from '../components/ui';
 import { useFocusLoad } from '../hooks/useLoad';
 import { BADGES } from '../lib/badges';
@@ -47,9 +48,7 @@ export default function Badges() {
                 borderColor: colors.accent,
               }}
             >
-              <View style={{ opacity: got ? 1 : 0.35 }}>
-                <Txt style={{ fontSize: 40, lineHeight: 48 }}>{b.icon}</Txt>
-              </View>
+              <Medal badge={b} earned={got} />
               <Txt variant="headline" center>
                 {b.title}
               </Txt>
