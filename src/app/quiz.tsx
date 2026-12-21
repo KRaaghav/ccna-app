@@ -11,7 +11,7 @@ import { initialResponse, isComplete, QuestionView } from '../components/quiz/Qu
 import { Button, EmptyState, formatClock, Icon, ProgressBar, SkeletonScreen, Txt } from '../components/ui';
 import { topicById } from '../data/blueprint';
 import { useHaptics } from '../hooks/useHaptics';
-import { getBookmarkIds, logActivity, recordAttempt, recordSubnetRun, saveSession } from '../lib/db';
+import { getBookmarkIds, getSummary, logActivity, recordAttempt, recordSubnetRun, saveSession } from '../lib/db';
 import { hidesFeedback, loadQuiz, MODE_TITLES, timeLimit } from '../lib/quizSession';
 import { isCorrect, topicBreakdown, XP, xpForAnswer } from '../lib/scoring';
 import { checkSubnetAnswer, generateSubnetProblem, SubnetProblem } from '../lib/subnet';
@@ -42,6 +42,7 @@ export default function QuizScreen() {
   const startedAt = useRef(0);
   const questionStart = useRef(0);
   const finished = useRef(false);
+  const progressBefore = useRef({ xp: 0, streak: 0 });
   const examMode = hidesFeedback(mode);
   const ref = mode === 'quick' ? (params.ref ?? null) : mode === 'section' ? (params.topic ?? null) : null;
   const title = mode === 'quick' && params.ref ? topicById(params.ref)?.title ?? MODE_TITLES.quick : MODE_TITLES[mode];
@@ -76,6 +77,9 @@ export default function QuizScreen() {
       setBookmarks(new Set(await getBookmarkIds(db)));
       setQuestions(qs);
       if (qs[0]) setResponse(initialResponse(qs[0]));
+      // Remember where XP and streak stood, so results can celebrate what changed.
+      const before = await getSummary(db);
+      progressBefore.current = { xp: before.xp, streak: before.streak };
       startedAt.current = Date.now();
       questionStart.current = Date.now();
     })();
@@ -104,7 +108,10 @@ export default function QuizScreen() {
     if (mode === 'section') await logActivity(db, { xp: XP.examFinished / 2 });
     if (mode === 'daily') await logActivity(db, { xp: XP.dailyChallenge, dailyDone: true });
     disablePrevention();
-    router.replace({ pathname: '/results/[id]', params: { id: String(id) } });
+    router.replace({
+      pathname: '/results/[id]',
+      params: { id: String(id), xpBefore: String(progressBefore.current.xp), streakBefore: String(progressBefore.current.streak) },
+    });
   }, [db, mode, questions, ref, disablePrevention]);
 
   // Countdown for timed exams; submits automatically at zero.
@@ -272,6 +279,7 @@ export default function QuizScreen() {
                     question={q}
                     response={response}
                     correct={isCorrect(q, response)}
+                    xp={xpForAnswer(isCorrect(q, response), q.difficulty)}
                     bookmarked={bookmarks.has(q.id)}
                     onBookmarkChange={(b) =>
                       setBookmarks((prev) => {

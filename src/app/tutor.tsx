@@ -1,13 +1,15 @@
 // "Ask the tutor" chat. Messages live only in memory for this visit.
 
+import * as Linking from 'expo-linking';
 import React, { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Chip, Icon, IconButton, Skeleton, Toggle, Txt } from '../components/ui';
+import { Mascot, MascotSays } from '../components/Mascot';
+import { Button, Chip, Icon, IconButton, Skeleton, Toggle, Txt } from '../components/ui';
 import { useHaptics } from '../hooks/useHaptics';
 import { useSettings } from '../hooks/useSettings';
-import { aiConfigured, aiErrorMessage, AI_MESSAGES, askTutor, ChatMessage } from '../lib/ai';
+import { aiConfigured, aiErrorMessage, askTutor, ChatMessage, claudeLink, tutorPrompt } from '../lib/ai';
 import { GUTTER, radius, space, type, useTheme } from '../theme';
 
 const STARTERS = [
@@ -24,7 +26,9 @@ export default function Tutor() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(aiConfigured() ? null : AI_MESSAGES.config);
+  const [error, setError] = useState<string | null>(null);
+  const [lastQuestion, setLastQuestion] = useState('');
+  const openInClaude = (q: string) => Linking.openURL(claudeLink(tutorPrompt(q, settings.eli15)));
   const scroll = useRef<ScrollViewInstance>(null);
 
   const send = async (text = input) => {
@@ -34,6 +38,13 @@ export default function Tutor() {
     const next: ChatMessage[] = [...messages, { role: 'user', content }];
     setMessages(next);
     setInput('');
+    setLastQuestion(content);
+    // No backend yet: hand the question to Claude with it already typed in.
+    if (!aiConfigured()) {
+      setMessages([...next, { role: 'assistant', content: 'I opened Claude for you with your question already typed in. Come back here anytime!' }]);
+      openInClaude(content);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -68,17 +79,15 @@ export default function Tutor() {
         >
           {messages.length === 0 && (
             <Animated.View entering={FadeInDown} style={{ gap: space.md, paddingTop: space.lg }}>
-              <View style={{ alignItems: 'center', gap: space.xs }}>
-                <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.aiSoft, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="chat" size={32} color={colors.ai} />
-                </View>
-                <Txt variant="title2" center>
-                  Ask anything about the CCNA
-                </Txt>
-                <Txt variant="footnote" tone="secondary" center>
-                  The tutor sticks to networking and says when it isn’t sure. AI can make mistakes, so check important facts. You get about 20 AI requests a day.
-                </Txt>
-              </View>
+              <MascotSays
+                size={64}
+                text="Hi, I’m Pip! Ask me anything about the CCNA, like a confusing topic, a command, or a question you missed. I’ll keep it simple."
+              />
+              <Txt variant="footnote" tone="secondary" center>
+                {aiConfigured()
+                  ? 'Pip sticks to networking and says when it isn’t sure. AI can make mistakes, so double-check important facts.'
+                  : 'Pip will open your question in Claude (free account needed) until the Uplink AI server is set up.'}
+              </Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, justifyContent: 'center' }}>
                 {STARTERS.map((s) => (
                   <Chip key={s} label={s} onPress={() => send(s)} />
@@ -89,14 +98,14 @@ export default function Tutor() {
           {messages.map((m, i) => {
             const mine = m.role === 'user';
             return (
+              <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '92%' }}>
+              {!mine && <Mascot size={30} bob={false} mood="happy" />}
               <Animated.View
-                key={i}
                 entering={FadeInDown.duration(200)}
                 accessible
                 accessibilityLabel={`${mine ? 'You' : 'Tutor'}: ${m.content}`}
                 style={{
-                  alignSelf: mine ? 'flex-end' : 'flex-start',
-                  maxWidth: '86%',
+                  flexShrink: 1,
                   backgroundColor: mine ? colors.accent : colors.surface,
                   borderRadius: radius.xl,
                   borderBottomRightRadius: mine ? radius.sm : radius.xl,
@@ -109,20 +118,25 @@ export default function Tutor() {
                   {m.content}
                 </Txt>
               </Animated.View>
+              </View>
             );
           })}
           {loading && (
-            <View accessible accessibilityLabel="Tutor is typing" style={{ alignSelf: 'flex-start', backgroundColor: colors.surface, borderRadius: radius.xl, padding: space.sm, gap: 6, width: 160 }}>
-              <Skeleton width="90%" height={10} />
-              <Skeleton width="60%" height={10} />
+            <View accessible accessibilityLabel="Pip is thinking" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+              <Mascot size={30} mood="thinking" />
+              <View style={{ backgroundColor: colors.surface, borderRadius: radius.xl, padding: space.sm, gap: 6, width: 140 }}>
+                <Skeleton width="90%" height={10} />
+                <Skeleton width="60%" height={10} />
+              </View>
             </View>
           )}
           {error && (
             <Animated.View entering={FadeInDown} style={{ backgroundColor: colors.warningSoft, borderRadius: radius.md, padding: space.sm, flexDirection: 'row', gap: space.xs }} accessibilityLiveRegion="polite">
               <Icon name="info" size={20} color={colors.warning} />
-              <Txt variant="footnote" style={{ flex: 1 }}>
-                {error}
-              </Txt>
+              <View style={{ flex: 1, gap: space.xs }}>
+                <Txt variant="footnote">{error}</Txt>
+                {lastQuestion ? <Button size="md" full={false} kind="secondary" icon="sparkles" title="Ask Claude instead" onPress={() => openInClaude(lastQuestion)} /> : null}
+              </View>
             </Animated.View>
           )}
         </ScrollView>
@@ -130,7 +144,7 @@ export default function Tutor() {
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder="Ask a CCNA question…"
+            placeholder="Ask Pip a CCNA question…"
             placeholderTextColor={colors.textTertiary}
             multiline
             maxLength={1500}

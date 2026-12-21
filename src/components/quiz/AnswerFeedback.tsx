@@ -1,12 +1,15 @@
 // The panel that slides in after an answer: result, correct answer, explanation,
 // bookmark, AI "Explain this" and "Report" for AI-made questions.
 
+import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
 import { Alert, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSettings } from '../../hooks/useSettings';
-import { aiErrorMessage, explainAnswer } from '../../lib/ai';
+import { TOPICS_MAP } from '../../data/blueprint';
+import { aiConfigured, aiErrorMessage, claudeLink, explainAnswer, explainPrompt } from '../../lib/ai';
 import { reportQuestion, toggleBookmark } from '../../lib/db';
 import { formatAnswer } from '../../lib/scoring';
 import { Question, UserResponse } from '../../lib/types';
@@ -33,6 +36,7 @@ export function AnswerFeedback({
   question: q,
   response,
   correct,
+  xp,
   bookmarked,
   onBookmarkChange,
   onReported,
@@ -40,6 +44,8 @@ export function AnswerFeedback({
   question: Question;
   response: UserResponse | null;
   correct: boolean;
+  /** XP just earned for this answer (shown as a small pop). */
+  xp?: number;
   bookmarked: boolean;
   onBookmarkChange: (b: boolean) => void;
   onReported?: () => void;
@@ -50,6 +56,14 @@ export function AnswerFeedback({
   const [ai, setAi] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const tone = correct ? colors.success : colors.danger;
+  const topic = TOPICS_MAP.find((t) => t.section === q.topic && t.title === q.subtopic);
+  const [aiFailed, setAiFailed] = useState(false);
+  const askClaude = () =>
+    Linking.openURL(
+      claudeLink(
+        explainPrompt({ question: q.question, options: q.options, userAnswer: describeResponse(q, response), correctAnswer: formatAnswer(q), simple: settings.eli15 }),
+      ),
+    );
 
   const explain = async () => {
     setAiLoading(true);
@@ -66,6 +80,7 @@ export function AnswerFeedback({
       );
     } catch (e) {
       setAi(aiErrorMessage(e));
+      setAiFailed(true);
     } finally {
       setAiLoading(false);
     }
@@ -95,6 +110,13 @@ export function AnswerFeedback({
         <Txt variant="title3" color={tone} style={{ flex: 1 }} accessibilityRole="header">
           {correct ? 'Correct!' : 'Not quite'}
         </Txt>
+        {xp ? (
+          <Animated.View entering={ZoomIn.delay(120).springify()} style={{ backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: space.xs, paddingVertical: 3 }}>
+            <Txt variant="footnote" weight="700" tone="accent" accessibilityLabel={`${xp} XP earned`}>
+              +{xp} XP
+            </Txt>
+          </Animated.View>
+        ) : null}
         <IconButton
           icon="bookmark"
           solid={bookmarked}
@@ -124,8 +146,22 @@ export function AnswerFeedback({
         </Animated.View>
       )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
-        {!ai && (
+        {topic && (
+          <Button
+            size="md"
+            full={false}
+            kind="secondary"
+            icon="book"
+            title="Review key points"
+            accessibilityHint={`Opens the ${topic.title} notes`}
+            onPress={() => router.push({ pathname: '/topic/[id]', params: { id: topic.id } })}
+          />
+        )}
+        {aiConfigured() && !ai && (
           <Button size="md" full={false} kind="secondary" icon="sparkles" title={correct ? 'Explain more' : 'Explain this'} loading={aiLoading} onPress={explain} />
+        )}
+        {(!aiConfigured() || aiFailed) && (
+          <Button size="md" full={false} kind="secondary" icon="sparkles" title="Ask Claude to explain" accessibilityHint="Opens Claude with this question filled in" onPress={askClaude} />
         )}
         {q.source === 'ai' && <Button size="md" full={false} kind="tertiary" icon="flag" title="Report" onPress={report} />}
       </View>

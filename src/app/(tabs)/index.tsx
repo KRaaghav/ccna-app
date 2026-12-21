@@ -27,6 +27,7 @@ import { useFocusLoad } from '../../hooks/useLoad';
 import { useSettings } from '../../hooks/useSettings';
 import { BADGES } from '../../lib/badges';
 import { DailyChallenges } from '../../components/DailyChallenges';
+import { Mascot } from '../../components/Mascot';
 import { useHaptics } from '../../hooks/useHaptics';
 import { SWEEP_BONUS_XP } from '../../lib/daily';
 import { checkNewBadges, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getMastery, getSummary } from '../../lib/db';
@@ -151,6 +152,19 @@ export default function Home() {
         <DailyChallenges challenges={data.daily.challenges} swept={data.daily.swept} />
       </Animated.View>
 
+      <Animated.View entering={enter(1)}>
+        <CardButton onPress={() => router.push('/tutor')} accessibilityLabel="Ask Pip, your AI study helper" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <Mascot size={58} mood={studiedToday ? 'cheer' : 'happy'} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="headline">Stuck? Ask Pip</Txt>
+            <Txt variant="footnote" tone="secondary">
+              Your AI study buddy. Ask about any topic and get a simple explanation.
+            </Txt>
+          </View>
+          <Icon name="chevronRight" size={18} color={colors.textTertiary} />
+        </CardButton>
+      </Animated.View>
+
       {/* Streak with this week's activity */}
       <Animated.View entering={enter(1)}>
         <Card style={{ gap: space.sm }}>
@@ -240,7 +254,6 @@ export default function Home() {
         <ListGroup>
           <ListRow icon="map" title="Study plan" subtitle="Week-by-week, built around your exam date" onPress={() => router.push('/plan')} />
           <ListRow icon="clock" iconColor={colors.warning} title="Focus timer" subtitle="25-minute Pomodoro sessions" onPress={() => router.push('/pomodoro')} />
-          <ListRow icon="chat" iconColor={colors.ai} title="Ask the tutor" subtitle="AI help with any CCNA topic" onPress={() => router.push('/tutor')} />
           <ListRow icon="trophy" iconColor={colors.streak} title="Badges" subtitle="Milestones you’ve earned" onPress={() => router.push('/badges')} />
         </ListGroup>
       </Animated.View>

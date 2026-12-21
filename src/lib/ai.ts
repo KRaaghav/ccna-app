@@ -111,3 +111,29 @@ export async function generateQuestions(topic: Topic, count: number): Promise<Qu
     .map((q: any, i) => ({ ...q, id: `ai-${stamp}-${i}`, topic, source: 'ai' as const }))
     .filter((q) => validateQuestion(q).length === 0) as Question[];
 }
+
+// ---------- Fallback: open the question in Claude ----------
+// When the backend isn't set up (or is down), the helper can still hand the
+// question to Claude in the browser/app with the prompt pre-filled.
+
+const CLAUDE_NEW_CHAT = 'https://claude.ai/new?q=';
+
+export function claudeLink(prompt: string): string {
+  return CLAUDE_NEW_CHAT + encodeURIComponent(prompt.slice(0, 3000));
+}
+
+export function explainPrompt(p: { question: string; options: string[]; userAnswer: string; correctAnswer: string; simple?: boolean }): string {
+  const opts = p.options.length ? `\nOptions:\n${p.options.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`).join('\n')}` : '';
+  return [
+    'I’m studying for the Cisco CCNA 200-301 exam. Please explain this practice question to me' +
+      (p.simple ? ' in simple words, like I’m 15, with an everyday analogy.' : ' clearly and briefly.'),
+    `Question: ${p.question}${opts}`,
+    `My answer: ${p.userAnswer}`,
+    `Correct answer: ${p.correctAnswer}`,
+    'Explain why the correct answer is right, why my answer was wrong (if it was), and one tip to remember it for the exam.',
+  ].join('\n\n');
+}
+
+export function tutorPrompt(question: string, simple: boolean): string {
+  return `I’m studying for the Cisco CCNA 200-301 exam.${simple ? ' Please explain in simple words, like I’m 15.' : ''}\n\n${question}`;
+}

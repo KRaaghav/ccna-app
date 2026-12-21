@@ -6,9 +6,10 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Button, Card, formatDuration, Icon, ListGroup, Pressy, ProgressBar, ProgressRing, Screen, SectionHeader, SkeletonScreen, StatTile, Txt } from '../../components/ui';
 import { topicById } from '../../data/blueprint';
 import { useHaptics } from '../../hooks/useHaptics';
-import { getQuestions, getSession } from '../../lib/db';
+import { MascotSays } from '../../components/Mascot';
+import { getQuestions, getSession, getSummary } from '../../lib/db';
 import { MODE_TITLES } from '../../lib/quizSession';
-import { formatAnswer, PASS_PERCENT } from '../../lib/scoring';
+import { formatAnswer, levelInfo, PASS_PERCENT } from '../../lib/scoring';
 import { Question, SessionResult, TOPICS } from '../../lib/types';
 import { enter, space, topicColor, useTheme } from '../../theme';
 
@@ -20,18 +21,21 @@ function headline(pct: number) {
 }
 
 export default function Results() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, xpBefore, streakBefore } = useLocalSearchParams<{ id: string; xpBefore?: string; streakBefore?: string }>();
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const haptics = useHaptics();
   const [session, setSession] = useState<SessionResult | null>(null);
   const [missed, setMissed] = useState<Question[]>([]);
   const [open, setOpen] = useState<string | null>(null);
+  const [now, setNow] = useState<{ xp: number; streak: number } | null>(null);
 
   useEffect(() => {
     (async () => {
       const s = await getSession(db, Number(id));
       setSession(s);
+      const sum = await getSummary(db);
+      setNow({ xp: sum.xp, streak: sum.streak });
       if (s) {
         setMissed(await getQuestions(db, { ids: s.missedIds }));
         if (s.total && s.correct / s.total >= 0.75) haptics.success();
@@ -93,6 +97,10 @@ export default function Results() {
           </Txt>
         </Animated.View>
       </Card>
+
+      {now && xpBefore !== undefined && (
+        <Celebrations xpBefore={Number(xpBefore)} xpNow={now.xp} streakBefore={Number(streakBefore ?? 0)} streakNow={now.streak} pct={pct} />
+      )}
 
       <View style={{ flexDirection: 'row', gap: space.xs }}>
         <StatTile label="Score" value={`${session.correct}/${session.total}`} icon="checkCircle" color={colors.success} />
@@ -159,5 +167,70 @@ export default function Results() {
         </>
       )}
     </Screen>
+  );
+}
+
+/** XP earned, level-ups and streak milestones from this session, plus Pip's reaction. */
+function Celebrations({ xpBefore, xpNow, streakBefore, streakNow, pct }: { xpBefore: number; xpNow: number; streakBefore: number; streakNow: number; pct: number }) {
+  const { colors } = useTheme();
+  const gained = Math.max(0, xpNow - xpBefore);
+  const lvlBefore = levelInfo(xpBefore).level;
+  const lvlNow = levelInfo(xpNow).level;
+  const streakUp = streakNow > streakBefore;
+  const pip =
+    pct >= 90
+      ? 'Wow, you crushed that! 🎉'
+      : pct >= 75
+        ? 'Nice work! You’re getting really good at this.'
+        : pct >= 50
+          ? 'Solid effort! Check the missed ones below, then try again.'
+          : 'That’s okay, mistakes are how you learn. Tap a missed question to see why.';
+  return (
+    <View style={{ gap: space.sm }}>
+      <MascotSays mood={pct >= 75 ? 'cheer' : pct >= 50 ? 'happy' : 'calm'} text={pip} />
+      <View style={{ flexDirection: 'row', gap: space.xs }}>
+        <Animated.View entering={ZoomIn.delay(200).springify()} style={{ flex: 1 }}>
+          <Card style={{ alignItems: 'center', gap: 2, backgroundColor: colors.accentSoft, borderColor: colors.accentSoft }}>
+            <Txt variant="title2" tone="accent">
+              +{gained} XP
+            </Txt>
+            <Txt variant="footnote" tone="secondary">
+              earned
+            </Txt>
+          </Card>
+        </Animated.View>
+        {streakUp && (
+          <Animated.View entering={ZoomIn.delay(350).springify()} style={{ flex: 1 }}>
+            <Card style={{ alignItems: 'center', gap: 2, backgroundColor: colors.warningSoft, borderColor: colors.warningSoft }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <Icon name="fire" solid color={colors.streak} />
+                <Txt variant="title2">{streakNow}</Txt>
+              </View>
+              <Txt variant="footnote" tone="secondary">
+                day streak!
+              </Txt>
+            </Card>
+          </Animated.View>
+        )}
+      </View>
+      {lvlNow > lvlBefore && (
+        <Animated.View entering={ZoomIn.delay(500).springify()}>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, borderColor: colors.warning, borderWidth: 2 }}>
+            <Icon name="star" solid size={34} color={colors.warning} />
+            <View style={{ flex: 1 }}>
+              <Txt variant="headline">Level up!</Txt>
+              <Txt variant="footnote" tone="secondary">
+                You’re now level {lvlNow}. Keep going!
+              </Txt>
+            </View>
+          </Card>
+        </Animated.View>
+      )}
+      {streakUp && (
+        <Txt variant="footnote" tone="secondary" center>
+          {streakNow === 1 ? 'Your streak has started! Come back tomorrow to keep it going.' : 'Streak extended. Come back tomorrow to keep the fire going!'}
+        </Txt>
+      )}
+    </View>
   );
 }

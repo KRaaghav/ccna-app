@@ -120,7 +120,9 @@ export function Toggle({ value, onValueChange, label }: { value: boolean; onValu
         haptics.select();
         onValueChange(v);
       }}
-      trackColor={{ true: colors.accent, false: colors.surfaceMuted }}
+      trackColor={{ true: colors.accent, false: colors.border }}
+      thumbColor="#FFFFFF"
+      ios_backgroundColor={colors.border}
       accessibilityLabel={label}
     />
   );

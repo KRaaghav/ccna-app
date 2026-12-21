@@ -63,7 +63,7 @@ export default function SettingsScreen() {
         />
       </Card>
       <ListGroup>
-        <ListRow icon="phone" title="Haptics" subtitle="Vibrate on answers and taps" right={<Toggle label="Haptics" value={settings.haptics} onValueChange={(v) => update({ haptics: v })} />} />
+        <ListRow icon="phone" title="Vibration" subtitle="Little buzzes when you answer and tap" right={<Toggle label="Haptics" value={settings.haptics} onValueChange={(v) => update({ haptics: v })} />} />
       </ListGroup>
 
       <SectionHeader title="Study" />
@@ -71,7 +71,7 @@ export default function SettingsScreen() {
         <ListRow
           icon="calendar"
           title="Exam date"
-          subtitle={settings.examDate ? undefined : 'Not set'}
+          subtitle={settings.examDate ? 'Used for your countdown and study plan' : 'Not set yet'}
           right={
             <DateField
               label="Exam date"
@@ -81,17 +81,10 @@ export default function SettingsScreen() {
             />
           }
         />
-        <ListRow
-          icon="sparkles"
-          iconColor={colors.ai}
-          title="Explain like I’m 15"
-          subtitle="Simpler AI explanations"
-          right={<Toggle label="Explain like I’m 15" value={settings.eli15} onValueChange={(v) => update({ eli15: v })} />}
-        />
       </ListGroup>
       <Card style={{ gap: space.sm }}>
         <Txt variant="subhead" weight="600">
-          Daily goal
+          Daily goal: questions per day
         </Txt>
         <Segmented
           label="Daily goal in questions"

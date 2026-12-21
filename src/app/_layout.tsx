@@ -43,7 +43,7 @@ const TITLES: Record<string, string> = {
   'labs/[id]': 'Lab',
   'toolbox/index': 'Toolbox',
   'toolbox/[tool]': 'Tool',
-  tutor: 'AI Tutor',
+  tutor: 'Ask Pip',
   'ai-practice': 'AI Practice',
 };
 
