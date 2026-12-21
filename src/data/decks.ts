@@ -1,10 +1,19 @@
 import { FlashDeck } from '../lib/types';
 
-export const DECKS: { id: FlashDeck; title: string; icon: string }[] = [
-  { id: 'ports', title: 'Ports & protocols', icon: '🔢' },
-  { id: 'osi', title: 'OSI & TCP/IP', icon: '🧱' },
-  { id: 'commands', title: 'Show commands', icon: '💻' },
-  { id: 'acronyms', title: 'Acronyms', icon: '🔤' },
-  { id: 'ad', title: 'Administrative distance', icon: '🛣️' },
-  { id: 'terms', title: 'Key terms', icon: '📘' },
+export const DECKS: { id: FlashDeck; title: string }[] = [
+  { id: 'subnetting', title: 'Subnetting' },
+  { id: 'ipv6', title: 'IPv6' },
+  { id: 'ports', title: 'Ports & protocols' },
+  { id: 'osi', title: 'OSI & TCP/IP' },
+  { id: 'switching', title: 'Switching, VLANs & STP' },
+  { id: 'routing', title: 'Routing & OSPF' },
+  { id: 'ad', title: 'Administrative distance' },
+  { id: 'services', title: 'IP services' },
+  { id: 'security', title: 'Security' },
+  { id: 'wireless', title: 'Wireless' },
+  { id: 'automation', title: 'Automation & APIs' },
+  { id: 'commands', title: 'Show commands' },
+  { id: 'config', title: 'Config commands' },
+  { id: 'acronyms', title: 'Acronyms' },
+  { id: 'terms', title: 'Key terms' },
 ];

@@ -52,6 +52,13 @@ describe('question bank', () => {
     }
   });
 
+  it('every topic links to a flashcard deck that has cards', () => {
+    for (const t of TOPICS_MAP) {
+      const n = flashcards.filter((c) => c.deck === t.deck).length;
+      expect({ topic: t.title, deck: t.deck, hasCards: n > 0 }).toEqual({ topic: t.title, deck: t.deck, hasCards: true });
+    }
+  });
+
   it('labs linked from topics exist', () => {
     const ids = new Set(LABS.map((l) => l.id));
     for (const t of TOPICS_MAP) for (const l of t.labs ?? []) expect(ids.has(l)).toBe(true);

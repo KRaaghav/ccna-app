@@ -44,6 +44,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Firewalls and IPS devices inspect traffic and block what policy doesn’t allow; a next-generation firewall can also identify applications.',
       'Lightweight access points are managed by a wireless LAN controller (WLC). PoE lets a switch power APs, phones and cameras over the Ethernet cable.',
     ],
+
+    deck: 'terms',
   },
   {
     id: '1-topologies',
@@ -56,6 +58,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Multimode fiber uses LEDs/VCSELs for shorter runs; single-mode uses lasers and a thinner core for long distances.',
       'A duplex mismatch causes late collisions and poor performance; CRC errors usually point to a bad cable or interference.',
     ],
+
+    deck: 'terms',
   },
   {
     id: '1-tcpip',
@@ -81,6 +85,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Block size = 256 − the mask value in the interesting octet. Networks start at multiples of the block size.',
       '127.0.0.0/8 is loopback and 169.254.0.0/16 is APIPA (link-local, when DHCP fails).',
     ],
+
+    deck: 'subnetting',
   },
   {
     id: '1-ipv6',
@@ -93,6 +99,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'IPv6 has no broadcast. It uses multicast instead (FF02::1 all nodes, FF02::2 all routers).',
       'EUI-64 splits the MAC, inserts FFFE in the middle and flips the 7th bit to make a 64-bit interface ID.',
     ],
+
+    deck: 'ipv6',
   },
   {
     id: '1-wireless',
@@ -105,6 +113,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'A hypervisor runs virtual machines, each with its own OS. Containers share the host OS kernel and are lighter.',
       'VRFs split one router into separate routing tables, so the same subnet can exist in two VRFs without conflict.',
     ],
+
+    deck: 'wireless',
   },
   {
     id: '1-switching',
@@ -117,6 +127,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Dynamic MAC entries age out after inactivity (300 seconds by default on Cisco switches).',
       'Each switch port is its own collision domain; the whole VLAN is one broadcast domain.',
     ],
+
+    deck: 'switching',
   },
   // ---------- 2. Network Access ----------
   {
@@ -131,6 +143,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Traffic between VLANs needs a router or Layer 3 switch (inter-VLAN routing).',
     ],
     labs: ['vlans-trunk', 'router-on-a-stick'],
+
+    deck: 'switching',
   },
   {
     id: '2-trunking',
@@ -144,6 +158,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Best practice: hard-code "switchport mode trunk", add "switchport nonegotiate", and prune allowed VLANs.',
     ],
     labs: ['vlans-trunk'],
+
+    deck: 'switching',
   },
   {
     id: '2-discovery',
@@ -156,6 +172,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Disable CDP on ports facing untrusted networks: it reveals device details to anyone listening.',
       'LLDP is enabled globally with "lldp run"; CDP is turned off globally with "no cdp run".',
     ],
+
+    deck: 'switching',
   },
   {
     id: '2-etherchannel',
@@ -169,6 +187,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Traffic is load-balanced per flow (for example by source/destination MAC or IP), not per packet.',
     ],
     labs: ['etherchannel'],
+
+    deck: 'switching',
   },
   {
     id: '2-stp',
@@ -181,6 +201,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Rapid PVST+ port roles: root, designated, alternate and backup. States: discarding, learning, forwarding.',
       'PortFast skips listening/learning on edge ports; BPDU Guard err-disables a PortFast port that receives a BPDU.',
     ],
+
+    deck: 'switching',
   },
   {
     id: '2-wlan',
@@ -193,6 +215,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'AP modes include local (serves clients), monitor, FlexConnect (switches locally if the WLC link fails), sniffer and bridge.',
       'WLC physical ports can be bundled with LAG; WLANs map an SSID to a dynamic interface (VLAN).',
     ],
+
+    deck: 'wireless',
   },
   {
     id: '2-mgmt',
@@ -206,6 +230,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'TACACS+ (TCP 49) and RADIUS (UDP 1812/1813) centralize login checks for many devices.',
     ],
     labs: ['ssh'],
+
+    deck: 'ports',
   },
   // ---------- 3. IP Connectivity ----------
   {
@@ -232,6 +258,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       '3rd: for the same prefix from the same protocol, the lowest metric wins (equal metrics can load-balance).',
       'If nothing matches and there’s no default route, the packet is dropped.',
     ],
+
+    deck: 'routing',
   },
   {
     id: '3-static',
@@ -245,6 +273,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Pointing a route at a multi-access exit interface without a next hop relies on proxy ARP, so use a next-hop IP.',
     ],
     labs: ['static-routes'],
+
+    deck: 'routing',
   },
   {
     id: '3-ospf',
@@ -258,6 +288,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Default timers on Ethernet: hello 10 seconds, dead 40 seconds. Cost = reference bandwidth (100 Mbps) / interface bandwidth.',
     ],
     labs: ['ospf'],
+
+    deck: 'routing',
   },
   {
     id: '3-fhrp',
@@ -270,6 +302,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'VRRP (open standard): master/backup.',
       'GLBP (Cisco) load-balances across several gateways using multiple virtual MACs.',
     ],
+
+    deck: 'routing',
   },
   // ---------- 4. IP Services ----------
   {
@@ -284,6 +318,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Mark interfaces with "ip nat inside" / "ip nat outside"; verify with "show ip nat translations".',
     ],
     labs: ['nat-pat'],
+
+    deck: 'services',
   },
   {
     id: '4-ntp',
@@ -296,6 +332,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       '"ntp server <ip>" makes a device a client; a device that syncs can also serve time to others.',
       '"show ntp status" and "show ntp associations" verify synchronization.',
     ],
+
+    deck: 'services',
   },
   {
     id: '4-dhcp-dns',
@@ -309,6 +347,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'DNS queries normally use UDP 53; zone transfers and large responses use TCP 53.',
     ],
     labs: ['dhcp'],
+
+    deck: 'services',
   },
   {
     id: '4-snmp-syslog',
@@ -321,6 +361,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Syslog severity runs 0 (Emergency) to 7 (Debugging); a lower number is more severe.',
       '"logging host <ip>" sends logs to a server. "logging trap <level>" sets the most detailed level sent.',
     ],
+
+    deck: 'services',
   },
   {
     id: '4-qos',
@@ -333,6 +375,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'EF (DSCP 46) is for voice. Low-latency queuing (LLQ) gives it a strict-priority queue.',
       'Policing drops or re-marks excess traffic; shaping buffers it to smooth the rate.',
     ],
+
+    deck: 'services',
   },
   {
     id: '4-transfer',
@@ -346,6 +390,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'SCP and SFTP copy files securely over SSH.',
     ],
     labs: ['ssh'],
+
+    deck: 'ports',
   },
   // ---------- 5. Security Fundamentals ----------
   {
@@ -359,6 +405,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'A security program combines user awareness, training and physical access control.',
       'Defense in depth: layers such as firewalls, IPS, ACLs, endpoint protection and training.',
     ],
+
+    deck: 'security',
   },
   {
     id: '5-access',
@@ -372,6 +420,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Certificates prove identity using a trusted CA; biometrics use something you are.',
     ],
     labs: ['ssh'],
+
+    deck: 'security',
   },
   {
     id: '5-aaa-vpn',
@@ -384,6 +434,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Site-to-site IPsec VPNs connect whole networks; the VPN gateways do the encryption, invisible to hosts.',
       'Remote-access VPNs (often TLS-based, using a client) connect a single user to the company network.',
     ],
+
+    deck: 'security',
   },
   {
     id: '5-acls',
@@ -397,6 +449,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'One ACL per interface, per direction, per protocol. Apply with "ip access-group <acl> in|out".',
     ],
     labs: ['acl-standard', 'acl-extended'],
+
+    deck: 'security',
   },
   {
     id: '5-l2sec',
@@ -410,6 +464,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Shut down unused ports and put them in an unused VLAN.',
     ],
     labs: ['port-security'],
+
+    deck: 'security',
   },
   {
     id: '5-wsec',
@@ -422,6 +478,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       '802.1X roles: supplicant (client), authenticator (AP/WLC) and authentication server (RADIUS).',
       'On a WLC GUI, a WPA2-PSK WLAN is set under WLANs → Security → Layer 2.',
     ],
+
+    deck: 'wireless',
   },
   // ---------- 6. Automation and Programmability ----------
   {
@@ -435,6 +493,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'AI-assisted operations still need human review. Generated configs can be wrong.',
       'Intent-based networking: you state the desired outcome and the controller works out the device configs.',
     ],
+
+    deck: 'automation',
   },
   {
     id: '6-sdn',
@@ -447,6 +507,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Underlay = the physical network and its routing. Overlay = virtual tunnels built on top (for example VXLAN). Fabric = both together.',
       'Cisco’s campus controller (Catalyst Center, formerly DNA Center) manages SD-Access fabrics.',
     ],
+
+    deck: 'automation',
   },
   {
     id: '6-rest',
@@ -459,6 +521,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Status codes: 2xx success, 4xx client error (401 unauthorized, 403 forbidden, 404 not found), 5xx server error.',
       'Responses are usually JSON; the Content-Type header says which format.',
     ],
+
+    deck: 'automation',
   },
   {
     id: '6-config',
@@ -471,6 +535,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Terraform: infrastructure as code, declarative HCL, popular for provisioning cloud resources.',
       'Benefits: consistent configs, version control and easy rollback, and less configuration drift.',
     ],
+
+    deck: 'automation',
   },
   {
     id: '6-json',
@@ -483,6 +549,8 @@ export const TOPICS_MAP: StudyTopic[] = [
       'YAML relies on indentation; XML uses opening and closing tags.',
       'A JSON key must be a double-quoted string, and items are separated by commas (no trailing comma).',
     ],
+
+    deck: 'automation',
   },
 ];
 

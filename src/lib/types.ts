@@ -90,7 +90,22 @@ export interface SessionResult {
   ref: string | null;
 }
 
-export type FlashDeck = 'ports' | 'osi' | 'commands' | 'acronyms' | 'ad' | 'terms';
+export type FlashDeck =
+  | 'ports'
+  | 'osi'
+  | 'commands'
+  | 'acronyms'
+  | 'ad'
+  | 'terms'
+  | 'subnetting'
+  | 'ipv6'
+  | 'switching'
+  | 'routing'
+  | 'services'
+  | 'security'
+  | 'wireless'
+  | 'automation'
+  | 'config';
 
 export interface Flashcard {
   id: string;

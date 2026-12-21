@@ -13,11 +13,20 @@ import { FlashDeck } from '../../lib/types';
 import { enter, space, useTheme } from '../../theme';
 
 const DECK_ICONS: Record<FlashDeck, IconName> = {
+  subnetting: 'calculator',
+  ipv6: 'globe',
   ports: 'server',
   osi: 'grid',
+  switching: 'swap',
+  routing: 'map',
+  ad: 'list',
+  services: 'database',
+  security: 'shield',
+  wireless: 'wifi',
+  automation: 'code',
   commands: 'terminal',
+  config: 'wrench',
   acronyms: 'book',
-  ad: 'map',
   terms: 'document',
 };
 
