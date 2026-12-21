@@ -1,6 +1,6 @@
-import { earnedBadgeIds, BadgeStats } from '../lib/badges';
-import { buildDailyChallenge, buildWeakQuiz, buildWeightedQuiz, weakestTopics } from '../lib/quizBuilder';
-import { seeded } from '../lib/random';
+import { earnedBadgeIds, BadgeStats } from '../src/lib/badges';
+import { buildDailyChallenge, buildWeakQuiz, buildWeightedQuiz, weakestTopics } from '../src/lib/quizBuilder';
+import { seeded } from '../src/lib/random';
 import {
   formatAnswer,
   isCorrect,
@@ -10,11 +10,11 @@ import {
   topicMastery,
   weightedCounts,
   xpForAnswer,
-} from '../lib/scoring';
-import { DAY_MS, isDue, isLearned, newCardState, QUALITY, review } from '../lib/srs';
-import { addDays, currentStreak, daysBetween, earnsFreeze, freezesToApply, longestStreak } from '../lib/streak';
-import { buildStudyPlan } from '../lib/studyPlan';
-import { Question, Topic } from '../lib/types';
+} from '../src/lib/scoring';
+import { DAY_MS, isDue, isLearned, newCardState, QUALITY, review } from '../src/lib/srs';
+import { addDays, currentStreak, daysBetween, earnsFreeze, freezesToApply, longestStreak } from '../src/lib/streak';
+import { buildStudyPlan } from '../src/lib/studyPlan';
+import { Question, Topic } from '../src/lib/types';
 
 const q = (over: Partial<Question>): Question => ({
   id: 'x',

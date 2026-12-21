@@ -1,0 +1,59 @@
+// WCAG AA contrast checks for every text/background pairing the app uses.
+
+import { Colors, dark, light } from '../src/theme/colors';
+
+function luminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+}
+
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+type Pair = [keyof Colors, keyof Colors, number];
+
+// [foreground, background, minimum ratio] — 4.5 for body text, 3 for large/bold text and icons.
+const PAIRS: Pair[] = [
+  ['text', 'background', 4.5],
+  ['text', 'surface', 4.5],
+  ['text', 'surfaceMuted', 4.5],
+  ['textSecondary', 'background', 4.5],
+  ['textSecondary', 'surface', 4.5],
+  ['textSecondary', 'surfaceMuted', 4.5],
+  ['accent', 'surface', 4.5],
+  ['accent', 'background', 4.5],
+  ['accent', 'accentSoft', 4.5],
+  ['onAccent', 'accent', 4.5],
+  ['success', 'surface', 4.5],
+  ['success', 'successSoft', 4.5],
+  ['danger', 'surface', 4.5],
+  ['danger', 'dangerSoft', 4.5],
+  ['warning', 'surface', 4.5],
+  ['warning', 'warningSoft', 4.5],
+  ['ai', 'surface', 4.5],
+  ['ai', 'aiSoft', 4.5],
+  ['streak', 'surface', 3],
+  ['terminalText', 'terminalBg', 4.5],
+  ['terminalError', 'terminalBg', 4.5],
+  ['terminalInput', 'terminalBg', 4.5],
+  ['border', 'surface', 1.1],
+];
+
+describe.each([
+  ['light', light],
+  ['dark', dark],
+])('%s theme contrast', (_name, c) => {
+  it.each(PAIRS)('%s on %s ≥ %s', (fg, bg, min) => {
+    expect(contrast(c[fg] as string, c[bg] as string)).toBeGreaterThanOrEqual(min);
+  });
+
+  it('topic colors are visible on surfaces (≥3:1 for graphics)', () => {
+    for (const t of c.topics) expect(contrast(t, c.surface)).toBeGreaterThanOrEqual(3);
+  });
+});

@@ -1,6 +1,6 @@
-import flashcards from '../data/flashcards.json';
-import bundled from '../data/questions.json';
-import { parseQuestionFile, validateQuestion } from '../lib/questionImport';
+import flashcards from '../src/data/flashcards.json';
+import bundled from '../src/data/questions.json';
+import { parseQuestionFile, validateQuestion } from '../src/lib/questionImport';
 
 describe('bundled data', () => {
   it('every bundled question is valid', () => {

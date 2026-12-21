@@ -1,0 +1,79 @@
+// Page scaffolding: safe areas, scroll view, and a consistent large-title header
+// for tab screens (same position on every tab).
+
+import React from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { GUTTER, space, useTheme } from '../../theme';
+import { Txt } from './Text';
+
+export function Screen({
+  children,
+  title,
+  subtitle,
+  headerRight,
+  scroll = true,
+  tab = false,
+  footer,
+  keyboard = false,
+}: {
+  children: React.ReactNode;
+  /** Large title (tab screens). Stack screens use the navigation header instead. */
+  title?: string;
+  subtitle?: string;
+  headerRight?: React.ReactNode;
+  scroll?: boolean;
+  /** Tab screens draw under the status bar themselves. */
+  tab?: boolean;
+  /** Pinned bottom area (e.g. a primary button). */
+  footer?: React.ReactNode;
+  keyboard?: boolean;
+}) {
+  const { colors } = useTheme();
+  const header = title ? (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.xs, marginTop: space.xs }}>
+      <View style={{ flex: 1 }}>
+        {subtitle ? (
+          <Txt variant="subhead" tone="secondary" weight="600">
+            {subtitle}
+          </Txt>
+        ) : null}
+        <Txt variant="largeTitle" accessibilityRole="header" maxFontSizeMultiplier={1.5}>
+          {title}
+        </Txt>
+      </View>
+      {headerRight}
+    </View>
+  ) : null;
+  const content = { padding: GUTTER, paddingBottom: space.xxxl * 2, gap: space.md };
+  const body = scroll ? (
+    <ScrollView contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+      {header}
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={[{ flex: 1 }, content, { paddingBottom: GUTTER }]}>
+      {header}
+      {children}
+    </View>
+  );
+  const inner = (
+    <>
+      {body}
+      {footer ? (
+        <View style={{ paddingHorizontal: GUTTER, paddingTop: space.sm, paddingBottom: space.sm, backgroundColor: colors.background }}>{footer}</View>
+      ) : null}
+    </>
+  );
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={tab ? ['top'] : ['bottom']}>
+      {keyboard ? (
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={tab ? 0 : 100}>
+          {inner}
+        </KeyboardAvoidingView>
+      ) : (
+        inner
+      )}
+    </SafeAreaView>
+  );
+}

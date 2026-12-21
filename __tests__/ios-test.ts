@@ -1,8 +1,8 @@
-import { aclEntryText, endpointMatches, parseAclEntry } from '../lib/ios/acl';
-import { IosSession, parseVlanList } from '../lib/ios/cli';
-import { connectedRoutes, ospfInterfaces, ospfRouterId } from '../lib/ios/device';
-import { expandRange, normalizeIfName } from '../lib/ios/ifnames';
-import { runningConfig, showIpIntBrief, showVlanBrief } from '../lib/ios/show';
+import { aclEntryText, endpointMatches, parseAclEntry } from '../src/lib/ios/acl';
+import { IosSession, parseVlanList } from '../src/lib/ios/cli';
+import { connectedRoutes, ospfInterfaces, ospfRouterId } from '../src/lib/ios/device';
+import { expandRange, normalizeIfName } from '../src/lib/ios/ifnames';
+import { runningConfig, showIpIntBrief, showVlanBrief } from '../src/lib/ios/show';
 
 const run = (s: IosSession, ...lines: string[]) => lines.flatMap((l) => s.execute(l));
 

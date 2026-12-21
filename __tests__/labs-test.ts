@@ -1,6 +1,6 @@
-import { LABS } from '../data/labs';
-import { IosSession } from '../lib/ios/cli';
-import { DeviceState } from '../lib/ios/types';
+import { LABS } from '../src/data/labs';
+import { IosSession } from '../src/lib/ios/cli';
+import { DeviceState } from '../src/lib/ios/types';
 
 // A working solution for every lab, typed the way a student might (abbreviations included).
 const SOLUTIONS: Record<string, Record<string, string[]>> = {

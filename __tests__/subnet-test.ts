@@ -1,5 +1,5 @@
-import { binaryToIp, convertNumber, ipToBases, wildcardRange } from '../lib/convert';
-import { seeded } from '../lib/random';
+import { binaryToIp, convertNumber, ipToBases, wildcardRange } from '../src/lib/convert';
+import { seeded } from '../src/lib/random';
 import {
   allocateVlsm,
   checkSubnetAnswer,
@@ -19,7 +19,7 @@ import {
   subnetInfo,
   usableHosts,
   wildcardFromPrefix,
-} from '../lib/subnet';
+} from '../src/lib/subnet';
 
 describe('IPv4 conversions', () => {
   it('round-trips addresses including high first octets', () => {
