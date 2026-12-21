@@ -1,7 +1,7 @@
 // All SQLite access lives here so screens never write SQL directly.
 
 import type { SQLiteDatabase } from 'expo-sqlite';
-import bundledQuestions from '../data/questions.json';
+import { BUNDLED_QUESTIONS } from '../data/questions';
 import { BadgeStats, earnedBadgeIds } from './badges';
 import { QuestionStat } from './quizBuilder';
 import { topicMastery } from './scoring';
@@ -91,7 +91,7 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
   }
   await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   // Bundled questions are refreshed on every launch so edits to the JSON show up.
-  await upsertQuestions(db, bundledQuestions as Question[]);
+  await upsertQuestions(db, BUNDLED_QUESTIONS);
 }
 
 // ---------- Questions ----------

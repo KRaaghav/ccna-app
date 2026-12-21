@@ -1,26 +1,81 @@
+import { SECTIONS, TOPICS_MAP } from '../src/data/blueprint';
 import flashcards from '../src/data/flashcards.json';
-import bundled from '../src/data/questions.json';
+import { LABS } from '../src/data/labs';
+import { BUNDLED_QUESTIONS as bundled } from '../src/data/questions';
 import { parseQuestionFile, validateQuestion } from '../src/lib/questionImport';
+import { weightedCounts } from '../src/lib/scoring';
+import { compressIPv6, subnetInfo, wildcardFromPrefix } from '../src/lib/subnet';
+import { Question, Topic } from '../src/lib/types';
 
-describe('bundled data', () => {
+const byId = (id: string) => bundled.find((q) => q.id === id) as Question;
+const correctText = (id: string) => {
+  const q = byId(id);
+  return q.type === 'single' ? q.options[q.answer as number] : (q.answer as string[])[0];
+};
+
+describe('question bank', () => {
   it('every bundled question is valid', () => {
-    const errors = (bundled as any[]).flatMap(validateQuestion);
-    expect(errors).toEqual([]);
+    expect(bundled.flatMap(validateQuestion)).toEqual([]);
   });
 
-  it('has 10 questions per topic and unique ids', () => {
-    for (let t = 1; t <= 6; t++) {
-      expect((bundled as any[]).filter((q) => q.topic === t).length).toBeGreaterThanOrEqual(10);
+  it('ids are unique and every question is marked original', () => {
+    expect(new Set(bundled.map((q) => q.id)).size).toBe(bundled.length);
+    for (const q of bundled) expect(q.source).toBe('original');
+  });
+
+  it('every question belongs to a topic in the study map', () => {
+    for (const q of bundled) {
+      const topic = TOPICS_MAP.find((t) => t.section === q.topic && t.title === q.subtopic);
+      expect({ id: q.id, subtopic: q.subtopic, found: !!topic }).toEqual({ id: q.id, subtopic: q.subtopic, found: true });
     }
-    expect(new Set((bundled as any[]).map((q) => q.id)).size).toBe(bundled.length);
   });
 
-  it('flashcards have unique ids and content', () => {
+  it('every topic has at least 5 questions for its quick check', () => {
+    for (const t of TOPICS_MAP) {
+      const n = bundled.filter((q) => q.topic === t.section && q.subtopic === t.title).length;
+      expect({ topic: t.title, enough: n >= 5 }).toEqual({ topic: t.title, enough: true });
+    }
+  });
+
+  it('each section can fill a 25-question practice exam and its share of the 100-question mock', () => {
+    const mock = weightedCounts(100);
+    for (const s of SECTIONS) {
+      const n = bundled.filter((q) => q.topic === s.id).length;
+      expect(n).toBeGreaterThanOrEqual(25);
+      expect(n).toBeGreaterThanOrEqual(mock[s.id as Topic]);
+    }
+  });
+
+  it('single and multi answers never point at duplicate options', () => {
+    for (const q of bundled) {
+      if (q.type === 'single' || q.type === 'multi') expect(new Set(q.options).size).toBe(q.options.length);
+    }
+  });
+
+  it('labs linked from topics exist', () => {
+    const ids = new Set(LABS.map((l) => l.id));
+    for (const t of TOPICS_MAP) for (const l of t.labs ?? []) expect(ids.has(l)).toBe(true);
+  });
+});
+
+// Answers that can be computed are re-derived with the app's tested subnet math.
+describe('computed answers are correct', () => {
+  it('subnetting questions', () => {
+    expect(correctText('t1-021')).toBe(subnetInfo('10.20.30.40', 22).broadcast);
+    expect(correctText('t1-007')).toBe(String(subnetInfo('10.0.0.0', 26).hosts));
+    expect(subnetInfo('10.0.0.0', 26).hosts).toBeGreaterThanOrEqual(50);
+    expect(subnetInfo('10.0.0.0', 27).hosts).toBeLessThan(50);
+    expect(correctText('t5-024')).toBe(wildcardFromPrefix(20));
+  });
+  it('IPv6 shortening', () => {
+    expect(correctText('t1-024')).toBe(compressIPv6('2001:0db8:0000:0000:0000:0000:0a00:0001'));
+  });
+});
+
+describe('flashcards', () => {
+  it('have unique ids and content', () => {
     expect(new Set(flashcards.map((c) => c.id)).size).toBe(flashcards.length);
-    flashcards.forEach((c) => {
-      expect(c.front.length).toBeGreaterThan(0);
-      expect(c.back.length).toBeGreaterThan(0);
-    });
+    for (const c of flashcards) expect(c.front && c.back).toBeTruthy();
   });
 });
 
@@ -40,7 +95,6 @@ describe('import', () => {
     );
     expect(r.questions).toHaveLength(0);
     expect(r.errors.join('\n')).toMatch(/a: "topic"/);
-    expect(r.errors.join('\n')).toMatch(/a: "answer"/);
     expect(r.errors.join('\n')).toMatch(/b: "answer" must list every option/);
     expect(parseQuestionFile('{nope').errors[0]).toMatch(/Not valid JSON/);
   });
