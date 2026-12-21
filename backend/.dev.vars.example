@@ -1,0 +1,2 @@
+# Local secrets for `npm run dev`. Copy to .dev.vars (which is git-ignored).
+ANTHROPIC_API_KEY=sk-ant-your-key-here

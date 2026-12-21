@@ -1,0 +1,14 @@
+name = "uplink-ai-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+DAILY_LIMIT = "20"
+GLOBAL_DAILY_LIMIT = "2000"
+
+# Create with: npx wrangler kv namespace create RATE_LIMIT
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
