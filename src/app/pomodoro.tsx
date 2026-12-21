@@ -2,6 +2,7 @@
 // logged as study minutes and earn XP.
 
 import { useKeepAwake } from 'expo-keep-awake';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
@@ -91,6 +92,7 @@ export default function Pomodoro() {
           ) : (
             <Button title={remaining < total ? 'Resume' : 'Start'} icon="play" onPress={start} haptic="none" />
           )}
+          {phase === 'break' && !running ? <Button title="Take a zen break" kind="secondary" icon="moon" onPress={() => router.push('/zen')} /> : null}
           <Button title="Reset" kind="tertiary" icon="refresh" onPress={reset} />
         </View>
       }

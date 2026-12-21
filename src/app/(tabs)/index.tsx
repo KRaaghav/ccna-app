@@ -254,6 +254,7 @@ export default function Home() {
         <ListGroup>
           <ListRow icon="map" title="Study plan" subtitle="Week-by-week, built around your exam date" onPress={() => router.push('/plan')} />
           <ListRow icon="clock" iconColor={colors.warning} title="Focus timer" subtitle="25-minute Pomodoro sessions" onPress={() => router.push('/pomodoro')} />
+          <ListRow icon="moon" iconColor={colors.topics[2]} title="Zen break" subtitle="Breathe, relax and reset for a few minutes" onPress={() => router.push('/zen')} />
           <ListRow icon="trophy" iconColor={colors.streak} title="Badges" subtitle="Milestones you’ve earned" onPress={() => router.push('/badges')} />
         </ListGroup>
       </Animated.View>

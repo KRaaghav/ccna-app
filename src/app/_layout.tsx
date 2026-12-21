@@ -44,6 +44,7 @@ const TITLES: Record<string, string> = {
   'toolbox/index': 'Toolbox',
   'toolbox/[tool]': 'Tool',
   tutor: 'Ask Pip',
+  zen: 'Zen Break',
   'ai-practice': 'AI Practice',
 };
 
