@@ -4,11 +4,11 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
 import type { Lab, NodeKind } from '../data/labs';
-import { useTheme } from '../theme';
+import { SVG_FONT, useTheme } from '../theme';
 
 const ICON: Record<NodeKind, string> = { router: '🔁', switch: '🔀', pc: '💻', server: '🗄️', cloud: '☁️' };
 
-export function Topology({ topology, height = 220 }: { topology: Lab['topology']; height?: number }) {
+export function Topology({ topology, height = 260 }: { topology: Lab['topology']; height?: number }) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const pos = (id: string) => {
@@ -29,7 +29,16 @@ export function Topology({ topology, height = 220 }: { topology: Lab['topology']
               <React.Fragment key={i}>
                 <Line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={colors.accent} strokeWidth={2.5} />
                 {l.label && (
-                  <SvgText x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 6} fontSize={10} fill={colors.textSecondary} textAnchor="middle" fontWeight="600">
+                  // Vertical-ish links get their label beside the line, so it never covers a node's name.
+                  <SvgText
+                    x={(a.x + b.x) / 2 + (Math.abs(b.x - a.x) < Math.abs(b.y - a.y) ? 30 : 0)}
+                    y={(a.y + b.y) / 2 + (Math.abs(b.x - a.x) < Math.abs(b.y - a.y) ? 4 : -6)}
+                    fontSize={10}
+                    fill={colors.textSecondary}
+                    textAnchor={Math.abs(b.x - a.x) < Math.abs(b.y - a.y) ? 'start' : 'middle'}
+                    fontWeight="600"
+                    fontFamily={SVG_FONT}
+                  >
                     {l.label}
                   </SvgText>
                 )}
@@ -44,11 +53,11 @@ export function Topology({ topology, height = 220 }: { topology: Lab['topology']
                 <SvgText x={p.x} y={p.y + 7} fontSize={20} textAnchor="middle">
                   {ICON[n.kind]}
                 </SvgText>
-                <SvgText x={p.x} y={p.y + 34} fontSize={12} fill={colors.text} textAnchor="middle" fontWeight="700">
+                <SvgText x={p.x} y={p.y + 34} fontSize={12} fill={colors.text} textAnchor="middle" fontWeight="700" fontFamily={SVG_FONT}>
                   {n.label}
                 </SvgText>
                 {n.note && (
-                  <SvgText x={p.x} y={p.y + 47} fontSize={10} fill={colors.textSecondary} textAnchor="middle">
+                  <SvgText x={p.x} y={p.y + 47} fontSize={10} fill={colors.textSecondary} textAnchor="middle" fontFamily={SVG_FONT}>
                     {n.note}
                   </SvgText>
                 )}

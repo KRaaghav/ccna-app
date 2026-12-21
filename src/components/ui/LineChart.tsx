@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { GestureResponderEvent, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import { useHaptics } from '../../hooks/useHaptics';
-import { radius, space, useTheme } from '../../theme';
+import { radius, space, SVG_FONT, useTheme } from '../../theme';
 import { Txt } from './Text';
 
 export interface Point {
@@ -70,7 +70,7 @@ export function LineChart({ points, height = 170, title }: { points: Point[]; he
             {[0, 50, 100].map((g) => (
               <React.Fragment key={g}>
                 <Line x1={pad.l} x2={width - pad.r} y1={y(g)} y2={y(g)} stroke={colors.border} strokeDasharray="3 4" strokeWidth={1} />
-                <SvgText x={pad.l - 6} y={y(g) + 4} fontSize={11} fill={colors.textSecondary} textAnchor="end">
+                <SvgText x={pad.l - 6} y={y(g) + 4} fontSize={11} fontFamily={SVG_FONT} fill={colors.textSecondary} textAnchor="end">
                   {g}%
                 </SvgText>
               </React.Fragment>
@@ -82,11 +82,11 @@ export function LineChart({ points, height = 170, title }: { points: Point[]; he
             ))}
             {points.length > 0 && (
               <>
-                <SvgText x={x(0)} y={height - 6} fontSize={11} fill={colors.textSecondary} textAnchor="start">
+                <SvgText x={x(0)} y={height - 6} fontSize={11} fontFamily={SVG_FONT} fill={colors.textSecondary} textAnchor="start">
                   {points[0].label}
                 </SvgText>
                 {points.length > 1 && (
-                  <SvgText x={x(points.length - 1)} y={height - 6} fontSize={11} fill={colors.textSecondary} textAnchor="end">
+                  <SvgText x={x(points.length - 1)} y={height - 6} fontSize={11} fontFamily={SVG_FONT} fill={colors.textSecondary} textAnchor="end">
                     {points[points.length - 1].label}
                   </SvgText>
                 )}

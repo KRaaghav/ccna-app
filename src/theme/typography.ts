@@ -19,6 +19,9 @@ export const type = {
   mono: { fontSize: 14, lineHeight: 20, fontWeight: '400', fontFamily: fontFamilyMono },
 } satisfies Record<string, TextStyle>;
 
+/** SVG text doesn't inherit the app font; without this it falls back to a serif on web. */
+export const SVG_FONT = Platform.select({ ios: 'System', android: 'sans-serif', default: '-apple-system, system-ui, sans-serif' });
+
 export type TypeVariant = keyof typeof type;
 
 /** Big numbers on stat tiles and results. */
