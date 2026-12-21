@@ -59,9 +59,10 @@ export function LineChart({ points, height = 170, title }: { points: Point[]; he
       <View
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
         onResponderGrant={pick}
         onResponderMove={pick}
+        // Let the page's ScrollView take over vertical drags.
+        onResponderTerminationRequest={() => true}
         style={{ height }}
       >
         {width > 0 && (

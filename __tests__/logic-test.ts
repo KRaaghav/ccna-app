@@ -14,7 +14,8 @@ import {
 import { DAY_MS, intervalLabel, isDue, isLearned, newCardState, QUALITY, review } from '../src/lib/srs';
 import { addDays, currentStreak, daysBetween, earnsFreeze, freezesToApply, longestStreak } from '../src/lib/streak';
 import { buildStudyPlan } from '../src/lib/studyPlan';
-import { Question, Topic } from '../src/lib/types';
+import { EXAM, hidesFeedback, MODE_TITLES, SECTION_EXAM, timeLimit } from '../src/lib/quizSession';
+import { Question, QuizMode, Topic } from '../src/lib/types';
 
 const q = (over: Partial<Question>): Question => ({
   id: 'x',
@@ -234,5 +235,21 @@ describe('interval labels', () => {
     expect(intervalLabel({ cardId: 'c', ease: 2.5, interval: 6, reps: 2, due: 6 * DAY_MS }, now)).toBe('6d');
     expect(intervalLabel({ cardId: 'c', ease: 2.5, interval: 21, reps: 3, due: 21 * DAY_MS }, now)).toBe('3w');
     expect(intervalLabel({ cardId: 'c', ease: 2.5, interval: 90, reps: 4, due: 90 * DAY_MS }, now)).toBe('3mo');
+  });
+});
+
+describe('quiz modes', () => {
+  it('exam-style modes hide answers and are timed', () => {
+    expect(hidesFeedback('exam')).toBe(true);
+    expect(hidesFeedback('section')).toBe(true);
+    expect(hidesFeedback('quick')).toBe(false);
+    expect(timeLimit('exam')).toBe(EXAM.seconds);
+    expect(timeLimit('section')).toBe(SECTION_EXAM.seconds);
+    expect(timeLimit('mixed')).toBeNull();
+  });
+  it('every mode has a title', () => {
+    for (const m of ['topic', 'mixed', 'exam', 'section', 'quick', 'mistakes', 'bookmarks', 'weak', 'daily', 'placement'] as QuizMode[]) {
+      expect(MODE_TITLES[m]).toBeTruthy();
+    }
   });
 });
