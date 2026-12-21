@@ -1,0 +1,509 @@
+// Guided labs. Each lab lists the devices you configure, a topology diagram,
+// tasks with auto-checks (run against the simulated device state), and hints.
+// All scenarios and addressing are original.
+
+import {
+  accessPort,
+  aclType,
+  aclVerdict,
+  allowedVlansAre,
+  hasRoute,
+  iface,
+  ifaceReady,
+  ospfOn,
+  ospfPassive,
+  ospfRid,
+  trunkPort,
+  vlanNamed,
+} from '../lib/ios/checks';
+import { endpointMatches } from '../lib/ios/acl';
+import { DeviceKind, DeviceState } from '../lib/ios/types';
+
+export type NodeKind = 'router' | 'switch' | 'pc' | 'server' | 'cloud';
+
+export interface LabTask {
+  text: string;
+  /** Receives every lab device by name. */
+  check: (dev: Record<string, DeviceState>) => boolean;
+}
+
+export interface Lab {
+  id: string;
+  title: string;
+  icon: string;
+  difficulty: 1 | 2 | 3;
+  summary: string;
+  scenario: string;
+  devices: { name: string; kind: DeviceKind; connected: string[]; setup?: string[] }[];
+  topology: {
+    nodes: { id: string; label: string; kind: NodeKind; x: number; y: number; note?: string }[];
+    links: { a: string; b: string; label?: string }[];
+  };
+  tasks: LabTask[];
+  hints: string[];
+}
+
+const fa = (n: number) => `FastEthernet0/${n}`;
+const gi = (n: string) => `GigabitEthernet${n}`;
+
+export const LABS: Lab[] = [
+  {
+    id: 'vlans-trunk',
+    title: 'VLANs and trunking',
+    icon: '🔀',
+    difficulty: 1,
+    summary: 'Split a switch into two VLANs and trunk them upstream.',
+    scenario:
+      'A small office has Sales PCs on Fa0/1–2 and Engineering PCs on Fa0/3–4. Put each team in its own VLAN, and make Gi0/1 a trunk to the core switch using native VLAN 99.',
+    devices: [{ name: 'SW1', kind: 'switch', connected: [fa(1), fa(2), fa(3), fa(4), gi('0/1')] }],
+    topology: {
+      nodes: [
+        { id: 'core', label: 'Core', kind: 'switch', x: 50, y: 12 },
+        { id: 'SW1', label: 'SW1', kind: 'switch', x: 50, y: 50 },
+        { id: 'pc1', label: 'Sales', kind: 'pc', x: 15, y: 88, note: 'Fa0/1-2' },
+        { id: 'pc2', label: 'Eng', kind: 'pc', x: 85, y: 88, note: 'Fa0/3-4' },
+      ],
+      links: [
+        { a: 'core', b: 'SW1', label: 'Gi0/1 trunk' },
+        { a: 'SW1', b: 'pc1' },
+        { a: 'SW1', b: 'pc2' },
+      ],
+    },
+    tasks: [
+      { text: 'Create VLAN 10 named SALES', check: (d) => vlanNamed(d.SW1, 10, 'SALES') },
+      { text: 'Create VLAN 20 named ENG', check: (d) => vlanNamed(d.SW1, 20, 'ENG') },
+      { text: 'Create VLAN 99 named NATIVE', check: (d) => vlanNamed(d.SW1, 99, 'NATIVE') },
+      { text: 'Fa0/1–2: access ports in VLAN 10', check: (d) => accessPort(d.SW1, fa(1), 10) && accessPort(d.SW1, fa(2), 10) },
+      { text: 'Fa0/3–4: access ports in VLAN 20', check: (d) => accessPort(d.SW1, fa(3), 20) && accessPort(d.SW1, fa(4), 20) },
+      { text: 'Gi0/1: trunk with native VLAN 99', check: (d) => trunkPort(d.SW1, gi('0/1')) && iface(d.SW1, gi('0/1'))?.nativeVlan === 99 },
+      { text: 'Gi0/1: allow only VLANs 10, 20 and 99', check: (d) => allowedVlansAre(d.SW1, gi('0/1'), [10, 20, 99]) },
+    ],
+    hints: [
+      'Create a VLAN with "vlan 10", then "name SALES" inside it.',
+      '"interface range f0/1 - 2" lets you configure both ports at once.',
+      'Access port = "switchport mode access" + "switchport access vlan 10".',
+      'On Gi0/1: "switchport mode trunk", "switchport trunk native vlan 99", "switchport trunk allowed vlan 10,20,99".',
+    ],
+  },
+  {
+    id: 'router-on-a-stick',
+    title: 'Inter-VLAN routing',
+    icon: '🪄',
+    difficulty: 2,
+    summary: 'Route between VLANs with subinterfaces (router-on-a-stick).',
+    scenario:
+      'SW1 already trunks VLANs 10 and 20 to R1 on Gi0/0. Configure R1 so hosts in each VLAN can use it as their default gateway: .1 in 192.168.10.0/24 and 192.168.20.0/24.',
+    devices: [{ name: 'R1', kind: 'router', connected: [gi('0/0')] }],
+    topology: {
+      nodes: [
+        { id: 'R1', label: 'R1', kind: 'router', x: 50, y: 12 },
+        { id: 'sw', label: 'SW1', kind: 'switch', x: 50, y: 50 },
+        { id: 'a', label: 'VLAN 10', kind: 'pc', x: 18, y: 88, note: '192.168.10.0/24' },
+        { id: 'b', label: 'VLAN 20', kind: 'pc', x: 82, y: 88, note: '192.168.20.0/24' },
+      ],
+      links: [
+        { a: 'R1', b: 'sw', label: 'Gi0/0 ↔ trunk' },
+        { a: 'sw', b: 'a' },
+        { a: 'sw', b: 'b' },
+      ],
+    },
+    tasks: [
+      { text: 'Gi0/0 is enabled (no shutdown)', check: (d) => iface(d.R1, gi('0/0'))?.shutdown === false },
+      {
+        text: 'Gi0/0.10: 802.1Q VLAN 10, 192.168.10.1/24',
+        check: (d) => iface(d.R1, gi('0/0.10'))?.encapsulation?.vlan === 10 && ifaceReady(d.R1, gi('0/0.10'), '192.168.10.1', 24),
+      },
+      {
+        text: 'Gi0/0.20: 802.1Q VLAN 20, 192.168.20.1/24',
+        check: (d) => iface(d.R1, gi('0/0.20'))?.encapsulation?.vlan === 20 && ifaceReady(d.R1, gi('0/0.20'), '192.168.20.1', 24),
+      },
+    ],
+    hints: [
+      'Subinterfaces only come up if the physical interface is up — start with "interface g0/0" and "no shutdown".',
+      'Create a subinterface with "interface g0/0.10".',
+      'Inside it: "encapsulation dot1Q 10" first, then "ip address 192.168.10.1 255.255.255.0".',
+    ],
+  },
+  {
+    id: 'static-routes',
+    title: 'Static and floating routes',
+    icon: '🛣️',
+    difficulty: 2,
+    summary: 'Reach a remote LAN with a primary and a backup static route.',
+    scenario:
+      'R1 connects to its LAN on Gi0/1, to R2 on Gi0/0 (primary link) and to R3 on Gi0/2 (backup link). R1 must reach the 192.168.2.0/24 LAN behind R2 and R3, preferring R2.',
+    devices: [{ name: 'R1', kind: 'router', connected: [gi('0/0'), gi('0/1'), gi('0/2')] }],
+    topology: {
+      nodes: [
+        { id: 'lan', label: 'LAN', kind: 'pc', x: 12, y: 50, note: '192.168.1.0/24' },
+        { id: 'R1', label: 'R1', kind: 'router', x: 38, y: 50 },
+        { id: 'R2', label: 'R2', kind: 'router', x: 68, y: 18, note: '10.0.12.2' },
+        { id: 'R3', label: 'R3', kind: 'router', x: 68, y: 82, note: '10.0.13.2' },
+        { id: 'far', label: '192.168.2.0/24', kind: 'server', x: 92, y: 50 },
+      ],
+      links: [
+        { a: 'lan', b: 'R1', label: 'Gi0/1' },
+        { a: 'R1', b: 'R2', label: 'Gi0/0 10.0.12.0/30' },
+        { a: 'R1', b: 'R3', label: 'Gi0/2 10.0.13.0/30' },
+        { a: 'R2', b: 'far' },
+        { a: 'R3', b: 'far' },
+      ],
+    },
+    tasks: [
+      { text: 'Gi0/1: 192.168.1.1/24, up', check: (d) => ifaceReady(d.R1, gi('0/1'), '192.168.1.1', 24) },
+      { text: 'Gi0/0: 10.0.12.1/30, up', check: (d) => ifaceReady(d.R1, gi('0/0'), '10.0.12.1', 30) },
+      { text: 'Gi0/2: 10.0.13.1/30, up', check: (d) => ifaceReady(d.R1, gi('0/2'), '10.0.13.1', 30) },
+      { text: 'Static route to 192.168.2.0/24 via R2 (10.0.12.2)', check: (d) => hasRoute(d.R1, '192.168.2.0', 24, '10.0.12.2', 1) },
+      {
+        text: 'Floating backup route via R3 (10.0.13.2) with AD 5',
+        check: (d) => hasRoute(d.R1, '192.168.2.0', 24, '10.0.13.2', 5),
+      },
+    ],
+    hints: [
+      'A /30 mask is 255.255.255.252.',
+      'Router interfaces start shut down — remember "no shutdown".',
+      'Static route: "ip route 192.168.2.0 255.255.255.0 10.0.12.2".',
+      'A floating route is the same command with a higher AD at the end: "... 10.0.13.2 5".',
+    ],
+  },
+  {
+    id: 'ospf',
+    title: 'Single-area OSPF',
+    icon: '🌐',
+    difficulty: 2,
+    summary: 'Bring up OSPF area 0 between two routers.',
+    scenario:
+      'R1 and R2 share the 10.0.12.0/30 link. Each has a LAN. Run OSPF process 1 in area 0 on both routers, set clear router IDs, and stop OSPF hellos going out to the LANs.',
+    devices: [
+      { name: 'R1', kind: 'router', connected: [gi('0/0'), gi('0/1')] },
+      { name: 'R2', kind: 'router', connected: [gi('0/0'), gi('0/1')] },
+    ],
+    topology: {
+      nodes: [
+        { id: 'l1', label: 'LAN 1', kind: 'pc', x: 10, y: 50, note: '192.168.1.0/24' },
+        { id: 'R1', label: 'R1', kind: 'router', x: 35, y: 50, note: 'RID 1.1.1.1' },
+        { id: 'R2', label: 'R2', kind: 'router', x: 65, y: 50, note: 'RID 2.2.2.2' },
+        { id: 'l2', label: 'LAN 2', kind: 'pc', x: 90, y: 50, note: '192.168.2.0/24' },
+      ],
+      links: [
+        { a: 'l1', b: 'R1', label: 'Gi0/1' },
+        { a: 'R1', b: 'R2', label: 'Gi0/0  10.0.12.0/30  Gi0/0' },
+        { a: 'R2', b: 'l2', label: 'Gi0/1' },
+      ],
+    },
+    tasks: [
+      { text: 'R1: Gi0/0 10.0.12.1/30 and Gi0/1 192.168.1.1/24, both up', check: (d) => ifaceReady(d.R1, gi('0/0'), '10.0.12.1', 30) && ifaceReady(d.R1, gi('0/1'), '192.168.1.1', 24) },
+      { text: 'R2: Gi0/0 10.0.12.2/30 and Gi0/1 192.168.2.1/24, both up', check: (d) => ifaceReady(d.R2, gi('0/0'), '10.0.12.2', 30) && ifaceReady(d.R2, gi('0/1'), '192.168.2.1', 24) },
+      { text: 'R1: OSPF router ID 1.1.1.1', check: (d) => ospfRid(d.R1, '1.1.1.1') },
+      { text: 'R2: OSPF router ID 2.2.2.2', check: (d) => ospfRid(d.R2, '2.2.2.2') },
+      { text: 'R1: OSPF area 0 on Gi0/0 and Gi0/1', check: (d) => ospfOn(d.R1, gi('0/0')) && ospfOn(d.R1, gi('0/1')) },
+      { text: 'R2: OSPF area 0 on Gi0/0 and Gi0/1', check: (d) => ospfOn(d.R2, gi('0/0')) && ospfOn(d.R2, gi('0/1')) },
+      { text: 'Both: LAN interface Gi0/1 is passive', check: (d) => ospfPassive(d.R1, gi('0/1')) && ospfPassive(d.R2, gi('0/1')) },
+    ],
+    hints: [
+      'Switch between R1 and R2 with the tabs above the terminal.',
+      '"router ospf 1", then "router-id 1.1.1.1".',
+      'Network statements use wildcard masks: "network 10.0.12.0 0.0.0.3 area 0".',
+      'Or enable OSPF on the interface itself: "ip ospf 1 area 0".',
+      '"passive-interface g0/1" inside router ospf.',
+    ],
+  },
+  {
+    id: 'acl-standard',
+    title: 'Standard ACL',
+    icon: '🚧',
+    difficulty: 2,
+    summary: 'Keep one host away from the server LAN.',
+    scenario:
+      'The intern PC 192.168.1.50 must not reach the server LAN (192.168.2.0/24, on R1 Gi0/1). Everyone else on 192.168.1.0/24 must still get through. Use a standard ACL and place it correctly.',
+    devices: [
+      {
+        name: 'R1',
+        kind: 'router',
+        connected: [gi('0/0'), gi('0/1')],
+        setup: ['enable', 'conf t', 'hostname R1', 'int g0/0', 'ip address 192.168.1.1 255.255.255.0', 'no shut', 'int g0/1', 'ip address 192.168.2.1 255.255.255.0', 'no shut', 'end'],
+      },
+    ],
+    topology: {
+      nodes: [
+        { id: 'users', label: 'Users', kind: 'pc', x: 12, y: 30, note: '192.168.1.0/24' },
+        { id: 'intern', label: 'Intern', kind: 'pc', x: 12, y: 75, note: '.50' },
+        { id: 'R1', label: 'R1', kind: 'router', x: 50, y: 50 },
+        { id: 'srv', label: 'Servers', kind: 'server', x: 88, y: 50, note: '192.168.2.0/24' },
+      ],
+      links: [
+        { a: 'users', b: 'R1', label: 'Gi0/0' },
+        { a: 'intern', b: 'R1' },
+        { a: 'R1', b: 'srv', label: 'Gi0/1' },
+      ],
+    },
+    tasks: [
+      { text: 'A standard ACL is applied outbound on Gi0/1 (close to the destination)', check: (d) => aclType(d.R1, gi('0/1'), 'out') === 'standard' },
+      { text: '192.168.1.50 is denied', check: (d) => aclVerdict(d.R1, gi('0/1'), 'out', { protocol: 'tcp', src: '192.168.1.50', dst: '192.168.2.10', port: 80 }) === 'deny' },
+      {
+        text: 'Other users (e.g. 192.168.1.20) are still permitted',
+        check: (d) => aclVerdict(d.R1, gi('0/1'), 'out', { protocol: 'tcp', src: '192.168.1.20', dst: '192.168.2.10', port: 80 }) === 'permit',
+      },
+    ],
+    hints: [
+      'Standard ACLs match only the source, so put them near the destination.',
+      '"access-list 10 deny host 192.168.1.50" then "access-list 10 permit any" — the order matters!',
+      'Apply it: "interface g0/1" then "ip access-group 10 out".',
+      'Without "permit any", the hidden "deny any" at the end blocks everyone.',
+    ],
+  },
+  {
+    id: 'acl-extended',
+    title: 'Extended ACL',
+    icon: '🧱',
+    difficulty: 3,
+    summary: 'Block only web traffic to one server.',
+    scenario:
+      'Users on 192.168.1.0/24 must not browse the HTTP site on server 192.168.2.10 (TCP 80), but HTTPS, ping and everything else must keep working. Use an extended ACL close to the source (inbound on Gi0/0).',
+    devices: [
+      {
+        name: 'R1',
+        kind: 'router',
+        connected: [gi('0/0'), gi('0/1')],
+        setup: ['enable', 'conf t', 'hostname R1', 'int g0/0', 'ip address 192.168.1.1 255.255.255.0', 'no shut', 'int g0/1', 'ip address 192.168.2.1 255.255.255.0', 'no shut', 'end'],
+      },
+    ],
+    topology: {
+      nodes: [
+        { id: 'users', label: 'Users', kind: 'pc', x: 12, y: 50, note: '192.168.1.0/24' },
+        { id: 'R1', label: 'R1', kind: 'router', x: 50, y: 50 },
+        { id: 'srv', label: 'Web server', kind: 'server', x: 88, y: 50, note: '192.168.2.10' },
+      ],
+      links: [
+        { a: 'users', b: 'R1', label: 'Gi0/0' },
+        { a: 'R1', b: 'srv', label: 'Gi0/1' },
+      ],
+    },
+    tasks: [
+      { text: 'An extended ACL is applied inbound on Gi0/0', check: (d) => aclType(d.R1, gi('0/0'), 'in') === 'extended' },
+      { text: 'HTTP (TCP 80) from users to 192.168.2.10 is denied', check: (d) => aclVerdict(d.R1, gi('0/0'), 'in', { protocol: 'tcp', src: '192.168.1.25', dst: '192.168.2.10', port: 80 }) === 'deny' },
+      { text: 'HTTPS (TCP 443) to the server still works', check: (d) => aclVerdict(d.R1, gi('0/0'), 'in', { protocol: 'tcp', src: '192.168.1.25', dst: '192.168.2.10', port: 443 }) === 'permit' },
+      { text: 'Ping (ICMP) still works', check: (d) => aclVerdict(d.R1, gi('0/0'), 'in', { protocol: 'icmp', src: '192.168.1.25', dst: '192.168.2.10' }) === 'permit' },
+      { text: 'HTTP to other servers still works', check: (d) => aclVerdict(d.R1, gi('0/0'), 'in', { protocol: 'tcp', src: '192.168.1.25', dst: '192.168.2.99', port: 80 }) === 'permit' },
+    ],
+    hints: [
+      'Extended syntax: permit|deny <protocol> <source> <destination> [eq port].',
+      '"ip access-list extended NO-HTTP" creates a named ACL you can add lines to.',
+      'Line 1: "deny tcp 192.168.1.0 0.0.0.255 host 192.168.2.10 eq 80". Line 2: "permit ip any any".',
+      'Apply with "ip access-group NO-HTTP in" on Gi0/0.',
+    ],
+  },
+  {
+    id: 'nat-pat',
+    title: 'NAT overload (PAT)',
+    icon: '🔁',
+    difficulty: 2,
+    summary: 'Share one public IP with the whole LAN.',
+    scenario:
+      'R1 connects the LAN (192.168.1.0/24 on Gi0/0) to the ISP (203.0.113.2/30 on Gi0/1, ISP at 203.0.113.1). Give the LAN internet access by translating it to Gi0/1’s address.',
+    devices: [
+      {
+        name: 'R1',
+        kind: 'router',
+        connected: [gi('0/0'), gi('0/1')],
+        setup: ['enable', 'conf t', 'hostname R1', 'int g0/0', 'ip address 192.168.1.1 255.255.255.0', 'no shut', 'int g0/1', 'ip address 203.0.113.2 255.255.255.252', 'no shut', 'end'],
+      },
+    ],
+    topology: {
+      nodes: [
+        { id: 'lan', label: 'LAN', kind: 'pc', x: 12, y: 50, note: '192.168.1.0/24' },
+        { id: 'R1', label: 'R1', kind: 'router', x: 48, y: 50 },
+        { id: 'isp', label: 'ISP', kind: 'cloud', x: 86, y: 50, note: '203.0.113.1' },
+      ],
+      links: [
+        { a: 'lan', b: 'R1', label: 'Gi0/0 inside' },
+        { a: 'R1', b: 'isp', label: 'Gi0/1 outside' },
+      ],
+    },
+    tasks: [
+      { text: 'Gi0/0 is NAT inside', check: (d) => iface(d.R1, gi('0/0'))?.natSide === 'inside' },
+      { text: 'Gi0/1 is NAT outside', check: (d) => iface(d.R1, gi('0/1'))?.natSide === 'outside' },
+      {
+        text: 'An ACL permits 192.168.1.0/24',
+        check: (d) => d.R1.nat.rules.some((r) => r.acl && d.R1.acls[r.acl] && aclAllows(d.R1, r.acl, '192.168.1.77')),
+      },
+      {
+        text: 'PAT uses Gi0/1’s address (overload)',
+        check: (d) => d.R1.nat.rules.some((r) => r.kind === 'dynamic' && r.iface === gi('0/1') && r.overload),
+      },
+      { text: 'Default route to the ISP (203.0.113.1)', check: (d) => hasRoute(d.R1, '0.0.0.0', 0, '203.0.113.1') },
+    ],
+    hints: [
+      '"ip nat inside" on Gi0/0, "ip nat outside" on Gi0/1.',
+      '"access-list 1 permit 192.168.1.0 0.0.0.255" picks who gets translated.',
+      '"ip nat inside source list 1 interface g0/1 overload".',
+      '"ip route 0.0.0.0 0.0.0.0 203.0.113.1".',
+    ],
+  },
+  {
+    id: 'dhcp',
+    title: 'DHCP server',
+    icon: '📬',
+    difficulty: 1,
+    summary: 'Hand out addresses to a LAN from the router.',
+    scenario:
+      'Make R1 the DHCP server for 192.168.1.0/24. Keep .1–.10 for routers and printers. Clients should get R1 (192.168.1.1) as their gateway and 8.8.8.8 for DNS.',
+    devices: [
+      {
+        name: 'R1',
+        kind: 'router',
+        connected: [gi('0/0')],
+        setup: ['enable', 'conf t', 'hostname R1', 'int g0/0', 'ip address 192.168.1.1 255.255.255.0', 'no shut', 'end'],
+      },
+    ],
+    topology: {
+      nodes: [
+        { id: 'R1', label: 'R1', kind: 'router', x: 50, y: 15, note: '192.168.1.1' },
+        { id: 'sw', label: 'Switch', kind: 'switch', x: 50, y: 50 },
+        { id: 'a', label: 'Laptop', kind: 'pc', x: 20, y: 88 },
+        { id: 'b', label: 'Phone', kind: 'pc', x: 80, y: 88 },
+      ],
+      links: [
+        { a: 'R1', b: 'sw', label: 'Gi0/0' },
+        { a: 'sw', b: 'a' },
+        { a: 'sw', b: 'b' },
+      ],
+    },
+    tasks: [
+      { text: 'Exclude 192.168.1.1 – 192.168.1.10', check: (d) => d.R1.dhcp.excluded.some((e) => e.start === '192.168.1.1' && e.end === '192.168.1.10') },
+      {
+        text: 'A pool hands out 192.168.1.0/24',
+        check: (d) => Object.values(d.R1.dhcp.pools).some((p) => p.network?.addr === '192.168.1.0' && p.network.mask === '255.255.255.0'),
+      },
+      { text: 'Default router 192.168.1.1', check: (d) => Object.values(d.R1.dhcp.pools).some((p) => p.defaultRouter === '192.168.1.1') },
+      { text: 'DNS server 8.8.8.8', check: (d) => Object.values(d.R1.dhcp.pools).some((p) => p.dns === '8.8.8.8') },
+    ],
+    hints: [
+      'Exclusions are global config: "ip dhcp excluded-address 192.168.1.1 192.168.1.10".',
+      '"ip dhcp pool LAN" enters pool mode.',
+      'In the pool: "network 192.168.1.0 255.255.255.0", "default-router 192.168.1.1", "dns-server 8.8.8.8".',
+    ],
+  },
+  {
+    id: 'port-security',
+    title: 'Port security',
+    icon: '🔒',
+    difficulty: 2,
+    summary: 'Lock down access ports and disable unused ones.',
+    scenario:
+      'On SW1, desks on Fa0/1–4 are in VLAN 10. Allow at most 2 devices per port, learn them automatically (sticky), and log violations without shutting the port. Fa0/24 is unused and should be disabled.',
+    devices: [{ name: 'SW1', kind: 'switch', connected: [fa(1), fa(2), fa(3), fa(4), fa(24)] }],
+    topology: {
+      nodes: [
+        { id: 'SW1', label: 'SW1', kind: 'switch', x: 50, y: 30 },
+        { id: 'a', label: 'Desk 1', kind: 'pc', x: 15, y: 80 },
+        { id: 'b', label: 'Desk 2', kind: 'pc', x: 38, y: 80 },
+        { id: 'c', label: 'Desk 3', kind: 'pc', x: 62, y: 80 },
+        { id: 'e', label: 'Desk 4', kind: 'pc', x: 85, y: 80 },
+      ],
+      links: [
+        { a: 'SW1', b: 'a', label: 'Fa0/1' },
+        { a: 'SW1', b: 'b' },
+        { a: 'SW1', b: 'c' },
+        { a: 'SW1', b: 'e', label: 'Fa0/4' },
+      ],
+    },
+    tasks: [
+      { text: 'Fa0/1–4: access ports in VLAN 10', check: (d) => [1, 2, 3, 4].every((n) => accessPort(d.SW1, fa(n), 10)) },
+      { text: 'Fa0/1–4: port security enabled', check: (d) => [1, 2, 3, 4].every((n) => iface(d.SW1, fa(n))?.portSecurity?.enabled) },
+      { text: 'Maximum 2 MAC addresses', check: (d) => [1, 2, 3, 4].every((n) => iface(d.SW1, fa(n))?.portSecurity?.max === 2) },
+      { text: 'Sticky MAC learning', check: (d) => [1, 2, 3, 4].every((n) => iface(d.SW1, fa(n))?.portSecurity?.sticky) },
+      { text: 'Violation mode restrict', check: (d) => [1, 2, 3, 4].every((n) => iface(d.SW1, fa(n))?.portSecurity?.violation === 'restrict') },
+      { text: 'Fa0/24 is shut down', check: (d) => iface(d.SW1, fa(24))?.shutdown === true },
+    ],
+    hints: [
+      '"interface range f0/1 - 4" saves a lot of typing.',
+      'Port security only works on access ports: "switchport mode access" first.',
+      '"switchport port-security", then "... maximum 2", "... mac-address sticky", "... violation restrict".',
+    ],
+  },
+  {
+    id: 'ssh',
+    title: 'Secure remote access (SSH)',
+    icon: '🔑',
+    difficulty: 2,
+    summary: 'Replace Telnet with SSH version 2.',
+    scenario:
+      'Set R1 up for secure management: a hostname and domain name for the keys, RSA keys of at least 1024 bits, SSH version 2, a local admin user, an enable secret, and VTY lines that only accept SSH.',
+    devices: [{ name: 'R1', kind: 'router', connected: [gi('0/0')] }],
+    topology: {
+      nodes: [
+        { id: 'admin', label: 'Admin PC', kind: 'pc', x: 15, y: 50 },
+        { id: 'R1', label: 'R1', kind: 'router', x: 70, y: 50 },
+      ],
+      links: [{ a: 'admin', b: 'R1', label: 'SSH (TCP 22)' }],
+    },
+    tasks: [
+      { text: 'Hostname R1', check: (d) => d.R1.hostname === 'R1' },
+      { text: 'Domain name set', check: (d) => !!d.R1.domainName },
+      { text: 'RSA keys of 1024 bits or more', check: (d) => (d.R1.rsaKeyBits ?? 0) >= 1024 },
+      { text: 'SSH version 2', check: (d) => d.R1.sshVersion === 2 },
+      { text: 'A local user exists', check: (d) => Object.keys(d.R1.users).length > 0 },
+      { text: 'Enable secret set', check: (d) => !!d.R1.enableSecret },
+      { text: 'VTY lines use local login', check: (d) => d.R1.lines.vty.login === 'local' },
+      { text: 'VTY lines allow SSH only', check: (d) => d.R1.lines.vty.transport === 'ssh' },
+    ],
+    hints: [
+      'Order matters for the keys: "hostname R1" and "ip domain-name lab.local" come first.',
+      '"crypto key generate rsa modulus 2048".',
+      '"ip ssh version 2", "username admin secret <pw>", "enable secret <pw>".',
+      '"line vty 0 4", then "login local" and "transport input ssh".',
+    ],
+  },
+  {
+    id: 'etherchannel',
+    title: 'EtherChannel (LACP)',
+    icon: '🔗',
+    difficulty: 3,
+    summary: 'Bundle two uplinks into one logical trunk.',
+    scenario:
+      'SW1 and SW2 are connected by Gi0/1 and Gi0/2. Bundle both links into Port-channel 1 using LACP, and make the bundle an 802.1Q trunk on both switches.',
+    devices: [
+      { name: 'SW1', kind: 'switch', connected: [gi('0/1'), gi('0/2')] },
+      { name: 'SW2', kind: 'switch', connected: [gi('0/1'), gi('0/2')] },
+    ],
+    topology: {
+      nodes: [
+        { id: 'SW1', label: 'SW1', kind: 'switch', x: 25, y: 50 },
+        { id: 'SW2', label: 'SW2', kind: 'switch', x: 75, y: 50 },
+      ],
+      links: [{ a: 'SW1', b: 'SW2', label: 'Gi0/1 + Gi0/2 = Po1' }],
+    },
+    tasks: [
+      {
+        text: 'SW1: Gi0/1–2 in channel-group 1 using LACP',
+        check: (d) => [gi('0/1'), gi('0/2')].every((n) => isLacp(iface(d.SW1, n)?.channelGroup, 1)),
+      },
+      {
+        text: 'SW2: Gi0/1–2 in channel-group 1 using LACP',
+        check: (d) => [gi('0/1'), gi('0/2')].every((n) => isLacp(iface(d.SW2, n)?.channelGroup, 1)),
+      },
+      {
+        text: 'At least one side is "active" (passive + passive never forms)',
+        check: (d) => [d.SW1, d.SW2].some((s) => iface(s, gi('0/1'))?.channelGroup?.mode === 'active'),
+      },
+      { text: 'Port-channel 1 is a trunk on both switches', check: (d) => trunkPort(d.SW1, 'Port-channel1') && trunkPort(d.SW2, 'Port-channel1') },
+    ],
+    hints: [
+      'Use the tabs to switch between SW1 and SW2.',
+      '"interface range g0/1 - 2" then "channel-group 1 mode active".',
+      'LACP modes are active and passive; PAgP uses desirable and auto.',
+      'Then "interface port-channel 1" and "switchport mode trunk".',
+    ],
+  },
+];
+
+function isLacp(cg: { id: number; mode: string } | undefined, id: number): boolean {
+  return !!cg && cg.id === id && (cg.mode === 'active' || cg.mode === 'passive');
+}
+
+/** First matching line for this source address (standard-ACL style). */
+function aclAllows(d: DeviceState, name: string, src: string): boolean {
+  const hit = d.acls[name]?.entries.find((e) => e.remark === undefined && endpointMatches(e.src, src));
+  return hit?.action === 'permit';
+}
