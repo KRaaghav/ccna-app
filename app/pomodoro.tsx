@@ -30,6 +30,21 @@ export default function Pomodoro() {
 
   const total = (phase === 'focus' ? focusMin : 5) * 60;
 
+  const complete = async () => {
+    setRunning(false);
+    endsAt.current = null;
+    haptics.success();
+    if (phase === 'focus') {
+      await logActivity(db, { studyMinutes: focusMin, xp: XP.pomodoro });
+      setSessions((s) => s + 1);
+      setPhase('break');
+      setRemaining(5 * 60);
+    } else {
+      setPhase('focus');
+      setRemaining(focusMin * 60);
+    }
+  };
+
   useEffect(() => {
     if (!running) return;
     const tick = () => {
@@ -46,21 +61,6 @@ export default function Pomodoro() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, phase]);
-
-  const complete = async () => {
-    setRunning(false);
-    endsAt.current = null;
-    haptics.success();
-    if (phase === 'focus') {
-      await logActivity(db, { studyMinutes: focusMin, xp: XP.pomodoro });
-      setSessions((s) => s + 1);
-      setPhase('break');
-      setRemaining(5 * 60);
-    } else {
-      setPhase('focus');
-      setRemaining(focusMin * 60);
-    }
-  };
 
   const start = () => {
     endsAt.current = Date.now() + remaining * 1000;

@@ -10,6 +10,7 @@ export async function enableDailyReminder(hour: number, minute: number): Promise
     // Android 13+ needs a channel before it will show the permission prompt.
     await Notifications.setNotificationChannelAsync(CHANNEL, {
       name: 'Study reminders',
+      // eslint-disable-next-line import/namespace -- exported by expo-notifications; the lint plugin can't resolve it
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

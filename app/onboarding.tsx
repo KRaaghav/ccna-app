@@ -21,7 +21,7 @@ export default function Onboarding() {
   const { colors } = useTheme();
   const { update } = useSettings();
   const [step, setStep] = useState(0);
-  const [examDate, setExamDate] = useState(new Date(Date.now() + 60 * 86400000));
+  const [examDate, setExamDate] = useState(() => new Date(Date.now() + 60 * 86400000));
   const [noDate, setNoDate] = useState(false);
   const [goal, setGoal] = useState(20);
 
@@ -63,7 +63,7 @@ export default function Onboarding() {
               <Txt variant="title" accessibilityRole="header">
                 When is your exam?
               </Txt>
-              <Txt muted>We'll count down and build a study plan around it.</Txt>
+              <Txt muted>We’ll count down and build a study plan around it.</Txt>
               {!noDate && <DateField label="Exam date" value={examDate} minimumDate={new Date()} onChange={setExamDate} />}
               <Chip label="I haven't booked it yet" selected={noDate} onPress={() => setNoDate(!noDate)} />
               <Txt variant="label">Daily goal</Txt>

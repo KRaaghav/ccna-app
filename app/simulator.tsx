@@ -43,7 +43,7 @@ export default function Simulator() {
           />
           <Card alt>
             <Txt variant="caption" muted>
-              Practice tip: abbreviations work ("sh ip int br"), "?" lists options, ⇥ completes a word, ↑ recalls history.
+              Practice tip: abbreviations work (“sh ip int br”), “?” lists options, ⇥ completes a word, ↑ recalls history.
               This is a learning simulator — it covers common CCNA commands, not every IOS feature.
             </Txt>
           </Card>

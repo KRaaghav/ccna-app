@@ -110,7 +110,7 @@ export default function LabScreen() {
                   Lab complete!
                 </Txt>
                 <Txt muted center variant="caption">
-                  +{XP.labComplete} XP the first time. Try "show running-config" to review what you built.
+                  +{XP.labComplete} XP the first time. Try “show running-config” to review what you built.
                 </Txt>
               </Card>
             </FadeIn>

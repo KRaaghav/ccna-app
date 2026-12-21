@@ -23,7 +23,7 @@ export default function About() {
         <Txt>{DISCLAIMER}</Txt>
         <Txt variant="caption" muted>
           All questions, flashcards and labs in this app are original. Scores in this app are practice estimates and
-          don't guarantee a result on the real exam.
+          don’t guarantee a result on the real exam.
         </Txt>
       </Card>
 

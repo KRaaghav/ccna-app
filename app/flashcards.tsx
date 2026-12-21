@@ -3,7 +3,7 @@
 
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, useWindowDimensions, View } from 'react-native';
 import { Button, Empty, ProgressBar, Row, Screen, Txt } from '../components/ui';
 import { DECKS } from '../data/decks';
@@ -33,7 +33,7 @@ export default function FlashcardReview() {
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(0);
   const [total, setTotal] = useState(0);
-  const pan = useRef(new Animated.ValueXY()).current;
+  const [pan] = useState(() => new Animated.ValueXY());
 
   useEffect(() => {
     getCardStates(db).then((s) => {
@@ -56,7 +56,8 @@ export default function FlashcardReview() {
     const next = review(prev, know ? QUALITY.KNOW : QUALITY.AGAIN);
     setStates(new Map(states).set(card.id, next));
     await saveCardState(db, next, XP.flashcard);
-    know ? haptics.success() : haptics.tap();
+    if (know) haptics.success();
+    else haptics.tap();
     // Missed cards go to the back of the queue so you see them again this session.
     const rest = queue.slice(1);
     setQueue(know ? rest : [...rest, card]);
@@ -64,15 +65,27 @@ export default function FlashcardReview() {
     setFlipped(false);
     pan.setValue({ x: 0, y: 0 });
   };
-  gradeRef.current = grade;
+  useEffect(() => {
+    gradeRef.current = grade;
+  });
 
-  const fling = (know: boolean) => {
-    Animated.timing(pan, { toValue: { x: (know ? 1 : -1) * width * 1.2, y: 0 }, duration: 200, useNativeDriver: false }).start(
-      () => gradeRef.current(know),
-    );
-  };
+  const widthRef = useRef(width);
+  useEffect(() => {
+    widthRef.current = width;
+  }, [width]);
 
-  const responder = useRef(
+  const fling = useCallback(
+    (know: boolean) => {
+      Animated.timing(pan, { toValue: { x: (know ? 1 : -1) * widthRef.current * 1.2, y: 0 }, duration: 200, useNativeDriver: false }).start(
+        () => gradeRef.current(know),
+      );
+    },
+    [pan],
+  );
+
+  // The handlers only run during gestures; refs are read then, not during render.
+  // eslint-disable-next-line react-hooks/refs
+  const [responder] = useState(() =>
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy),
       onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], { useNativeDriver: false }),
@@ -82,7 +95,7 @@ export default function FlashcardReview() {
         else Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
       },
     }),
-  ).current;
+  );
 
   const title = deck ? DECKS.find((d) => d.id === deck)?.title ?? 'Flashcards' : 'All due cards';
 

@@ -50,7 +50,7 @@ export default function Tutor() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         <Row style={{ paddingHorizontal: space.lg, paddingVertical: space.sm }}>
           <Txt variant="caption" style={{ flex: 1 }}>
-            Explain like I'm 15
+            Explain like I’m 15
           </Txt>
           <Switch
             value={settings.eli15}
@@ -69,7 +69,7 @@ export default function Tutor() {
             <View style={{ gap: space.md }}>
               <Txt variant="heading">Ask anything about the CCNA ✨</Txt>
               <Txt muted variant="caption">
-                The tutor sticks to networking topics and will tell you when it isn't sure. AI can make mistakes — double-check
+                The tutor sticks to networking topics and will tell you when it isn’t sure. AI can make mistakes — double-check
                 important facts. About 20 AI requests per day.
               </Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>

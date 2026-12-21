@@ -906,7 +906,10 @@ export class IosSession {
                                   const m = args[0].match(/^(add|remove)\s+(.+)$/i);
                                   if (m) {
                                     const cur = new Set(parseVlanList(i.allowedVlans ?? '') ?? []);
-                                    for (const v of parseVlanList(m[2]) ?? []) m[1].toLowerCase() === 'add' ? cur.add(v) : cur.delete(v);
+                                    for (const v of parseVlanList(m[2]) ?? []) {
+                                      if (m[1].toLowerCase() === 'add') cur.add(v);
+                                      else cur.delete(v);
+                                    }
                                     i.allowedVlans = [...cur].sort((a, b) => a - b).join(',');
                                   } else if (args[0].toLowerCase() === 'all') i.allowedVlans = undefined;
                                   else if (parseVlanList(args[0])) i.allowedVlans = args[0].replace(/\s/g, '');

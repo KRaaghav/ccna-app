@@ -86,7 +86,7 @@ export default function SubnetTrainer() {
   const [elapsed, setElapsed] = useState(0);
   const [best, setBest] = useState<Record<string, number>>({});
   const [streak, setStreak] = useState(0);
-  const started = useRef(Date.now());
+  const started = useRef(0);
 
   const fresh = useCallback(
     (d: Difficulty = difficulty) => {
@@ -101,6 +101,7 @@ export default function SubnetTrainer() {
   );
 
   useEffect(() => {
+    started.current = Date.now();
     getBestTimes(db).then(setBest);
   }, [db]);
 
@@ -121,7 +122,8 @@ export default function SubnetTrainer() {
     setResult(marks);
     setElapsed(time);
     setStreak(ok ? streak + 1 : 0);
-    ok ? haptics.success() : haptics.error();
+    if (ok) haptics.success();
+    else haptics.error();
     await recordSubnetRun(db, { kind, difficulty, correct: ok, timeMs: time }, ok ? XP.subnetCorrect * (kind === 'vlsm' ? 2 : 1) : 0);
     setBest(await getBestTimes(db));
   };

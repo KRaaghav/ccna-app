@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import React from 'react';
+import React, { useState } from 'react';
 import { Alert, Switch, View } from 'react-native';
 import { DateField } from '../components/DateField';
 import { Button, Card, Chip, Row, Screen, SectionTitle, Txt } from '../components/ui';
@@ -37,8 +37,10 @@ export default function SettingsScreen() {
   const { colors } = useTheme();
   const db = useSQLiteContext();
 
-  const reminderDate = new Date();
-  reminderDate.setHours(settings.reminderHour, settings.reminderMinute, 0, 0);
+  // Dates are made once per visit (not on every render).
+  const [today] = useState(() => new Date());
+  const [defaultExamDate] = useState(() => new Date(Date.now() + 60 * 86400000));
+  const reminderDate = new Date(2000, 0, 1, settings.reminderHour, settings.reminderMinute);
 
   const toggleReminder = async (on: boolean) => {
     if (on) {
@@ -79,8 +81,8 @@ export default function SettingsScreen() {
         <SettingRow label="Exam date" hint={settings.examDate ? undefined : 'Not set'}>
           <DateField
             label="Exam date"
-            value={settings.examDate ? parseDay(settings.examDate) : new Date(Date.now() + 60 * 86400000)}
-            minimumDate={new Date()}
+            value={settings.examDate ? parseDay(settings.examDate) : defaultExamDate}
+            minimumDate={today}
             onChange={(d) => update({ examDate: dayKey(d) })}
           />
         </SettingRow>

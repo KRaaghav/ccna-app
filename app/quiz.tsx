@@ -42,8 +42,9 @@ export default function QuizScreen() {
   const [subnetResult, setSubnetResult] = useState<boolean | null>(null);
 
   const attempts = useRef<AttemptRecord[]>([]);
-  const startedAt = useRef(Date.now());
-  const questionStart = useRef(Date.now());
+  // Both are set when the questions finish loading.
+  const startedAt = useRef(0);
+  const questionStart = useRef(0);
   const finished = useRef(false);
   const examMode = hidesFeedback(mode);
 
@@ -128,6 +129,7 @@ export default function QuizScreen() {
       topic: q.topic,
       correct: ok,
       response: response ?? [],
+      // eslint-disable-next-line react-hooks/purity -- runs on button press, not during render
       timeMs: Date.now() - questionStart.current,
     };
     attempts.current.push(attempt);
@@ -135,7 +137,8 @@ export default function QuizScreen() {
     if (examMode) {
       next();
     } else {
-      ok ? haptics.success() : haptics.error();
+      if (ok) haptics.success();
+      else haptics.error();
       setRevealed(true);
     }
   };
@@ -162,7 +165,8 @@ export default function QuizScreen() {
     if (!subnet) return;
     const ok = checkSubnetAnswer(subnet, subnetInput);
     setSubnetResult(ok);
-    ok ? haptics.success() : haptics.error();
+    if (ok) haptics.success();
+    else haptics.error();
     await recordSubnetRun(
       db,
       { kind: 'ipv4', difficulty: 'medium', correct: ok, timeMs: Date.now() - questionStart.current },
@@ -280,7 +284,8 @@ export default function QuizScreen() {
                     onBookmarkChange={(b) =>
                       setBookmarks((prev) => {
                         const n = new Set(prev);
-                        b ? n.add(q.id) : n.delete(q.id);
+                        if (b) n.add(q.id);
+                        else n.delete(q.id);
                         return n;
                       })
                     }

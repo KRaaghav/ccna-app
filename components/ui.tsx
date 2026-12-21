@@ -1,7 +1,7 @@
 // Small building blocks every screen uses. Keeping them here makes the look
 // consistent and keeps screens short.
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -288,7 +288,7 @@ export function Tag({ label, color }: { label: string; color: string }) {
 
 export function ProgressBar({ value, color, height = 10 }: { value: number; color?: string; height?: number }) {
   const { colors } = useTheme();
-  const anim = useRef(new Animated.Value(0)).current;
+  const [anim] = useState(() => new Animated.Value(0));
   const v = Math.max(0, Math.min(1, value));
   useEffect(() => {
     Animated.timing(anim, { toValue: v, duration: 500, useNativeDriver: false }).start();
@@ -367,7 +367,7 @@ export function Empty({ icon, title, body }: { icon: string; title: string; body
 
 /** Fades + slides children in on mount. Keeps animations simple and consistent. */
 export function FadeIn({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
-  const anim = useRef(new Animated.Value(0)).current;
+  const [anim] = useState(() => new Animated.Value(0));
   useEffect(() => {
     Animated.timing(anim, { toValue: 1, duration: 280, delay, useNativeDriver: true }).start();
   }, [anim, delay]);

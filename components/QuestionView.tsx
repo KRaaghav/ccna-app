@@ -127,7 +127,8 @@ function ChoiceList({ q, response, onChange, revealed }: Omit<Props, 'question'>
             onPress={() => {
               if (multi) {
                 const next = new Set(selected);
-                next.has(i) ? next.delete(i) : next.add(i);
+                if (next.has(i)) next.delete(i);
+                else next.add(i);
                 onChange([...next].sort());
               } else onChange(i);
             }}

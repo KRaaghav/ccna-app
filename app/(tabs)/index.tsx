@@ -78,7 +78,7 @@ export default function Home() {
         <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent, gap: space.md }}>
           <Row>
             <Txt color={colors.onAccent} variant="label" style={{ flex: 1 }}>
-              Today's goal
+              Today’s goal
             </Txt>
             <Txt color={colors.onAccent} variant="label">
               {Math.min(todayQs, settings.dailyGoal)}/{settings.dailyGoal} questions

@@ -49,11 +49,11 @@ export default function AiPractice() {
       <Card>
         <Txt variant="heading">Fresh questions, made for you ✨</Txt>
         <Txt muted>
-          The AI writes 5 new multiple-choice questions on the topic you pick. They're saved to your question bank with an
-          "AI-made" label.
+          The AI writes 5 new multiple-choice questions on the topic you pick. They’re saved to your question bank with an
+          “AI-made” label.
         </Txt>
         <Txt variant="caption" color={colors.warning}>
-          AI can be wrong. If a question looks off, tap "Report wrong question" after answering and it'll be hidden.
+          AI can be wrong. If a question looks off, tap “Report wrong question” after answering and it’ll be hidden.
         </Txt>
       </Card>
       <Txt variant="label">Topic</Txt>

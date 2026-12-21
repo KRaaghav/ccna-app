@@ -1,3 +1,4 @@
+import { binaryToIp, convertNumber, ipToBases, wildcardRange } from '../lib/convert';
 import { seeded } from '../lib/random';
 import {
   allocateVlsm,
@@ -222,7 +223,6 @@ describe('IPv6', () => {
   });
 });
 
-import { binaryToIp, convertNumber, ipToBases, wildcardRange } from '../lib/convert';
 
 describe('toolbox conversions', () => {
   it('converts between bases', () => {
