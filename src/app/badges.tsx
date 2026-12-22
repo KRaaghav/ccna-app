@@ -44,8 +44,8 @@ export default function Badges() {
                 padding: space.md,
                 borderRadius: radius.lg,
                 backgroundColor: got ? colors.surface : colors.surfaceMuted,
-                borderWidth: got ? 1.5 : 0,
-                borderColor: colors.accent,
+                borderWidth: got ? 2 : 0,
+                borderColor: colors.border,
               }}
             >
               <Medal badge={b} earned={got} />
@@ -59,14 +59,14 @@ export default function Badges() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Icon name="checkCircle" solid size={16} color={colors.success} />
                   <Txt variant="caption" tone="success" weight="700">
-                    EARNED
+                    Earned
                   </Txt>
                 </View>
               ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Icon name="lock" size={14} color={colors.textSecondary} />
                   <Txt variant="caption" tone="secondary" weight="600">
-                    LOCKED
+                    Locked
                   </Txt>
                 </View>
               )}

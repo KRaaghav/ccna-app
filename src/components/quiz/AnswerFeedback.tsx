@@ -1,12 +1,12 @@
-// The panel that slides in after an answer: result, correct answer, explanation,
-// bookmark, AI "Explain this" and "Report" for AI-made questions.
+// Details after an answer (the result itself is in the quiz footer): correct answer,
+// explanation, bookmark, AI "Explain this" and "Report" for AI-made questions.
 
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { showAlert } from '../../lib/alert';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSettings } from '../../hooks/useSettings';
 import { TOPICS_MAP } from '../../data/blueprint';
 import { aiConfigured, aiErrorMessage, explainAnswer } from '../../lib/ai';
@@ -36,7 +36,6 @@ export function AnswerFeedback({
   question: q,
   response,
   correct,
-  xp,
   bookmarked,
   onBookmarkChange,
   onReported,
@@ -44,8 +43,6 @@ export function AnswerFeedback({
   question: Question;
   response: UserResponse | null;
   correct: boolean;
-  /** XP just earned for this answer (shown as a small pop). */
-  xp?: number;
   bookmarked: boolean;
   onBookmarkChange: (b: boolean) => void;
   onReported?: () => void;
@@ -55,7 +52,6 @@ export function AnswerFeedback({
   const { settings } = useSettings();
   const [ai, setAi] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
-  const tone = correct ? colors.success : colors.danger;
   const topic = TOPICS_MAP.find((t) => t.section === q.topic && t.title === q.subtopic);
   const [aiFailed, setAiFailed] = useState(false);
   // Pip can answer offline from the study notes, so this always works.
@@ -99,20 +95,12 @@ export function AnswerFeedback({
     <Animated.View
       entering={FadeInDown.duration(duration.base)}
       accessibilityLiveRegion="polite"
-      style={{ backgroundColor: correct ? colors.successSoft : colors.dangerSoft, borderRadius: radius.lg, padding: space.md, gap: space.sm }}
+      style={{ backgroundColor: colors.surface, borderWidth: 2, borderColor: correct ? colors.success : colors.danger, borderRadius: radius.lg, padding: space.md, gap: space.sm }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-        <Icon name={correct ? 'checkCircle' : 'xCircle'} solid size={28} color={tone} />
-        <Txt variant="title3" color={tone} style={{ flex: 1 }} accessibilityRole="header">
-          {correct ? 'Correct!' : 'Not quite'}
+        <Txt variant="headline" style={{ flex: 1 }} accessibilityRole="header">
+          {correct ? 'Why it’s right' : `Answer: ${q.type === 'order' || q.type === 'match' ? '' : formatAnswer(q)}`}
         </Txt>
-        {xp ? (
-          <Animated.View entering={ZoomIn.delay(120).springify()} style={{ backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: space.xs, paddingVertical: 3 }}>
-            <Txt variant="footnote" weight="700" tone="accent" accessibilityLabel={`${xp} XP earned`}>
-              +{xp} XP
-            </Txt>
-          </Animated.View>
-        ) : null}
         <IconButton
           icon="bookmark"
           solid={bookmarked}
@@ -126,17 +114,10 @@ export function AnswerFeedback({
           Tiny typo, still counted! It’s spelled <Txt variant="footnote" weight="700">{fillTypo(q, response)}</Txt>.
         </Txt>
       )}
-      {!correct && (
-        <View style={{ gap: 2 }}>
-          <Txt variant="footnote" tone="secondary" weight="600">
-            CORRECT ANSWER
-          </Txt>
-          <Txt variant="headline">{formatAnswer(q)}</Txt>
-        </View>
-      )}
+      {!correct && (q.type === 'order' || q.type === 'match') && <Txt variant="callout" weight="700">{formatAnswer(q)}</Txt>}
       <Txt variant="callout">{q.explanation}</Txt>
       {ai && (
-        <Animated.View entering={FadeInDown} style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: space.sm, gap: 4 }}>
+        <Animated.View entering={FadeInDown} style={{ backgroundColor: colors.aiSoft, borderRadius: radius.md, padding: space.sm, gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Icon name="sparkles" size={16} solid color={colors.ai} />
             <Txt variant="footnote" tone="ai" weight="700">

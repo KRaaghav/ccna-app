@@ -1,12 +1,18 @@
+// Raised buttons: a colored face sitting on a darker edge. Pressing pushes the
+// face down onto the edge, with a light tap you can feel.
+
 import React from 'react';
-import { ActivityIndicator, StyleProp, View, ViewStyle } from 'react-native';
-import { HapticKind } from '../../hooks/useHaptics';
-import { radius, space, useTheme } from '../../theme';
+import { ActivityIndicator, Pressable, StyleProp, View, ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { HapticKind, useHaptics } from '../../hooks/useHaptics';
+import { inkOn, pressSpring, radius, shade, space, useTheme } from '../../theme';
 import { Icon, IconName } from './Icon';
 import { Pressy } from './Pressy';
 import { Txt } from './Text';
 
-export type ButtonKind = 'primary' | 'secondary' | 'tertiary' | 'destructive';
+export type ButtonKind = 'primary' | 'secondary' | 'tertiary' | 'destructive' | 'success' | 'danger';
+
+const EDGE = 5;
 
 export function Button({
   title,
@@ -31,49 +37,88 @@ export function Button({
   disabled?: boolean;
   loading?: boolean;
   haptic?: HapticKind;
+  /** Outer layout only (flex, margins). */
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
   /** Stretch to the container width (default). */
   full?: boolean;
 }) {
   const { colors } = useTheme();
-  const bg = { primary: colors.accent, secondary: colors.accentSoft, tertiary: 'transparent', destructive: colors.dangerSoft }[kind];
-  const fg = { primary: colors.onAccent, secondary: colors.accent, tertiary: colors.accent, destructive: colors.danger }[kind];
-  const height = size === 'lg' ? 52 : 44;
+  const haptics = useHaptics();
+  const down = useSharedValue(0);
+  const press = useAnimatedStyle(() => ({ transform: [{ translateY: down.get() }] }));
+  const off = !!(disabled || loading);
+  const flat = kind === 'tertiary';
+  const outlined = kind === 'secondary' || kind === 'destructive';
+  const bg = {
+    primary: colors.cta,
+    secondary: colors.surface,
+    tertiary: 'transparent',
+    destructive: colors.surface,
+    success: colors.success,
+    danger: colors.danger,
+  }[kind];
+  const fg = {
+    primary: colors.onCta,
+    secondary: colors.accent,
+    tertiary: colors.accent,
+    destructive: colors.danger,
+    success: inkOn(colors.success),
+    danger: inkOn(colors.danger),
+  }[kind];
+  const idle = disabled && !flat;
+  const face = idle ? colors.surfaceMuted : bg;
+  const edge = idle ? colors.border : outlined ? colors.border : flat ? 'transparent' : shade(bg);
+  const ink = idle ? colors.textSecondary : fg;
   return (
-    <Pressy
-      onPress={onPress}
-      disabled={disabled || loading}
-      haptic={haptic ?? (kind === 'primary' ? 'light' : 'none')}
+    <Pressable
+      accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
-      style={[
-        {
-          minHeight: height,
-          paddingHorizontal: size === 'lg' ? space.xl : space.md,
-          borderRadius: radius.pill,
-          backgroundColor: bg,
-          opacity: disabled ? 0.45 : 1,
-          alignSelf: full ? 'stretch' : 'flex-start',
-        },
-        style,
-      ]}
+      accessibilityState={{ disabled: off, busy: !!loading }}
+      disabled={off}
+      hitSlop={4}
+      onPressIn={() => down.set(withSpring(flat ? 1 : EDGE, pressSpring))}
+      onPressOut={() => down.set(withSpring(0, pressSpring))}
+      onPress={() => {
+        haptics.play(haptic ?? (flat ? 'selection' : outlined ? 'light' : 'medium'));
+        onPress?.();
+      }}
+      style={[{ alignSelf: full ? 'stretch' : 'flex-start' }, style]}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
-        {loading ? (
-          <ActivityIndicator color={fg} />
-        ) : (
-          <>
-            {icon && <Icon name={icon} size={20} color={fg} />}
-            <Txt variant={size === 'lg' ? 'headline' : 'subhead'} weight="600" color={fg} maxFontSizeMultiplier={1.6} numberOfLines={2} center>
-              {title}
-            </Txt>
-            {iconRight && <Icon name={iconRight} size={18} color={fg} />}
-          </>
-        )}
+      <View style={{ borderRadius: radius.md + 2, backgroundColor: edge, paddingBottom: flat ? 0 : EDGE }}>
+        <Animated.View
+          style={[
+            {
+              minHeight: size === 'lg' ? 52 : 42,
+              paddingHorizontal: size === 'lg' ? space.xl : space.md,
+              paddingVertical: space.xs,
+              borderRadius: radius.md + 2,
+              borderWidth: outlined ? 2 : 0,
+              borderColor: colors.border,
+              backgroundColor: face,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: space.xs,
+            },
+            press,
+          ]}
+        >
+          {loading ? (
+            <ActivityIndicator color={ink} />
+          ) : (
+            <>
+              {icon && <Icon name={icon} solid size={20} color={ink} />}
+              <Txt variant={size === 'lg' ? 'headline' : 'subhead'} weight={size === 'lg' ? '800' : '700'} color={ink} maxFontSizeMultiplier={1.6} numberOfLines={2} center style={{ flexShrink: 1 }}>
+                {title}
+              </Txt>
+              {iconRight && <Icon name={iconRight} solid size={18} color={ink} />}
+            </>
+          )}
+        </Animated.View>
       </View>
-    </Pressy>
+    </Pressable>
   );
 }
 
@@ -99,7 +144,7 @@ export function IconButton({
       onPress={onPress}
       haptic={haptic}
       accessibilityLabel={label}
-      pressScale={0.9}
+      pressScale={0.85}
       style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}
     >
       <Icon name={icon} solid={solid} color={color ?? colors.text} />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { numeric, radius, space, useTheme } from '../../theme';
 import { Icon, IconName } from './Icon';
 import { Txt } from './Text';
@@ -17,12 +17,12 @@ export function StatTile({ label, value, icon, color }: { label: string; value: 
         borderRadius: radius.lg,
         padding: space.sm,
         gap: 4,
-        borderWidth: StyleSheet.hairlineWidth,
+        borderWidth: 2,
         borderColor: colors.border,
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        {icon && <Icon name={icon} size={16} color={color ?? colors.textSecondary} solid />}
+        {icon && <Icon name={icon} size={18} color={color ?? colors.accent} solid />}
         <Txt variant="footnote" tone="secondary" numberOfLines={1}>
           {label}
         </Txt>

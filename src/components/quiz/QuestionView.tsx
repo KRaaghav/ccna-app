@@ -63,7 +63,7 @@ export function QuestionView({ question: q, response, onChange, revealed }: Prop
           </Txt>
         </ScrollView>
       ) : null}
-      <Txt variant="title3" weight="600" accessibilityRole="header" style={{ lineHeight: 27 }}>
+      <Txt variant="title3" weight="700" accessibilityRole="header" style={{ fontSize: 21, lineHeight: 28 }}>
         {q.question}
       </Txt>
       <Txt variant="footnote" tone="secondary">
@@ -90,7 +90,7 @@ export function QuestionView({ question: q, response, onChange, revealed }: Prop
               fontSize: 18,
               backgroundColor: colors.surface,
               borderColor: revealed ? colors.border : colors.accent,
-              borderWidth: 1.5,
+              borderWidth: 2,
               borderRadius: radius.md,
               padding: space.md,
               color: colors.text,
@@ -135,8 +135,9 @@ function Choices({ q, response, onChange, revealed }: Omit<Props, 'question'> & 
           <Pressy
             key={i}
             disabled={revealed}
-            haptic="selection"
-            pressScale={0.98}
+            haptic="light"
+            pressScale={0.985}
+            sink={3}
             accessibilityRole={multi ? 'checkbox' : 'radio'}
             accessibilityState={{ checked: isSel, disabled: revealed }}
             accessibilityLabel={`${String.fromCharCode(65 + i)}. ${opt}${state}`}
@@ -153,8 +154,9 @@ function Choices({ q, response, onChange, revealed }: Omit<Props, 'question'> & 
               alignItems: 'center',
               gap: space.sm,
               padding: space.sm + 2,
-              borderRadius: radius.md,
-              borderWidth: 1.5,
+              borderRadius: radius.md + 2,
+              borderWidth: 2,
+              borderBottomWidth: 5,
               borderColor: border,
               backgroundColor: bg,
               minHeight: 56,
@@ -220,7 +222,7 @@ function OrderList({ q, response, onChange, revealed }: { q: Question; response:
               paddingLeft: space.sm,
               paddingRight: space.xxs,
               borderRadius: radius.md,
-              borderWidth: 1.5,
+              borderWidth: 2,
               borderColor: right ? colors.success : wrong ? colors.danger : colors.border,
               backgroundColor: right ? colors.successSoft : wrong ? colors.dangerSoft : colors.surface,
               minHeight: 56,
@@ -265,7 +267,7 @@ function MatchList({ q, response, onChange, revealed }: { q: Question; response:
               gap: space.xs,
               padding: space.sm,
               borderRadius: radius.md,
-              borderWidth: 1.5,
+              borderWidth: 2,
               borderColor: !revealed ? colors.border : right ? colors.success : colors.danger,
               backgroundColor: !revealed ? colors.surface : right ? colors.successSoft : colors.dangerSoft,
             }}

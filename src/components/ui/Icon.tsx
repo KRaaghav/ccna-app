@@ -62,83 +62,132 @@ import WrenchScrewdriverO from 'react-native-heroicons/outline/WrenchScrewdriver
 import XCircleO from 'react-native-heroicons/outline/XCircleIcon';
 import XMarkO from 'react-native-heroicons/outline/XMarkIcon';
 import AcademicCapS from 'react-native-heroicons/solid/AcademicCapIcon';
+import ArrowDownTrayS from 'react-native-heroicons/solid/ArrowDownTrayIcon';
+import ArrowPathS from 'react-native-heroicons/solid/ArrowPathIcon';
+import ArrowRightS from 'react-native-heroicons/solid/ArrowRightIcon';
+import ArrowsRightLeftS from 'react-native-heroicons/solid/ArrowsRightLeftIcon';
+import ArrowUpTrayS from 'react-native-heroicons/solid/ArrowUpTrayIcon';
+import ArrowUturnLeftS from 'react-native-heroicons/solid/ArrowUturnLeftIcon';
+import BeakerS from 'react-native-heroicons/solid/BeakerIcon';
+import BellS from 'react-native-heroicons/solid/BellIcon';
+import BoltS from 'react-native-heroicons/solid/BoltIcon';
 import BookmarkS from 'react-native-heroicons/solid/BookmarkIcon';
+import BookOpenS from 'react-native-heroicons/solid/BookOpenIcon';
+import CalculatorS from 'react-native-heroicons/solid/CalculatorIcon';
+import CalendarDaysS from 'react-native-heroicons/solid/CalendarDaysIcon';
 import ChartBarS from 'react-native-heroicons/solid/ChartBarIcon';
+import ChatBubbleLeftRightS from 'react-native-heroicons/solid/ChatBubbleLeftRightIcon';
+import CheckS from 'react-native-heroicons/solid/CheckIcon';
 import CheckCircleS from 'react-native-heroicons/solid/CheckCircleIcon';
+import ChevronDownS from 'react-native-heroicons/solid/ChevronDownIcon';
+import ChevronRightS from 'react-native-heroicons/solid/ChevronRightIcon';
+import ChevronUpS from 'react-native-heroicons/solid/ChevronUpIcon';
+import CircleStackS from 'react-native-heroicons/solid/CircleStackIcon';
+import ClipboardDocumentCheckS from 'react-native-heroicons/solid/ClipboardDocumentCheckIcon';
+import ClockS from 'react-native-heroicons/solid/ClockIcon';
+import CodeBracketS from 'react-native-heroicons/solid/CodeBracketIcon';
+import Cog6ToothS from 'react-native-heroicons/solid/Cog6ToothIcon';
 import CommandLineS from 'react-native-heroicons/solid/CommandLineIcon';
+import CpuChipS from 'react-native-heroicons/solid/CpuChipIcon';
+import DevicePhoneMobileS from 'react-native-heroicons/solid/DevicePhoneMobileIcon';
+import DocumentTextS from 'react-native-heroicons/solid/DocumentTextIcon';
+import ExclamationTriangleS from 'react-native-heroicons/solid/ExclamationTriangleIcon';
 import FireS from 'react-native-heroicons/solid/FireIcon';
+import FlagS from 'react-native-heroicons/solid/FlagIcon';
+import GlobeAltS from 'react-native-heroicons/solid/GlobeAltIcon';
 import HomeS from 'react-native-heroicons/solid/HomeIcon';
+import InformationCircleS from 'react-native-heroicons/solid/InformationCircleIcon';
 import LightBulbS from 'react-native-heroicons/solid/LightBulbIcon';
+import ListBulletS from 'react-native-heroicons/solid/ListBulletIcon';
+import LockClosedS from 'react-native-heroicons/solid/LockClosedIcon';
+import MapS from 'react-native-heroicons/solid/MapIcon';
+import MoonS from 'react-native-heroicons/solid/MoonIcon';
+import PaperAirplaneS from 'react-native-heroicons/solid/PaperAirplaneIcon';
+import PauseS from 'react-native-heroicons/solid/PauseIcon';
+import PlayS from 'react-native-heroicons/solid/PlayIcon';
+import PuzzlePieceS from 'react-native-heroicons/solid/PuzzlePieceIcon';
+import QuestionMarkCircleS from 'react-native-heroicons/solid/QuestionMarkCircleIcon';
 import RectangleStackS from 'react-native-heroicons/solid/RectangleStackIcon';
+import ServerStackS from 'react-native-heroicons/solid/ServerStackIcon';
+import ShieldCheckS from 'react-native-heroicons/solid/ShieldCheckIcon';
 import SparklesS from 'react-native-heroicons/solid/SparklesIcon';
+import Squares2X2S from 'react-native-heroicons/solid/Squares2X2Icon';
 import StarS from 'react-native-heroicons/solid/StarIcon';
+import SunS from 'react-native-heroicons/solid/SunIcon';
+import TrashS from 'react-native-heroicons/solid/TrashIcon';
 import TrophyS from 'react-native-heroicons/solid/TrophyIcon';
+import WifiS from 'react-native-heroicons/solid/WifiIcon';
+import WrenchScrewdriverS from 'react-native-heroicons/solid/WrenchScrewdriverIcon';
 import XCircleS from 'react-native-heroicons/solid/XCircleIcon';
+import XMarkS from 'react-native-heroicons/solid/XMarkIcon';
 import { useTheme } from '../../theme';
 
 type IconComp = (p: { size?: number; color?: string; strokeWidth?: number }) => React.JSX.Element;
 
 const ICONS = {
   academic: [AcademicCapO, AcademicCapS],
-  download: [ArrowDownTrayO],
-  refresh: [ArrowPathO],
-  arrowRight: [ArrowRightO],
-  swap: [ArrowsRightLeftO],
-  upload: [ArrowUpTrayO],
-  undo: [ArrowUturnLeftO],
-  beaker: [BeakerO],
-  bell: [BellO],
-  bolt: [BoltO],
+  download: [ArrowDownTrayO, ArrowDownTrayS],
+  refresh: [ArrowPathO, ArrowPathS],
+  arrowRight: [ArrowRightO, ArrowRightS],
+  swap: [ArrowsRightLeftO, ArrowsRightLeftS],
+  upload: [ArrowUpTrayO, ArrowUpTrayS],
+  undo: [ArrowUturnLeftO, ArrowUturnLeftS],
+  beaker: [BeakerO, BeakerS],
+  bell: [BellO, BellS],
+  bolt: [BoltO, BoltS],
   bookmark: [BookmarkO, BookmarkS],
-  book: [BookOpenO],
-  calculator: [CalculatorO],
-  calendar: [CalendarDaysO],
+  book: [BookOpenO, BookOpenS],
+  calculator: [CalculatorO, CalculatorS],
+  calendar: [CalendarDaysO, CalendarDaysS],
   chart: [ChartBarO, ChartBarS],
-  chat: [ChatBubbleLeftRightO],
-  check: [CheckO],
+  chat: [ChatBubbleLeftRightO, ChatBubbleLeftRightS],
+  check: [CheckO, CheckS],
   checkCircle: [CheckCircleO, CheckCircleS],
-  chevronDown: [ChevronDownO],
-  chevronRight: [ChevronRightO],
-  chevronUp: [ChevronUpO],
-  database: [CircleStackO],
-  clipboardCheck: [ClipboardDocumentCheckO],
-  clock: [ClockO],
-  code: [CodeBracketO],
-  cog: [Cog6ToothO],
+  chevronDown: [ChevronDownO, ChevronDownS],
+  chevronRight: [ChevronRightO, ChevronRightS],
+  chevronUp: [ChevronUpO, ChevronUpS],
+  database: [CircleStackO, CircleStackS],
+  clipboardCheck: [ClipboardDocumentCheckO, ClipboardDocumentCheckS],
+  clock: [ClockO, ClockS],
+  code: [CodeBracketO, CodeBracketS],
+  cog: [Cog6ToothO, Cog6ToothS],
   terminal: [CommandLineO, CommandLineS],
-  chip: [CpuChipO],
-  phone: [DevicePhoneMobileO],
-  document: [DocumentTextO],
-  warning: [ExclamationTriangleO],
+  chip: [CpuChipO, CpuChipS],
+  phone: [DevicePhoneMobileO, DevicePhoneMobileS],
+  document: [DocumentTextO, DocumentTextS],
+  warning: [ExclamationTriangleO, ExclamationTriangleS],
   fire: [FireO, FireS],
-  flag: [FlagO],
-  globe: [GlobeAltO],
+  flag: [FlagO, FlagS],
+  globe: [GlobeAltO, GlobeAltS],
   home: [HomeO, HomeS],
-  info: [InformationCircleO],
+  info: [InformationCircleO, InformationCircleS],
   bulb: [LightBulbO, LightBulbS],
-  list: [ListBulletO],
-  lock: [LockClosedO],
-  map: [MapO],
-  moon: [MoonO],
-  send: [PaperAirplaneO],
-  pause: [PauseO],
-  play: [PlayO],
-  puzzle: [PuzzlePieceO],
-  question: [QuestionMarkCircleO],
+  list: [ListBulletO, ListBulletS],
+  lock: [LockClosedO, LockClosedS],
+  map: [MapO, MapS],
+  moon: [MoonO, MoonS],
+  send: [PaperAirplaneO, PaperAirplaneS],
+  pause: [PauseO, PauseS],
+  play: [PlayO, PlayS],
+  puzzle: [PuzzlePieceO, PuzzlePieceS],
+  question: [QuestionMarkCircleO, QuestionMarkCircleS],
   cards: [RectangleStackO, RectangleStackS],
-  server: [ServerStackO],
-  shield: [ShieldCheckO],
+  server: [ServerStackO, ServerStackS],
+  shield: [ShieldCheckO, ShieldCheckS],
   sparkles: [SparklesO, SparklesS],
-  grid: [Squares2X2O],
+  grid: [Squares2X2O, Squares2X2S],
   star: [StarO, StarS],
-  sun: [SunO],
-  trash: [TrashO],
+  sun: [SunO, SunS],
+  trash: [TrashO, TrashS],
   trophy: [TrophyO, TrophyS],
-  wifi: [WifiO],
-  wrench: [WrenchScrewdriverO],
+  wifi: [WifiO, WifiS],
+  wrench: [WrenchScrewdriverO, WrenchScrewdriverS],
   xCircle: [XCircleO, XCircleS],
-  close: [XMarkO],
+  close: [XMarkO, XMarkS],
 } satisfies Record<string, IconComp[]>;
+
+/** Simple line glyphs look thin next to solid icons, so "solid" draws them as thick strokes instead. */
+const GLYPHS = new Set<string>(['check', 'close', 'arrowRight', 'chevronRight', 'chevronDown', 'chevronUp', 'refresh', 'undo', 'list', 'swap']);
 
 export type IconName = keyof typeof ICONS;
 
@@ -151,12 +200,16 @@ export function Icon({
   name: IconName;
   size?: number;
   color?: string;
-  /** Use the solid variant when one exists (active tab, selected state). */
+  /** Solid variant: active tabs, tiles and selected states. */
   solid?: boolean;
 }) {
   const { colors } = useTheme();
   const variants: IconComp[] = ICONS[name];
-  const Comp = (solid && variants[1]) || variants[0];
+  if (solid && GLYPHS.has(name)) {
+    const Glyph = variants[0];
+    return <Glyph size={size} color={color ?? colors.text} strokeWidth={3} />;
+  }
+  const Comp = solid ? variants[1] : variants[0];
   // Icons are decorative; the control that contains them carries the label.
   return <Comp size={size} color={color ?? colors.text} />;
 }

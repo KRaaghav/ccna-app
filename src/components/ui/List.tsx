@@ -1,9 +1,9 @@
 // iOS-style grouped lists: a section header, then rows inside one rounded card.
 
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { HapticKind } from '../../hooks/useHaptics';
-import { radius, space, useTheme } from '../../theme';
+import { inkOn, radius, shade, space, useTheme } from '../../theme';
 import { Icon, IconName } from './Icon';
 import { Pressy } from './Pressy';
 import { Txt } from './Text';
@@ -11,7 +11,7 @@ import { Txt } from './Text';
 export function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: space.sm, marginBottom: -space.xxs, minHeight: 28 }}>
-      <Txt variant="title3" accessibilityRole="header" style={{ flex: 1 }}>
+      <Txt variant="title2" accessibilityRole="header" style={{ flex: 1 }}>
         {title}
       </Txt>
       {action}
@@ -27,14 +27,14 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
       style={{
         backgroundColor: colors.surface,
         borderRadius: radius.lg,
-        borderWidth: StyleSheet.hairlineWidth,
+        borderWidth: 2,
         borderColor: colors.border,
         overflow: 'hidden',
       }}
     >
       {items.map((child, i) => (
         <View key={i}>
-          {i > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 64 }} />}
+          {i > 0 && <View style={{ height: 2, backgroundColor: colors.border, marginLeft: 66 }} />}
           {child}
         </View>
       ))}
@@ -42,8 +42,8 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Icon in a soft tinted square, like iOS Settings. */
-export function IconBadge({ name, color, size = 36 }: { name: IconName; color?: string; size?: number }) {
+/** Solid icon on a colored key-cap tile with a darker bottom edge. */
+export function IconBadge({ name, color, size = 38 }: { name: IconName; color?: string; size?: number }) {
   const { colors } = useTheme();
   const c = color ?? colors.accent;
   return (
@@ -51,13 +51,15 @@ export function IconBadge({ name, color, size = 36 }: { name: IconName; color?: 
       style={{
         width: size,
         height: size,
-        borderRadius: size / 3.2,
-        backgroundColor: c + '1F', // ~12% tint of the same color
+        borderRadius: size / 3.6,
+        backgroundColor: c,
+        borderBottomWidth: 3,
+        borderBottomColor: shade(c),
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Icon name={name} size={size * 0.56} color={c} />
+      <Icon name={name} solid size={size * 0.56} color={inkOn(c)} />
     </View>
   );
 }
@@ -71,7 +73,7 @@ export function ListRow({
   value,
   onPress,
   chevron = !!onPress,
-  haptic = 'none',
+  haptic = 'selection',
   accessibilityLabel,
 }: {
   title: string;
@@ -90,7 +92,7 @@ export function ListRow({
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 56 }}>
       {icon && <IconBadge name={icon} color={iconColor} />}
       <View style={{ flex: 1, gap: 2 }}>
-        <Txt variant="body">{title}</Txt>
+        <Txt variant="headline">{title}</Txt>
         {subtitle ? (
           <Txt variant="footnote" tone="secondary">
             {subtitle}

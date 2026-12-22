@@ -73,9 +73,11 @@ export function Segmented<T extends string | number>({
               borderRadius: radius.sm + 1,
               alignItems: 'center',
               backgroundColor: selected ? colors.surface : 'transparent',
+              borderWidth: 2,
+              borderColor: selected ? colors.accent : 'transparent',
             }}
           >
-            <Txt variant="subhead" weight={selected ? '600' : '400'} maxFontSizeMultiplier={1.5} center>
+            <Txt variant="subhead" weight={selected ? '700' : '600'} maxFontSizeMultiplier={1.5} center>
               {o.label}
             </Txt>
           </Pressy>

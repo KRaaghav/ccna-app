@@ -5,8 +5,11 @@ import { BUNDLED_QUESTIONS } from '../data/questions';
 import { BadgeStats, earnedBadgeIds } from './badges';
 import { DailyChallenge, dailyChallenges, subnetDifficultyForDay, SWEEP_BONUS_XP, topicOfTheDay } from './daily';
 import { QuestionStat } from './quizBuilder';
-import { topicMastery } from './scoring';
+import { GearId, LockerStats, unlockedIds } from './locker';
+import { RIDE_XP } from './ride';
+import { levelInfo, topicMastery } from './scoring';
 import { currentStreak, dayKey, earnsFreeze, freezesToApply, longestStreak, MAX_FREEZES } from './streak';
+import { PASS_BONUS_XP, Punch, weeklyPunches, weekStart } from './weekly';
 import { AttemptRecord, CardState, Question, QuizMode, SessionResult, Topic, TOPIC_IDS, TopicScore } from './types';
 
 const SCHEMA_VERSION = 4;
@@ -538,6 +541,82 @@ export async function markLabDone(db: SQLiteDatabase, labId: string): Promise<bo
 export async function getLabsDone(db: SQLiteDatabase): Promise<Set<string>> {
   const rows = await db.getAllAsync<{ lab_id: string }>('SELECT lab_id FROM labs_done');
   return new Set(rows.map((r) => r.lab_id));
+}
+
+// ---------- Rides, Port Rush, weekly pass, Pip's locker ----------
+
+const metaList = async (db: SQLiteDatabase, key: string): Promise<string[]> => JSON.parse((await getMeta(db, key)) ?? '[]');
+
+/** Topics whose lesson has been ridden to the end. */
+export const getRides = async (db: SQLiteDatabase): Promise<Set<string>> => new Set(await metaList(db, 'rides'));
+
+/** Records a finished lesson and returns the XP it earned (more the first time). */
+export async function finishRide(db: SQLiteDatabase, topicId: string): Promise<number> {
+  const rides = await getRides(db);
+  const xp = rides.has(topicId) ? RIDE_XP.again : RIDE_XP.first;
+  if (!rides.has(topicId)) await setMeta(db, 'rides', JSON.stringify([...rides, topicId]));
+  await logActivity(db, { xp });
+  return xp;
+}
+
+export const getRushBest = async (db: SQLiteDatabase): Promise<number> => Number((await getMeta(db, 'rush_best')) ?? '0');
+
+/** Saves a Port Rush game. Returns true for a new best score. */
+export async function saveRush(db: SQLiteDatabase, score: number, xp: number): Promise<boolean> {
+  if (xp > 0) await logActivity(db, { xp });
+  const best = await getRushBest(db);
+  if (score <= best) return false;
+  await setMeta(db, 'rush_best', String(score));
+  return true;
+}
+
+/** This week's punches. Filling the pass pays its bonus once per week. */
+export async function getWeeklyPass(db: SQLiteDatabase): Promise<{ punches: Punch[]; full: boolean; filledNow: boolean }> {
+  const week = weekStart(dayKey());
+  const [y, m, d] = week.split('-').map(Number);
+  const since = new Date(y, m - 1, d).getTime();
+  const [log, questions, subnets, stops, filled] = await Promise.all([
+    db.getFirstAsync<{ days: number; cards: number | null; minutes: number | null }>(
+      'SELECT COALESCE(SUM(xp > 0), 0) AS days, SUM(cards_reviewed) AS cards, SUM(study_minutes) AS minutes FROM daily_log WHERE day >= ?',
+      week,
+    ),
+    db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM attempts WHERE created_at >= ?', since),
+    db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM subnet_runs WHERE correct = 1 AND created_at >= ?', since),
+    db.getFirstAsync<{ n: number }>("SELECT COUNT(DISTINCT ref) AS n FROM sessions WHERE mode = 'quick' AND total > 0 AND correct >= 0.8 * total AND created_at >= ?", since),
+    metaList(db, 'passes'),
+  ]);
+  const punches = weeklyPunches({ days: log?.days ?? 0, cards: log?.cards ?? 0, minutes: log?.minutes ?? 0, questions: questions?.n ?? 0, subnets: subnets?.n ?? 0, stops: stops?.n ?? 0 });
+  const full = filled.includes(week);
+  if (!full && punches.every((p) => p.done)) {
+    await setMeta(db, 'passes', JSON.stringify([...filled, week]));
+    await logActivity(db, { xp: PASS_BONUS_XP });
+    return { punches, full: true, filledNow: true };
+  }
+  return { punches, full, filledNow: false };
+}
+
+export async function getLockerStats(db: SQLiteDatabase): Promise<LockerStats> {
+  const [badge, summary, quick, passes, rushBest] = await Promise.all([getBadgeStats(db), getSummary(db), getBestByRef(db, 'quick'), metaList(db, 'passes'), getRushBest(db)]);
+  return {
+    level: levelInfo(summary.xp).level,
+    longestStreak: summary.longest,
+    labs: badge.labsCompleted,
+    subnets: badge.subnetsSolved,
+    cards: badge.cardsLearned,
+    stops: Object.values(quick).filter((b) => b >= 0.8).length,
+    passes: passes.length,
+    rushBest,
+    bestExam: badge.bestExamPercent,
+  };
+}
+
+/** Gear unlocked since the last check (and remembers it). */
+export async function checkNewGear(db: SQLiteDatabase): Promise<GearId[]> {
+  const now = unlockedIds(await getLockerStats(db));
+  const known = await metaList(db, 'gear');
+  const fresh = now.filter((id) => !known.includes(id));
+  if (fresh.length) await setMeta(db, 'gear', JSON.stringify([...known, ...fresh]));
+  return fresh;
 }
 
 // ---------- Backup and reset ----------

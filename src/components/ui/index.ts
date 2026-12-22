@@ -12,4 +12,5 @@ export type { Point } from './LineChart';
 export { ProgressBar, ProgressRing } from './Progress';
 export { Screen } from './Screen';
 export { formatClock, formatDuration, Row, StatTile } from './Stat';
+export { CountUp } from './CountUp';
 export { Txt } from './Text';

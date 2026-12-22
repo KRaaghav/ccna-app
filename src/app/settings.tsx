@@ -180,6 +180,7 @@ export default function SettingsScreen() {
                 onPress: () =>
                   run(async () => {
                     await resetProgress(db);
+                    await update({ pipHat: null, pipExtra: null }); // gear has to be earned again
                     showAlert('Done', 'Your progress has been reset.');
                   }),
               },

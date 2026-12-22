@@ -26,10 +26,32 @@ From Apple's Typography, Accessibility, Haptics, Motion, Loading, Tab bars and D
 - **Anki:** grade buttons show the next review interval ("Again · 1m", "Good · 1d", "Easy · 4d"); the algorithm stays out of sight.
 - **Quizlet:** flip and swipe flashcards (their feature page was not reachable, so this is from general knowledge of the pattern).
 
-## Design system
+## Design system: the line map
 
-- **One accent color:** indigo. Topic colors are used only for small dots, rings and charts.
-- **Spacing:** a 4-point grid (4, 8, 12, 16, 20, 24, 32, 40, 48).
-- **Radius:** 8 for small controls, 12 for inputs, 16 for cards, 24 for sheets, and pills for chips.
-- **Elevation:** flat cards with a subtle border in light mode and a lighter surface in dark mode. No heavy shadows.
-- **Icons:** Heroicons v2. Outline when inactive, solid when active or selected; 24pt in tabs and lists, 20pt inline.
+The exam is drawn as a transit map. Each of the six sections is a line, each topic is a stop, and every line ends at Exam day. The Labs tab is an equipment rack.
+
+- **Type:** Overpass, a typeface drawn from highway signs. `Txt` picks the family from the weight; monospace is only for CLI text.
+- **Color:** navy ink, a yellow call-to-action, and one color per section (`topics`). Text in a section color uses `topicsInk`, which passes WCAG AA. Color never carries meaning on its own.
+- **Raised surfaces:** buttons, answers and tappable cards sit on a darker bottom edge and sink when pressed. Flat cards aren't tappable.
+- **Icons:** solid Heroicons on colored tiles. Thin glyphs (check, arrows) use a thick stroke to match.
+- **Labels:** sentence case, no all-caps labels.
+- **Spacing:** a 4-point grid. **Radius:** 8, 12, 16.
+
+## Screens
+
+- **Home:** the map, today's stops, the weekly pass (a ticket with six punches, new every Monday) and the streak.
+- **Study:** a departures board. Each section shows its next stop.
+- **Lesson ride** (`ride/[id]`): key points one at a time in the dark, with bank questions at the stations. Finishing a ride earns XP; only the quick check marks a stop as passed.
+- **Labs:** the rack, with Port Rush mounted on top.
+- **Cards:** decks are stacks of cards, taller when more are due.
+- **Progress:** readiness as a train heading for the pass mark, and a study calendar in flame colors.
+- **Pip's locker:** gear is unlocked only by studying. Nothing can be bought.
+
+## Motion and feedback
+
+- **Flame** (`Flame.tsx`): gray until you study that day, then lit, with layers flickering at different speeds.
+- **Streak celebration:** once a day, after the first study session. Badges and clean sweeps get their own full-screen moment.
+- **Pip reacts:** hops when you're right, frowns when you miss, blinks when idle.
+- **Quiz line:** each answer stamps a stop; two or more right in a row shows a combo.
+- **Haptics:** light for choices, medium for main buttons, success/error for results. A Settings switch turns them off.
+- **Reduce Motion** turns off looping animation, confetti and count-ups.

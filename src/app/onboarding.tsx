@@ -5,16 +5,18 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInRight, FadeOutLeft, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Flame } from '../components/Flame';
+import { Mascot } from '../components/Mascot';
 import { DateField } from '../components/DateField';
-import { Button, Chip, Icon, IconName, Segmented, Txt } from '../components/ui';
+import { Button, Chip, IconBadge, IconName, Segmented, Txt } from '../components/ui';
 import { useSettings } from '../hooks/useSettings';
 import { dayKey } from '../lib/streak';
 import { GUTTER, space, useTheme } from '../theme';
 
 const SLIDES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'academic', title: 'Welcome to Uplink', body: 'A free, offline study app for the CCNA 200-301. No ads and no account.' },
-  { icon: 'terminal', title: 'Practice like the real thing', body: 'Quizzes weighted like the exam, a subnetting trainer, spaced-repetition flashcards and hands-on labs in a simulated IOS terminal.' },
-  { icon: 'fire', title: 'Make it a habit', body: 'Daily challenges, streaks, XP and badges keep you going. An AI tutor explains anything you miss.' },
+  { icon: 'terminal', title: 'Practice like it’s exam day', body: 'Quizzes weighted like the exam, a subnetting trainer, spaced-repetition flashcards and hands-on labs in a simulated IOS terminal.' },
+  { icon: 'fire', title: 'Keep the flame lit', body: 'Daily challenges, streaks, XP and badges keep you going. An AI tutor explains anything you miss.' },
 ];
 const STEPS = 5;
 
@@ -41,9 +43,7 @@ export default function Onboarding() {
 
   const hero = (icon: IconName, title: string, body: string) => (
     <View style={{ alignItems: 'center', gap: space.lg }}>
-      <View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={60} color={colors.accent} solid />
-      </View>
+      {icon === 'fire' ? <Flame size={150} sparks face /> : icon === 'academic' ? <Mascot size={180} mood="cheer" /> : <IconBadge name={icon} size={120} color={icon === 'terminal' ? colors.topics[0] : colors.topics[1]} />}
       <Txt variant="largeTitle" center accessibilityRole="header">
         {title}
       </Txt>

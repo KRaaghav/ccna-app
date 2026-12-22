@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text as RNText, TextProps } from 'react-native';
-import { Colors, type, TypeVariant, useTheme } from '../../theme';
+import { Colors, fontForWeight, type, TypeVariant, useTheme } from '../../theme';
 
 export type TextTone = 'primary' | 'secondary' | 'tertiary' | 'accent' | 'success' | 'danger' | 'warning' | 'ai' | 'onAccent';
 
@@ -28,6 +28,9 @@ export interface TxtProps extends TextProps {
 /** All text in the app. Scales with the system text size (capped at 2× to keep layouts intact). */
 export function Txt({ variant = 'body', tone = 'primary', color, center, weight, style, ...rest }: TxtProps) {
   const { colors } = useTheme();
+  // Overpass has one family per weight, so the weight picks the family instead of fontWeight.
+  const face =
+    variant === 'mono' ? weight && { fontWeight: weight } : { fontFamily: fontForWeight(weight ?? type[variant].fontWeight), fontWeight: 'normal' as const };
   return (
     <RNText
       maxFontSizeMultiplier={2}
@@ -36,7 +39,7 @@ export function Txt({ variant = 'body', tone = 'primary', color, center, weight,
         type[variant],
         { color: color ?? (colors[TONE[tone]] as string) },
         center && { textAlign: 'center' },
-        weight && { fontWeight: weight },
+        face,
         style,
       ]}
     />

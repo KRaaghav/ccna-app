@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleProp, StyleSheet, View, ViewProps, ViewStyle } from 'react-native';
+import { StyleProp, View, ViewProps, ViewStyle } from 'react-native';
 import { radius, space, useTheme } from '../../theme';
 import { Pressy, PressyProps } from './Pressy';
 
@@ -14,7 +14,7 @@ export function Card({ style, children, muted, ...rest }: ViewProps & { muted?: 
           borderRadius: radius.lg,
           padding: space.md,
           gap: space.xs,
-          borderWidth: muted ? 0 : StyleSheet.hairlineWidth,
+          borderWidth: muted ? 0 : 2,
           borderColor: colors.border,
         },
         style,
@@ -29,6 +29,9 @@ export function CardButton({ style, children, ...rest }: PressyProps & { style?:
   const { colors } = useTheme();
   return (
     <Pressy
+      haptic="light"
+      pressScale={0.99}
+      sink={3}
       {...rest}
       style={[
         {
@@ -36,7 +39,8 @@ export function CardButton({ style, children, ...rest }: PressyProps & { style?:
           borderRadius: radius.lg,
           padding: space.md,
           gap: space.xs,
-          borderWidth: StyleSheet.hairlineWidth,
+          borderWidth: 2,
+          borderBottomWidth: 5,
           borderColor: colors.border,
           justifyContent: 'flex-start',
         },

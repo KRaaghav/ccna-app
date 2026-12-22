@@ -40,7 +40,7 @@ export default function Plan() {
     <Screen>
       <Card style={{ gap: space.xs }}>
         <Txt variant="title2">
-          {plan.weeksLeft} week{plan.weeksLeft === 1 ? '' : 's'} · {settings.hoursPerWeek}h a week
+          {plan.weeksLeft} week{plan.weeksLeft === 1 ? '' : 's'}, {settings.hoursPerWeek}h a week
         </Txt>
         <Txt variant="footnote" tone="secondary">
           This plan updates as your mastery changes. Weaker sections get more time.
@@ -72,8 +72,8 @@ export default function Plan() {
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Txt variant="headline" style={{ flex: 1 }}>
                 Week {w.week}
-                {i === 0 ? ' · this week' : ''}
-                {w.week === plan.weeksLeft ? ' · final review' : ''}
+                {i === 0 ? ', this week' : ''}
+                {w.week === plan.weeksLeft ? ', final review' : ''}
               </Txt>
               <Txt variant="footnote" tone="secondary">
                 from {w.startDay.slice(5)}

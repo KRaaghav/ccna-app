@@ -4,13 +4,15 @@ import { router, Stack, useLocalSearchParams, usePreventRemove } from 'expo-rout
 import { goBack } from '../lib/nav';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TextInput, View } from 'react-native';
 import { showAlert } from '../lib/alert';
-import Animated, { FadeIn, SlideInRight } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, SlideInRight, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Mascot } from '../components/Mascot';
 import { AnswerFeedback } from '../components/quiz/AnswerFeedback';
+import { QuizLine } from '../components/quiz/QuizLine';
 import { initialResponse, isComplete, QuestionView } from '../components/quiz/QuestionView';
-import { Button, EmptyState, formatClock, Icon, IconButton, ProgressBar, SkeletonScreen, Txt } from '../components/ui';
+import { Button, EmptyState, formatClock, Icon, IconButton, SkeletonScreen, Txt } from '../components/ui';
 import { topicById } from '../data/blueprint';
 import { useHaptics } from '../hooks/useHaptics';
 import { getBookmarkIds, getSummary, logActivity, recordAttempt, recordSubnetRun, saveSession } from '../lib/db';
@@ -18,7 +20,10 @@ import { hidesFeedback, loadQuiz, MODE_TITLES, timeLimit } from '../lib/quizSess
 import { isCorrect, topicBreakdown, XP, xpForAnswer } from '../lib/scoring';
 import { checkSubnetAnswer, generateSubnetProblem, SubnetProblem } from '../lib/subnet';
 import { AttemptRecord, Question, QuizMode, Topic, UserResponse } from '../lib/types';
-import { GUTTER, radius, space, type, useTheme } from '../theme';
+import { duration, GUTTER, radius, space, type, useTheme } from '../theme';
+
+const RIGHT = ['Correct!', 'Nice one!', 'Exactly right!', 'You know this!', 'Spot on!'];
+const WRONG = ['Not quite', 'Almost', 'Good try', 'Now you’ll remember it'];
 
 export default function QuizScreen() {
   const params = useLocalSearchParams<{ mode: QuizMode; topic?: string; count?: string; ids?: string; ref?: string }>();
@@ -39,6 +44,9 @@ export default function QuizScreen() {
   const [subnetInput, setSubnetInput] = useState('');
   const [subnetResult, setSubnetResult] = useState<boolean | null>(null);
 
+  /** Right or wrong for each answered question, for the progress line and combos. */
+  const [marks, setMarks] = useState<boolean[]>([]);
+  const scroll = useRef<ScrollViewInstance>(null);
   const attempts = useRef<AttemptRecord[]>([]);
   // Both are set once the questions load.
   const startedAt = useRef(0);
@@ -158,6 +166,7 @@ export default function QuizScreen() {
       timeMs: Date.now() - questionStart.current,
     };
     attempts.current.push(attempt);
+    setMarks((m) => [...m, ok]);
     await recordAttempt(db, attempt, xpForAnswer(ok, q.difficulty));
     if (examMode) {
       haptics.tap();
@@ -227,6 +236,10 @@ export default function QuizScreen() {
     );
   }
 
+  // Consecutive right answers up to now.
+  const combo = marks.length - 1 - marks.lastIndexOf(false);
+  const lastOk = marks[marks.length - 1];
+  const lastXp = q && revealed ? xpForAnswer(lastOk, q.difficulty) : 0;
   const progress = (index + (revealed || subnet ? 1 : 0)) / questions.length;
   const lastLabel = mode === 'daily' ? 'Bonus subnet problem' : 'See results';
 
@@ -237,13 +250,13 @@ export default function QuizScreen() {
         <View style={{ paddingHorizontal: GUTTER, paddingTop: space.xs, gap: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Txt variant="footnote" tone="secondary" weight="600" style={{ flex: 1 }}>
-              {subnet ? 'BONUS · SUBNETTING' : `QUESTION ${index + 1} OF ${questions.length}`}
+              {subnet ? 'Bonus subnet problem' : `Question ${index + 1} of ${questions.length}`}
             </Txt>
             {examMode && <Button size="md" full={false} kind="tertiary" title="Finish" onPress={confirmFinish} />}
           </View>
-          <ProgressBar value={progress} height={6} label="Quiz progress" />
+          <QuizLine total={questions.length} index={index} results={examMode ? marks.map(() => undefined) : marks} progress={progress} />
         </View>
-        <ScrollView contentContainerStyle={{ padding: GUTTER, gap: space.md, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scroll} contentContainerStyle={{ padding: GUTTER, gap: space.md, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
           {subnet ? (
             <Animated.View entering={FadeIn} style={{ gap: space.sm }}>
               <Txt variant="title3" weight="600" accessibilityRole="header">
@@ -278,28 +291,37 @@ export default function QuizScreen() {
               <Animated.View key={q.id} entering={SlideInRight.duration(220)} style={{ gap: space.md }}>
                 <QuestionView question={q} response={response} onChange={setResponse} revealed={revealed} />
                 {revealed && (
-                  <AnswerFeedback
-                    question={q}
-                    response={response}
-                    correct={isCorrect(q, response)}
-                    xp={xpForAnswer(isCorrect(q, response), q.difficulty)}
-                    bookmarked={bookmarks.has(q.id)}
-                    onBookmarkChange={(b) =>
-                      setBookmarks((prev) => {
-                        const n = new Set(prev);
-                        if (b) n.add(q.id);
-                        else n.delete(q.id);
-                        return n;
-                      })
-                    }
-                    onReported={next}
-                  />
+                  <View onLayout={(e) => scroll.current?.scrollTo({ y: Math.max(0, e.nativeEvent.layout.y - 60), animated: true })}>
+                    <AnswerFeedback
+                      question={q}
+                      response={response}
+                      correct={isCorrect(q, response)}
+                      bookmarked={bookmarks.has(q.id)}
+                      onBookmarkChange={(b) =>
+                        setBookmarks((prev) => {
+                          const n = new Set(prev);
+                          if (b) n.add(q.id);
+                          else n.delete(q.id);
+                          return n;
+                        })
+                      }
+                      onReported={next}
+                    />
+                  </View>
                 )}
               </Animated.View>
             )
           )}
         </ScrollView>
-        <View style={{ paddingHorizontal: GUTTER, paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background }}>
+        <View
+          style={{
+            paddingHorizontal: GUTTER,
+            paddingVertical: space.sm,
+            borderTopWidth: 2,
+            borderTopColor: revealed && !subnet ? 'transparent' : colors.border,
+            backgroundColor: revealed && !subnet ? (lastOk ? colors.successSoft : colors.dangerSoft) : colors.background,
+          }}
+        >
           {subnet ? (
             subnetResult === null ? (
               <Button title="Check" onPress={submitSubnet} disabled={!subnetInput.trim()} />
@@ -307,7 +329,32 @@ export default function QuizScreen() {
               <Button title="See results" iconRight="arrowRight" onPress={finish} />
             )
           ) : revealed ? (
-            <Button title={onLast ? lastLabel : 'Continue'} iconRight="arrowRight" onPress={next} />
+            <Animated.View entering={FadeInDown.duration(duration.base)} style={{ gap: space.xs }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }} accessibilityLiveRegion="polite">
+                <Mascot size={58} mood={lastOk ? 'cheer' : 'oops'} />
+                <View style={{ flex: 1 }}>
+                  <Txt variant="title2" tone={lastOk ? 'success' : 'danger'} accessibilityRole="header">
+                    {lastOk ? RIGHT[index % RIGHT.length] : WRONG[index % WRONG.length]}
+                  </Txt>
+                  {combo >= 2 && (
+                    <Animated.View entering={ZoomIn.delay(150).springify()} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <Icon name="fire" solid size={18} color={colors.streak} />
+                      <Txt variant="subhead" weight="700">
+                        {combo} in a row
+                      </Txt>
+                    </Animated.View>
+                  )}
+                </View>
+                {lastXp ? (
+                  <Animated.View entering={ZoomIn.delay(120).springify()} style={{ backgroundColor: colors.cta, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 5 }}>
+                    <Txt variant="subhead" weight="800" color={colors.onCta} accessibilityLabel={`${lastXp} XP earned`}>
+                      +{lastXp} XP
+                    </Txt>
+                  </Animated.View>
+                ) : null}
+              </View>
+              <Button kind={lastOk ? 'success' : 'danger'} title={onLast ? lastLabel : 'Continue'} iconRight="arrowRight" onPress={next} />
+            </Animated.View>
           ) : (
             <Button
               title={examMode ? (onLast ? 'Submit exam' : 'Next') : 'Check answer'}

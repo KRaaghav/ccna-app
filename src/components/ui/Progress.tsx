@@ -7,7 +7,7 @@ import { Txt } from './Text';
 
 const clamp = (v: number) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 
-export function ProgressBar({ value, color, height = 8, label }: { value: number; color?: string; height?: number; label?: string }) {
+export function ProgressBar({ value, color, height = 10, label, track }: { value: number; color?: string; track?: string; height?: number; label?: string }) {
   const { colors } = useTheme();
   const v = useSharedValue(0);
   const target = clamp(value);
@@ -21,7 +21,7 @@ export function ProgressBar({ value, color, height = 8, label }: { value: number
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(target * 100) }}
-      style={{ height, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted, overflow: 'hidden' }}
+      style={{ height, borderRadius: radius.pill, backgroundColor: track ?? colors.surfaceMuted, overflow: 'hidden' }}
     >
       <Animated.View style={[{ height, borderRadius: radius.pill, backgroundColor: color ?? colors.accent }, fill]} />
     </View>

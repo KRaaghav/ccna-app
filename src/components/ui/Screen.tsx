@@ -16,6 +16,8 @@ export function Screen({
   tab = false,
   footer,
   keyboard = false,
+  background,
+  ink,
 }: {
   children: React.ReactNode;
   /** Large title (tab screens). Stack screens use the navigation header instead. */
@@ -28,17 +30,21 @@ export function Screen({
   /** Pinned bottom area (e.g. a primary button). */
   footer?: React.ReactNode;
   keyboard?: boolean;
+  /** Page color, when a screen isn't on the standard background. */
+  background?: string;
+  /** Title color to go with it. */
+  ink?: string;
 }) {
   const { colors } = useTheme();
   const header = title ? (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.xs, marginTop: space.xs }}>
       <View style={{ flex: 1 }}>
         {subtitle ? (
-          <Txt variant="subhead" tone="secondary" weight="600">
+          <Txt variant="subhead" tone="secondary" color={ink} weight="600">
             {subtitle}
           </Txt>
         ) : null}
-        <Txt variant="largeTitle" accessibilityRole="header" maxFontSizeMultiplier={1.5}>
+        <Txt variant="largeTitle" color={ink} accessibilityRole="header" maxFontSizeMultiplier={1.5}>
           {title}
         </Txt>
       </View>
@@ -66,7 +72,7 @@ export function Screen({
     </>
   );
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={tab ? ['top'] : ['bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: background ?? colors.background }} edges={tab ? ['top'] : ['bottom']}>
       {keyboard ? (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={tab ? 0 : 100}>
           {inner}

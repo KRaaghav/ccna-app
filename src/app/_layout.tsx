@@ -1,5 +1,10 @@
 // App shell: settings, database, theme and the navigation stack.
 
+import { Overpass_400Regular } from '@expo-google-fonts/overpass/400Regular';
+import { Overpass_600SemiBold } from '@expo-google-fonts/overpass/600SemiBold';
+import { Overpass_700Bold } from '@expo-google-fonts/overpass/700Bold';
+import { Overpass_900Black } from '@expo-google-fonts/overpass/900Black';
+import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
@@ -10,7 +15,7 @@ import { Button, Txt } from '../components/ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../hooks/useSettings';
 import { maintainStreak, migrate } from '../lib/db';
-import { space, useTheme } from '../theme';
+import { font, space, useTheme } from '../theme';
 
 // Show reminder banners even if the app is open.
 Notifications.setNotificationHandler({
@@ -52,6 +57,9 @@ const TITLES: Record<string, string> = {
   zen: 'Zen Break',
   lanterns: 'Lantern Sky',
   'ai-practice': 'AI Practice',
+  'ride/[id]': 'Lesson',
+  'port-rush': 'Port Rush',
+  locker: 'Pip’s Locker',
 };
 
 function Shell() {
@@ -65,7 +73,9 @@ function Shell() {
     if (attempt < 3) setTimeout(() => setAttempt((a) => a + 1), 800);
     else setDbError(e);
   };
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+  // If a font fails to load, carry on with the system font.
+  const [fontsLoaded, fontError] = useFonts({ Overpass_400Regular, Overpass_600SemiBold, Overpass_700Bold, Overpass_900Black });
+  if (!loaded || (!fontsLoaded && !fontError)) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
   if (dbError) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, padding: space.xl, justifyContent: 'center', gap: space.md }}>
@@ -86,7 +96,7 @@ function Shell() {
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.accent,
-          headerTitleStyle: { color: colors.text, fontWeight: '600' },
+          headerTitleStyle: { color: colors.text, fontFamily: font.black },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: colors.background },
           headerBackButtonDisplayMode: 'minimal',

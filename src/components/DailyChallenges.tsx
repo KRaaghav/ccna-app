@@ -1,13 +1,13 @@
-// Home card listing today's four challenges with progress and a sweep bonus.
+// Home's four daily challenges, drawn as stops on today's line.
 
 import { router } from 'expo-router';
 import React from 'react';
 import { View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
 import { DailyChallenge, subnetDifficultyForDay, SWEEP_BONUS_XP, topicOfTheDay } from '../lib/daily';
 import { dayKey } from '../lib/streak';
-import { radius, space, useTheme } from '../theme';
-import { Card, Icon, ProgressBar, Pressy, Txt } from './ui';
+import { space, useTheme } from '../theme';
+import { LineStops } from './LineStops';
+import { Icon, SectionHeader, Txt } from './ui';
 
 function open(c: DailyChallenge) {
   const day = dayKey();
@@ -20,72 +20,33 @@ function open(c: DailyChallenge) {
 export function DailyChallenges({ challenges, swept }: { challenges: DailyChallenge[]; swept: boolean }) {
   const { colors } = useTheme();
   const done = challenges.filter((c) => c.done).length;
+  const nextId = challenges.find((c) => !c.done)?.id;
   return (
-    <Card style={{ gap: space.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-        <Icon name="flag" color={colors.accent} />
-        <Txt variant="headline" style={{ flex: 1 }}>
-          Daily challenges
-        </Txt>
-        <Txt variant="subhead" tone="secondary" style={{ fontVariant: ['tabular-nums'] }}>
-          {done}/{challenges.length}
-        </Txt>
-      </View>
-      {challenges.map((c) => (
-        <Pressy
-          key={c.id}
-          onPress={() => open(c)}
-          haptic="selection"
-          pressScale={0.98}
-          accessibilityLabel={`${c.title}. ${c.body}. ${c.done ? 'Done' : `${c.progress} of ${c.target}`}`}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 4 }}
-        >
-          <View
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              backgroundColor: c.done ? colors.success : colors.surfaceMuted,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {c.done ? (
-              <Animated.View entering={ZoomIn}>
-                <Icon name="check" size={20} color={colors.onAccent} />
-              </Animated.View>
-            ) : (
-              <Icon name={c.icon} size={18} color={colors.textSecondary} />
-            )}
-          </View>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Txt variant="subhead" weight="600" tone={c.done ? 'secondary' : 'primary'} style={{ textDecorationLine: c.done ? 'line-through' : 'none' }}>
-              {c.title}
+    <View style={{ gap: space.xxs }}>
+      <SectionHeader
+        title="Today’s stops"
+        action={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <Icon name="trophy" solid size={18} color={swept ? colors.success : colors.topics[3]} />
+            <Txt variant="subhead" weight="700" tone={swept ? 'success' : 'secondary'}>
+              {swept ? `+${SWEEP_BONUS_XP} XP earned` : `${done} of ${challenges.length}, +${SWEEP_BONUS_XP} XP for all`}
             </Txt>
-            {c.target > 1 && !c.done ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-                <View style={{ flex: 1 }}>
-                  <ProgressBar value={c.progress / c.target} height={5} label={c.title} />
-                </View>
-                <Txt variant="caption" tone="secondary">
-                  {c.progress}/{c.target}
-                </Txt>
-              </View>
-            ) : (
-              <Txt variant="footnote" tone="secondary">
-                {c.body}
-              </Txt>
-            )}
           </View>
-          {!c.done && <Icon name="chevronRight" size={16} color={colors.textTertiary} />}
-        </Pressy>
-      ))}
-      <View style={{ backgroundColor: swept ? colors.successSoft : colors.surfaceMuted, borderRadius: radius.md, padding: space.xs, flexDirection: 'row', gap: space.xs, alignItems: 'center' }}>
-        <Icon name="trophy" size={18} solid={swept} color={swept ? colors.success : colors.textSecondary} />
-        <Txt variant="footnote" tone={swept ? 'success' : 'secondary'} weight="600" style={{ flex: 1 }}>
-          {swept ? `Clean sweep! +${SWEEP_BONUS_XP} XP earned today` : `Finish all ${challenges.length} for a +${SWEEP_BONUS_XP} XP bonus`}
-        </Txt>
-      </View>
-    </Card>
+        }
+      />
+      <LineStops
+        color={colors.topics[3]}
+        stops={challenges.map((c) => ({
+          id: c.id,
+          title: c.title,
+          body: c.body,
+          icon: c.icon,
+          value: c.target > 1 && !c.done ? `${c.progress}/${c.target}` : undefined,
+          progress: c.target > 1 && c.progress > 0 ? c.progress / c.target : undefined,
+          state: c.done ? 'done' : c.id === nextId ? 'next' : 'todo',
+          onPress: () => open(c),
+        }))}
+      />
+    </View>
   );
 }

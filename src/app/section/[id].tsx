@@ -6,14 +6,15 @@ import React from 'react';
 import { View } from 'react-native';
 import { showAlert } from '../../lib/alert';
 import Animated from 'react-native-reanimated';
-import { Button, Card, Icon, ListGroup, ListRow, ProgressRing, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
+import { LineStops } from '../../components/LineStops';
+import { Button, Card, CountUp, IconBadge, ListGroup, ListRow, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
 import { SECTIONS, topicsForSection } from '../../data/blueprint';
 import { LABS } from '../../data/labs';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { getBestByRef, getLabsDone, getMastery } from '../../lib/db';
 import { SECTION_EXAM } from '../../lib/quizSession';
 import { Topic } from '../../lib/types';
-import { enter, space, topicColor, useTheme } from '../../theme';
+import { enter, GUTTER, space, topicColor, useTheme } from '../../theme';
 
 export default function SectionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -33,42 +34,67 @@ export default function SectionScreen() {
   const labIds = [...new Set(topics.flatMap((t) => t.labs ?? []))];
   const labs = LABS.filter((l) => labIds.includes(l.id));
   const color = topicColor(colors, sectionId);
+  const passed = topics.filter((t) => (data?.quick[t.id] ?? 0) >= 0.8).length;
+  const nextId = topics.find((t) => (data?.quick[t.id] ?? 0) < 0.8)?.id;
   const best = data?.exams[String(sectionId)];
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: section.title }} />
+      <Stack.Screen options={{ title: `Section ${sectionId}` }} />
       {!data ? (
         <SkeletonScreen rows={5} />
       ) : (
         <>
-          <Animated.View entering={enter(0)}>
-            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg }}>
-              <ProgressRing value={data.mastery[sectionId]} size={88} stroke={9} color={color} caption="Mastery" />
-              <View style={{ flex: 1, gap: 4 }}>
-                <Txt variant="footnote" tone="secondary" weight="600">
-                  SECTION {sectionId} · {Math.round(section.weight * 100)}% OF EXAM
-                </Txt>
-                <Txt variant="callout">{section.blurb}</Txt>
-              </View>
-            </Card>
-          </Animated.View>
+          <View style={{ margin: -GUTTER, marginBottom: 0, padding: space.lg, backgroundColor: colors.hero, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 9, backgroundColor: color }} />
+            <View style={{ flex: 1, gap: 4, paddingBottom: space.xs }}>
+              <Txt variant="title1" color={colors.onHero} accessibilityRole="header">
+                {section.title}
+              </Txt>
+              <Txt variant="subhead" weight="700" color={colors.cta}>
+                {Math.round(section.weight * 100)}% of the exam, {passed} of {topics.length} topics passed
+              </Txt>
+              <Txt variant="subhead" color={colors.heroMuted}>
+                {section.blurb}
+              </Txt>
+            </View>
+            <View accessible accessibilityLabel={`${Math.round(data.mastery[sectionId] * 100)} percent mastery`} style={{ alignItems: 'center' }}>
+              <CountUp to={Math.round(data.mastery[sectionId] * 100)} suffix="%" variant="title1" color={colors.onHero} />
+              <Txt variant="caption" color={colors.heroMuted}>
+                mastery
+              </Txt>
+            </View>
+          </View>
 
           <Animated.View entering={enter(1)}>
+            <LineStops
+              color={color}
+              stops={topics.map((t) => {
+                const score = data.quick[t.id];
+                return {
+                  id: t.id,
+                  title: t.title,
+                  body: score !== undefined ? `Quick check best: ${Math.round(score * 100)}%` : t.summary,
+                  state: (score ?? 0) >= 0.8 ? 'done' : t.id === nextId ? 'next' : 'todo',
+                  onPress: () => router.push({ pathname: '/topic/[id]', params: { id: t.id } }),
+                };
+              })}
+            />
+          </Animated.View>
+
+          <Animated.View entering={enter(2)}>
             <Card style={{ gap: space.sm }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-                <Icon name="clipboardCheck" color={color} />
-                <Txt variant="headline" style={{ flex: 1 }}>
-                  Section practice exam
-                </Txt>
-                {best !== undefined && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <IconBadge name="flag" color={color} size={44} />
+                <View style={{ flex: 1 }}>
+                  <Txt variant="title3">End of the line</Txt>
                   <Txt variant="subhead" tone="secondary">
-                    Best {Math.round(best * 100)}%
+                    Section practice exam{best !== undefined ? `, best ${Math.round(best * 100)}%` : ''}
                   </Txt>
-                )}
+                </View>
               </View>
-              <Txt variant="footnote" tone="secondary">
-                {SECTION_EXAM.count} questions · {SECTION_EXAM.seconds / 60} minutes · answers revealed at the end
+              <Txt variant="subhead" tone="secondary">
+                {SECTION_EXAM.count} questions in {SECTION_EXAM.seconds / 60} minutes. Answers are revealed at the end.
               </Txt>
               <Button
                 title="Start practice exam"
@@ -82,30 +108,9 @@ export default function SectionScreen() {
             </Card>
           </Animated.View>
 
-          <SectionHeader title="Topics" />
-          <Animated.View entering={enter(2)}>
-            <ListGroup>
-              {topics.map((t) => {
-                const score = data.quick[t.id];
-                const done = (score ?? 0) >= 0.8;
-                return (
-                  <ListRow
-                    key={t.id}
-                    title={t.title}
-                    subtitle={score !== undefined ? `Quick check best: ${Math.round(score * 100)}%` : t.summary}
-                    icon={done ? 'checkCircle' : 'book'}
-                    iconColor={done ? colors.success : color}
-                    onPress={() => router.push({ pathname: '/topic/[id]', params: { id: t.id } })}
-                    accessibilityLabel={`${t.title}. ${done ? 'Checked.' : ''} ${t.summary}`}
-                  />
-                );
-              })}
-            </ListGroup>
-          </Animated.View>
-
           {labs.length > 0 && (
             <>
-              <SectionHeader title="Hands-on labs" />
+              <SectionHeader title="Change here for labs" />
               <Animated.View entering={enter(3)}>
                 <ListGroup>
                   {labs.map((l) => (

@@ -5,21 +5,23 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Button, Card, ListGroup, ListRow, Screen, SectionHeader, Txt } from '../../components/ui';
+import { Button, ListGroup, ListRow, Screen, SectionHeader, Txt } from '../../components/ui';
 import { topicById } from '../../data/blueprint';
 import { DECKS } from '../../data/decks';
 import { LABS } from '../../data/labs';
 import { useFocusLoad } from '../../hooks/useLoad';
-import { getBestByRef } from '../../lib/db';
+import { getBestByRef, getRides } from '../../lib/db';
 import { QUICK_CHECK } from '../../lib/quizSession';
-import { enter, radius, space, topicColor, useTheme } from '../../theme';
+import { splitPoint } from '../../lib/ride';
+import { enter, space, topicColor, useTheme } from '../../theme';
 
 export default function TopicScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const topic = topicById(id);
   const db = useSQLiteContext();
   const { colors } = useTheme();
-  const { data: best } = useFocusLoad(async () => (await getBestByRef(db, 'quick'))[id]);
+  const { data } = useFocusLoad(async () => ({ best: (await getBestByRef(db, 'quick'))[id] as number | undefined, ridden: (await getRides(db)).has(id) }));
+  const best = data?.best;
   if (!topic) return null;
   const color = topicColor(colors, topic.section);
   const deck = topic.deck ? DECKS.find((d) => d.id === topic.deck) : undefined;
@@ -28,11 +30,15 @@ export default function TopicScreen() {
   return (
     <Screen
       footer={
-        <Button
-          title={best !== undefined && best !== null ? `Retake quick check (best ${Math.round(best * 100)}%)` : `Take the ${QUICK_CHECK}-question quick check`}
-          icon="checkCircle"
-          onPress={() => router.push({ pathname: '/quiz', params: { mode: 'quick', ref: topic.id } })}
-        />
+        <View style={{ gap: space.xs }}>
+          <Button title={data?.ridden ? 'Ride it again' : 'Ride this stop'} icon="play" onPress={() => router.push({ pathname: '/ride/[id]', params: { id: topic.id } })} />
+          <Button
+            kind="secondary"
+            title={best !== undefined ? `Retake quick check, best ${Math.round(best * 100)}%` : `${QUICK_CHECK}-question quick check`}
+            icon="checkCircle"
+            onPress={() => router.push({ pathname: '/quiz', params: { mode: 'quick', ref: topic.id } })}
+          />
+        </View>
       }
     >
       <Stack.Screen options={{ title: topic.title }} />
@@ -44,29 +50,27 @@ export default function TopicScreen() {
       </Txt>
 
       <SectionHeader title="Key points" />
-      {topic.keyPoints.map((p, i) => (
-        <Animated.View key={i} entering={enter(i)}>
-          <Card style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
-            <View
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: radius.sm,
-                backgroundColor: color + '1F',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Txt variant="subhead" weight="700">
-                {i + 1}
-              </Txt>
-            </View>
-            <Txt variant="body" style={{ flex: 1 }}>
-              {p}
-            </Txt>
-          </Card>
-        </Animated.View>
-      ))}
+      <View>
+        {topic.keyPoints.map((p, i) => {
+          const { title, text } = splitPoint(p);
+          return (
+            <Animated.View key={i} entering={enter(i)} style={{ flexDirection: 'row', gap: space.sm }}>
+              <View style={{ width: 32, alignItems: 'center' }}>
+                <View style={{ position: 'absolute', top: i ? 0 : 16, bottom: 0, width: 9, borderRadius: i === topic.keyPoints.length - 1 ? 5 : 0, backgroundColor: color }} />
+                <View style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 4, borderColor: colors.text, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
+                  <Txt variant="footnote" weight="800" maxFontSizeMultiplier={1.1}>
+                    {i + 1}
+                  </Txt>
+                </View>
+              </View>
+              <View style={{ flex: 1, paddingTop: 4, paddingBottom: space.lg, gap: 2 }}>
+                {title && <Txt variant="headline">{title}</Txt>}
+                <Txt variant="body">{text}</Txt>
+              </View>
+            </Animated.View>
+          );
+        })}
+      </View>
 
       {(deck || labs.length > 0) && (
         <>

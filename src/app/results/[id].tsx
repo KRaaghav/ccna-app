@@ -4,7 +4,10 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
-import { Button, Card, formatDuration, Icon, ListGroup, Pressy, ProgressBar, ProgressRing, Screen, SectionHeader, SkeletonScreen, StatTile, Txt } from '../../components/ui';
+import { Confetti } from '../../components/Confetti';
+import { Flame } from '../../components/Flame';
+import { useStreakCelebration } from '../../components/StreakCelebration';
+import { Button, Card, CountUp, formatDuration, Icon, ListGroup, Pressy, ProgressBar, ProgressRing, Screen, SectionHeader, SkeletonScreen, StatTile, Txt } from '../../components/ui';
 import { topicById } from '../../data/blueprint';
 import { useHaptics } from '../../hooks/useHaptics';
 import { MascotSays } from '../../components/Mascot';
@@ -26,6 +29,13 @@ export default function Results() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const haptics = useHaptics();
+  // The first session of the day ends with the streak celebration.
+  const { check, celebration } = useStreakCelebration(goBack);
+  const done = async () => {
+    // Never trap anyone here: if the check fails, just leave.
+    const opened = xpBefore !== undefined && (await check().catch(() => false));
+    if (!opened) goBack();
+  };
   const [session, setSession] = useState<SessionResult | null>(null);
   const [missed, setMissed] = useState<Question[]>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -56,7 +66,7 @@ export default function Results() {
 
   const pct = session.total ? Math.round((session.correct / session.total) * 100) : 0;
   const examLike = session.mode === 'exam' || session.mode === 'section';
-  const ringColor = pct >= 75 ? colors.success : pct >= 50 ? colors.warning : colors.danger;
+  const ringColor = pct >= 75 ? colors.success : pct >= 50 ? colors.topics[3] : colors.danger;
   const quickTopic = session.mode === 'quick' && session.ref ? topicById(session.ref) : undefined;
   const subtitle = quickTopic
     ? pct >= 80
@@ -69,6 +79,7 @@ export default function Results() {
       : `${session.correct} of ${session.total} correct`;
 
   return (
+    <>
     <Screen
       footer={
         <View style={{ gap: space.xs }}>
@@ -80,14 +91,17 @@ export default function Results() {
               onPress={() => router.replace({ pathname: '/quiz', params: { mode: 'mistakes', ids: session.missedIds.join(',') } })}
             />
           )}
-          <Button title="Done" onPress={goBack} />
+          <Button title="Done" onPress={done} />
         </View>
       }
     >
       <Stack.Screen options={{ title: quickTopic ? 'Quick Check' : MODE_TITLES[session.mode], headerBackVisible: false, gestureEnabled: false }} />
+      {celebration}
       <Card style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.xl }}>
         <Animated.View entering={ZoomIn.springify().damping(14)}>
-          <ProgressRing value={pct / 100} size={150} stroke={14} color={ringColor} label={`${pct}%`} />
+          <ProgressRing value={pct / 100} size={150} stroke={14} color={ringColor}>
+            <CountUp to={pct} suffix="%" delay={200} duration={900} variant="largeTitle" maxFontSizeMultiplier={1.2} />
+          </ProgressRing>
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(150)} style={{ alignItems: 'center', gap: 4 }}>
           <Txt variant="title1" center accessibilityRole="header">
@@ -106,7 +120,7 @@ export default function Results() {
       <View style={{ flexDirection: 'row', gap: space.xs }}>
         <StatTile label="Score" value={`${session.correct}/${session.total}`} icon="checkCircle" color={colors.success} />
         <StatTile label="Time" value={formatDuration(session.durationMs)} icon="clock" />
-        <StatTile label="Per question" value={formatDuration(session.durationMs / Math.max(1, session.total))} icon="bolt" />
+        <StatTile label="Pace" value={formatDuration(session.durationMs / Math.max(1, session.total))} icon="bolt" />
       </View>
 
       {session.topicScores.length > 1 && (
@@ -153,7 +167,7 @@ export default function Results() {
                   {open === q.id && (
                     <Animated.View entering={FadeInDown.duration(180)} style={{ gap: 4 }}>
                       <Txt variant="footnote" tone="secondary" weight="600">
-                        CORRECT ANSWER
+                        Correct answer
                       </Txt>
                       <Txt variant="headline" tone="success">
                         {formatAnswer(q)}
@@ -168,6 +182,8 @@ export default function Results() {
         </>
       )}
     </Screen>
+    {xpBefore !== undefined && pct >= 75 && <Confetti />}
+    </>
   );
 }
 
@@ -180,7 +196,7 @@ function Celebrations({ xpBefore, xpNow, streakBefore, streakNow, pct }: { xpBef
   const streakUp = streakNow > streakBefore;
   const pip =
     pct >= 90
-      ? 'Wow, you crushed that! 🎉'
+      ? 'Wow, you crushed that!'
       : pct >= 75
         ? 'Nice work! You’re getting really good at this.'
         : pct >= 50
@@ -191,11 +207,9 @@ function Celebrations({ xpBefore, xpNow, streakBefore, streakNow, pct }: { xpBef
       <MascotSays mood={pct >= 75 ? 'cheer' : pct >= 50 ? 'happy' : 'calm'} text={pip} />
       <View style={{ flexDirection: 'row', gap: space.xs }}>
         <Animated.View entering={ZoomIn.delay(200).springify()} style={{ flex: 1 }}>
-          <Card style={{ alignItems: 'center', gap: 2, backgroundColor: colors.accentSoft, borderColor: colors.accentSoft }}>
-            <Txt variant="title2" tone="accent">
-              +{gained} XP
-            </Txt>
-            <Txt variant="footnote" tone="secondary">
+          <Card style={{ alignItems: 'center', gap: 2, backgroundColor: colors.cta, borderColor: colors.cta }}>
+            <CountUp to={gained} prefix="+" suffix=" XP" delay={350} variant="title1" color={colors.onCta} />
+            <Txt variant="footnote" color={colors.onCta}>
               earned
             </Txt>
           </Card>
@@ -204,8 +218,8 @@ function Celebrations({ xpBefore, xpNow, streakBefore, streakNow, pct }: { xpBef
           <Animated.View entering={ZoomIn.delay(350).springify()} style={{ flex: 1 }}>
             <Card style={{ alignItems: 'center', gap: 2, backgroundColor: colors.warningSoft, borderColor: colors.warningSoft }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Icon name="fire" solid color={colors.streak} />
-                <Txt variant="title2">{streakNow}</Txt>
+                <Flame size={26} />
+                <Txt variant="title1">{streakNow}</Txt>
               </View>
               <Txt variant="footnote" tone="secondary">
                 day streak!
@@ -216,8 +230,8 @@ function Celebrations({ xpBefore, xpNow, streakBefore, streakNow, pct }: { xpBef
       </View>
       {lvlNow > lvlBefore && (
         <Animated.View entering={ZoomIn.delay(500).springify()}>
-          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, borderColor: colors.warning, borderWidth: 2 }}>
-            <Icon name="star" solid size={34} color={colors.warning} />
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, borderColor: colors.topics[3], borderWidth: 2 }}>
+            <Icon name="star" solid size={34} color={colors.topics[3]} />
             <View style={{ flex: 1 }}>
               <Txt variant="headline">Level up!</Txt>
               <Txt variant="footnote" tone="secondary">

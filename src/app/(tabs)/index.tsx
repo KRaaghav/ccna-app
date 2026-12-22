@@ -1,48 +1,32 @@
-// Home: streak, today's goal, one "Study next" recommendation, countdown, XP.
+// Home: the exam as a line map, the next stop, today's challenges, streak and tools.
 
 import { Redirect, router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
-import { showAlert } from '../../lib/alert';
 import Animated from 'react-native-reanimated';
-import {
-  Button,
-  Card,
-  CardButton,
-  Icon,
-  IconButton,
-  IconName,
-  ListGroup,
-  ListRow,
-  ProgressBar,
-  ProgressRing,
-  Screen,
-  SectionHeader,
-  SkeletonScreen,
-  Txt,
-} from '../../components/ui';
-import { TOPICS_MAP } from '../../data/blueprint';
+import { DailyChallenges } from '../../components/DailyChallenges';
+import { Flame } from '../../components/Flame';
+import { LineMap } from '../../components/LineMap';
+import { Mascot } from '../../components/Mascot';
+import { Reward, RewardModal } from '../../components/RewardModal';
+import { WeeklyPass } from '../../components/WeeklyPass';
+import { StreakCard } from '../../components/StreakCard';
+import { useStreakCelebration } from '../../components/StreakCelebration';
+import { Button, CardButton, Icon, IconButton, IconName, ListGroup, ListRow, Pressy, ProgressBar, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
+import { SECTIONS, TOPICS_MAP } from '../../data/blueprint';
 import flashcards from '../../data/flashcards.json';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { useSettings } from '../../hooks/useSettings';
 import { BADGES } from '../../lib/badges';
-import { DailyChallenges } from '../../components/DailyChallenges';
-import { Mascot } from '../../components/Mascot';
-import { StreakCard } from '../../components/StreakCard';
-import { useHaptics } from '../../hooks/useHaptics';
 import { SWEEP_BONUS_XP } from '../../lib/daily';
-import { checkNewBadges, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getMastery, getSummary } from '../../lib/db';
+import { checkNewBadges, checkNewGear, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getMastery, getSummary, getWeeklyPass } from '../../lib/db';
 import { weakestTopics } from '../../lib/quizBuilder';
 import { levelInfo } from '../../lib/scoring';
 import { isDue } from '../../lib/srs';
 import { dayKey, daysBetween } from '../../lib/streak';
-import { enter, radius, space, useTheme } from '../../theme';
-
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? 'GOOD MORNING' : h < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING';
-}
+import { daysLeftInWeek } from '../../lib/weekly';
+import { enter, GUTTER, space, useTheme } from '../../theme';
 
 interface NextStep {
   icon: IconName;
@@ -55,15 +39,18 @@ export default function Home() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const { settings } = useSettings();
-  const haptics = useHaptics();
+  const [reward, setReward] = useState<Reward | null>(null);
+  // iOS can drop a modal that opens while another is still closing, so leave a gap.
+  const [closing, setClosing] = useState(false);
+  const { check, celebration } = useStreakCelebration(() => {
+    setClosing(true);
+    setTimeout(() => setClosing(false), 500);
+  });
 
   const { data } = useFocusLoad(async () => {
     // Daily status first: finishing every challenge awards XP, which the summary should include.
     const daily = await getDailyStatus(db);
-    if (daily.sweptNow) {
-      haptics.success();
-      showAlert('Clean sweep! 🎉', `All daily challenges done. +${SWEEP_BONUS_XP} XP`);
-    }
+    const pass = await getWeeklyPass(db);
     const [summary, states, mastery, quick, log, fresh] = await Promise.all([
       getSummary(db),
       getCardStates(db),
@@ -72,24 +59,25 @@ export default function Home() {
       getDailyLog(db),
       checkNewBadges(db),
     ]);
-    if (fresh.length) {
-      const names = fresh.map((id) => BADGES.find((b) => b.id === id)?.title).filter(Boolean);
-      showAlert(fresh.length === 1 ? 'New badge unlocked! 🏅' : 'New badges unlocked! 🏅', names.join('\n'));
-    }
+    const gear = await checkNewGear(db);
+    if (fresh.length || gear.length || daily.sweptNow || pass.filledNow)
+      setReward({ badges: BADGES.filter((b) => fresh.includes(b.id)), gear, sweepXp: daily.sweptNow ? SWEEP_BONUS_XP : undefined, passFilled: pass.filledNow });
     const dueCards = flashcards.filter((c) => isDue(states.get(c.id))).length;
     // Next topic to study: in the weakest section, the first topic without a passing quick check.
     const order = weakestTopics(mastery, 6);
     const nextTopic = order.flatMap((s) => TOPICS_MAP.filter((t) => t.section === s)).find((t) => (quick[t.id] ?? 0) < 0.8);
     const active = new Set(log.filter((d) => d.xp > 0).map((d) => d.day));
     const frozen = new Set(log.filter((d) => d.frozen).map((d) => d.day));
-    return { summary, dueCards, nextTopic, active, frozen, daily };
+    // Covers sessions that don't end on the results screen (flashcards, subnets, labs).
+    if (settings.onboarded) await check();
+    return { summary, dueCards, nextTopic, active, frozen, daily, quick, pass };
   });
 
   if (!settings.onboarded) return <Redirect href="/onboarding" />;
 
   if (!data) {
     return (
-      <Screen tab title="Ready to study?" subtitle={greeting()}>
+      <Screen tab title="Uplink">
         <SkeletonScreen rows={3} />
       </Screen>
     );
@@ -111,19 +99,68 @@ export default function Home() {
         ? {
             icon: 'book',
             title: data.nextTopic.title,
-            reason: 'Next up in your weakest section',
+            reason: `Next stop, ${SECTIONS.find((x) => x.id === data.nextTopic!.section)?.title} line`,
             go: () => router.push({ pathname: '/topic/[id]', params: { id: data.nextTopic!.id } }),
           }
         : { icon: 'bolt', title: 'Weak-spot quiz', reason: 'Built from your most-missed questions', go: () => router.push({ pathname: '/quiz', params: { mode: 'weak' } }) };
 
+  const goalLeft = Math.max(0, settings.dailyGoal - todayQs);
+
   return (
-    <Screen
-      tab
-      title="Ready to study?"
-      subtitle={greeting()}
-      headerRight={<IconButton icon="cog" label="Settings" onPress={() => router.push('/settings')} />}
-    >
-      <Animated.View entering={enter(0)}>
+    <Screen tab>
+      {/* One at a time: the streak first, then any badges. */}
+      {celebration ?? (reward && !closing && <RewardModal {...reward} onClose={() => setReward(null)} />)}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+        <Txt variant="largeTitle" accessibilityRole="header" maxFontSizeMultiplier={1.5} style={{ flex: 1 }}>
+          Uplink
+        </Txt>
+        <Pressy onPress={() => router.push('/progress')} haptic="light" accessibilityLabel={`${s.streak} day streak`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.xs }}>
+          <Flame size={26} lit={studiedToday && s.streak > 0} />
+          <Txt variant="title3" style={{ fontVariant: ['tabular-nums'] }}>
+            {s.streak}
+          </Txt>
+        </Pressy>
+        <IconButton icon="cog" solid label="Settings" color={colors.textSecondary} onPress={() => router.push('/settings')} />
+      </View>
+
+      <Animated.View entering={enter(0)} style={{ marginHorizontal: -GUTTER, marginTop: -space.xs }}>
+        <LineMap
+          passed={(id) => (data.quick[id] ?? 0) >= 0.8}
+          next={data.nextTopic}
+          onSection={(id) => router.push({ pathname: '/section/[id]', params: { id: String(id) } })}
+          onTopic={(id) => router.push({ pathname: '/topic/[id]', params: { id } })}
+          onExam={() => router.push(settings.examDate ? '/plan' : '/settings')}
+        />
+      </Animated.View>
+
+      <View style={{ marginHorizontal: -GUTTER, backgroundColor: colors.hero, padding: space.lg, gap: space.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="title1" color={colors.onHero}>
+              {next.title}
+            </Txt>
+            <Txt variant="subhead" color={colors.heroMuted}>
+              {next.reason}
+            </Txt>
+          </View>
+          <Icon name={next.icon} solid size={40} color={colors.cta} />
+        </View>
+        <Button title="Continue studying" iconRight="arrowRight" onPress={next.go} />
+        <View style={{ gap: 6, marginTop: 2 }}>
+          <ProgressBar value={todayQs / settings.dailyGoal} height={10} color={colors.cta} track="rgba(255,255,255,0.18)" label="Daily goal" />
+          <Txt variant="footnote" color={colors.heroMuted}>
+            {goalLeft ? `${todayQs} of ${settings.dailyGoal} questions today` : `Daily goal reached, ${todayQs} questions today`}
+          </Txt>
+        </View>
+      </View>
+
+      <Animated.View entering={enter(1)}>
+        <DailyChallenges challenges={data.daily.challenges} swept={data.daily.swept} />
+      </Animated.View>
+
+      <WeeklyPass punches={data.pass.punches} full={data.pass.full} daysLeft={daysLeftInWeek(today)} />
+
+      <Animated.View entering={enter(2)}>
         <StreakCard
           streak={s.streak}
           longest={s.longest}
@@ -136,95 +173,64 @@ export default function Home() {
         />
       </Animated.View>
 
-      {/* Today: goal ring + the one recommended next step, then the daily challenges */}
-      <SectionHeader title="Today" />
-      <Animated.View entering={enter(1)}>
-        <Card style={{ padding: space.lg, gap: space.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <ProgressRing value={todayQs / settings.dailyGoal} size={76} stroke={8}>
-              <Txt variant="headline" style={{ fontVariant: ['tabular-nums'] }}>
-                {Math.min(todayQs, settings.dailyGoal)}
-              </Txt>
-              <Txt variant="caption" tone="secondary">
-                of {settings.dailyGoal}
-              </Txt>
-            </ProgressRing>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Txt variant="footnote" tone="secondary" weight="600">
-                STUDY NEXT
-              </Txt>
-              <Txt variant="title3">{next.title}</Txt>
-              <Txt variant="footnote" tone="secondary">
-                {next.reason}
-              </Txt>
-            </View>
-          </View>
-          <Button title="Continue studying" icon={next.icon} onPress={next.go} />
-        </Card>
-      </Animated.View>
-      <Animated.View entering={enter(2)}>
-        <DailyChallenges challenges={data.daily.challenges} swept={data.daily.swept} />
-      </Animated.View>
-
-      <SectionHeader title="Your progress" />
       <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <Animated.View entering={enter(2)} style={{ flex: 1 }}>
-          <CardButton
-            onPress={() => router.push(settings.examDate ? '/plan' : '/settings')}
-            accessibilityLabel={daysLeft === null ? 'Set your exam date' : `${daysLeft} days until your exam. Open study plan.`}
-            style={{ flex: 1 }}
-          >
-            <Icon name="calendar" color={colors.accent} />
-            <Txt variant="title2" style={{ fontVariant: ['tabular-nums'] }}>
-              {daysLeft === null ? '—' : Math.max(0, daysLeft)}
-            </Txt>
-            <Txt variant="footnote" tone="secondary">
-              {daysLeft === null ? 'Set exam date' : daysLeft === 0 ? 'Exam day!' : 'days to exam'}
-            </Txt>
-          </CardButton>
-        </Animated.View>
-        <Animated.View entering={enter(3)} style={{ flex: 1 }}>
-          <CardButton onPress={() => router.push('/badges')} accessibilityLabel={`Level ${lvl.level}, ${lvl.into} of ${lvl.needed} XP`} style={{ flex: 1 }}>
-            <Icon name="star" solid color={colors.warning} />
-            <Txt variant="title2">Level {lvl.level}</Txt>
-            <ProgressBar value={lvl.into / lvl.needed} height={6} color={colors.warning} />
-            <Txt variant="footnote" tone="secondary">
-              {lvl.needed - lvl.into} XP to next
-            </Txt>
-          </CardButton>
-        </Animated.View>
+        <CardButton
+          onPress={() => router.push(settings.examDate ? '/plan' : '/settings')}
+          accessibilityLabel={daysLeft === null ? 'Set your exam date' : `${daysLeft} days until your exam. Open study plan.`}
+          style={{ flex: 1 }}
+        >
+          <Icon name="calendar" solid size={28} color={colors.topics[1]} />
+          <Txt variant="largeTitle" style={{ fontVariant: ['tabular-nums'] }}>
+            {daysLeft === null ? '—' : Math.max(0, daysLeft)}
+          </Txt>
+          <Txt variant="subhead" tone="secondary">
+            {daysLeft === null ? 'Set exam date' : daysLeft === 0 ? 'Exam day!' : 'days to exam'}
+          </Txt>
+        </CardButton>
+        <CardButton onPress={() => router.push('/badges')} accessibilityLabel={`Level ${lvl.level}, ${lvl.into} of ${lvl.needed} XP`} style={{ flex: 1 }}>
+          <Icon name="star" solid size={28} color={colors.topics[3]} />
+          <Txt variant="title1" style={{ lineHeight: 41 }}>
+            Level {lvl.level}
+          </Txt>
+          <ProgressBar value={lvl.into / lvl.needed} height={8} color={colors.topics[3]} label="Level progress" />
+          <Txt variant="footnote" tone="secondary">
+            {lvl.needed - lvl.into} XP to next
+          </Txt>
+        </CardButton>
       </View>
 
-      <Animated.View entering={enter(3)}>
-        <CardButton onPress={() => router.push('/tutor')} accessibilityLabel="Ask Pip, your AI study helper" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <Mascot size={58} mood={studiedToday ? 'cheer' : 'happy'} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="headline">Stuck? Ask Pip</Txt>
-            <Txt variant="footnote" tone="secondary">
-              Your AI study buddy. Ask about any topic and get a simple explanation.
-            </Txt>
-          </View>
-          <Icon name="chevronRight" size={18} color={colors.textTertiary} />
-        </CardButton>
-      </Animated.View>
+      <Pressy
+        onPress={() => router.push('/tutor')}
+        haptic="light"
+        pressScale={0.98}
+        accessibilityLabel="Ask Pip, your study helper"
+        style={{ marginHorizontal: -GUTTER, backgroundColor: colors.cta, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.md }}
+      >
+        <Mascot size={74} mood={studiedToday ? 'cheer' : 'happy'} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt variant="title2" color={colors.onCta}>
+            Stuck? Ask Pip
+          </Txt>
+          <Txt variant="subhead" color={colors.onCta}>
+            Get any topic explained simply
+          </Txt>
+        </View>
+        <Icon name="arrowRight" solid size={24} color={colors.onCta} />
+      </Pressy>
 
-      <SectionHeader title="Unwind" />
-      <Animated.View entering={enter(4)}>
-        <ListGroup>
-          <ListRow icon="moon" iconColor={colors.topics[2]} title="Zen break" subtitle="Breathe slowly with a glowing orb" onPress={() => router.push('/zen')} />
-          <ListRow icon="sparkles" iconColor={colors.topics[4]} title="Lantern Sky" subtitle="Calm CCNA matching, no timer or score" onPress={() => router.push('/lanterns')} />
-        </ListGroup>
-      </Animated.View>
+      <SectionHeader title="Take a break" />
+      <ListGroup>
+        <ListRow icon="moon" iconColor={colors.topics[4]} title="Zen break" subtitle="Breathe slowly with a glowing orb" onPress={() => router.push('/zen')} />
+        <ListRow icon="sparkles" iconColor={colors.topics[3]} title="Lantern Sky" subtitle="Calm CCNA matching, no timer or score" onPress={() => router.push('/lanterns')} />
+      </ListGroup>
 
       <SectionHeader title="Tools" />
-      <Animated.View entering={enter(5)}>
-        <ListGroup>
-          <ListRow icon="map" title="Study plan" subtitle="Week-by-week, built around your exam date" onPress={() => router.push('/plan')} />
-          <ListRow icon="clock" iconColor={colors.warning} title="Focus timer" subtitle="25-minute Pomodoro sessions" onPress={() => router.push('/pomodoro')} />
-          <ListRow icon="trophy" iconColor={colors.streak} title="Badges" subtitle="Milestones you’ve earned" onPress={() => router.push('/badges')} />
-        </ListGroup>
-      </Animated.View>
-      <View style={{ height: radius.sm }} />
+      <ListGroup>
+        <ListRow icon="star" iconColor={colors.topics[3]} title="Pip’s locker" subtitle="Hats and extras you unlock by studying" onPress={() => router.push('/locker')} />
+        <ListRow icon="map" iconColor={colors.topics[0]} title="Study plan" subtitle="Week by week, built around your exam date" onPress={() => router.push('/plan')} />
+        <ListRow icon="clock" iconColor={colors.topics[1]} title="Focus timer" subtitle="25-minute Pomodoro sessions" onPress={() => router.push('/pomodoro')} />
+        <ListRow icon="trophy" iconColor={colors.topics[2]} title="Badges" subtitle="Milestones you’ve earned" onPress={() => router.push('/badges')} />
+      </ListGroup>
     </Screen>
   );
 }

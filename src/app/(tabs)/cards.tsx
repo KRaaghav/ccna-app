@@ -3,32 +3,16 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Button, Card, CardButton, Icon, IconBadge, IconName, ProgressBar, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
+import { CardFan, DeckTile } from '../../components/DeckStack';
+import { Mascot } from '../../components/Mascot';
+import { Button, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
 import { DECKS } from '../../data/decks';
 import flashcards from '../../data/flashcards.json';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { getCardStates } from '../../lib/db';
 import { isDue, isLearned } from '../../lib/srs';
 import { FlashDeck } from '../../lib/types';
-import { enter, space, useTheme } from '../../theme';
-
-const DECK_ICONS: Record<FlashDeck, IconName> = {
-  subnetting: 'calculator',
-  ipv6: 'globe',
-  ports: 'server',
-  osi: 'grid',
-  switching: 'swap',
-  routing: 'map',
-  ad: 'list',
-  services: 'database',
-  security: 'shield',
-  wireless: 'wifi',
-  automation: 'code',
-  commands: 'terminal',
-  config: 'wrench',
-  acronyms: 'book',
-  terms: 'document',
-};
+import { enter, GUTTER, space, useTheme } from '../../theme';
 
 export default function Cards() {
   const db = useSQLiteContext();
@@ -44,51 +28,48 @@ export default function Cards() {
     };
   };
   const all = stats();
+  const nextDue = states ? flashcards.find((c) => isDue(states.get(c.id))) : undefined;
 
   return (
-    <Screen tab title="Flashcards" subtitle={`${all.learned} OF ${all.total} LEARNED`}>
+    <Screen tab title="Flashcards" subtitle={`${all.learned} of ${all.total} learned`}>
       {!states ? (
         <SkeletonScreen rows={6} />
       ) : (
         <>
-          <Animated.View entering={enter(0)}>
-            <Card style={{ gap: space.sm, padding: space.lg }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-                <Icon name="cards" solid color={colors.accent} />
-                <Txt variant="title3" style={{ flex: 1 }}>
-                  {all.due ? `${all.due} cards due` : 'All caught up!'}
-                </Txt>
+          <Animated.View entering={enter(0)} style={{ marginHorizontal: -GUTTER, backgroundColor: colors.hero, padding: space.lg, gap: space.sm }}>
+            {nextDue ? (
+              <CardFan front={nextDue.front} color={colors.cta} />
+            ) : (
+              <View style={{ alignItems: 'center' }}>
+                <Mascot size={130} mood="calm" />
               </View>
-              <Txt variant="footnote" tone="secondary">
-                Spaced repetition: cards you know come back less often, and cards you miss come back soon.
-              </Txt>
-              <Button title={all.due ? 'Review due cards' : 'Nothing due right now'} icon="play" disabled={!all.due} onPress={() => router.push('/flashcards')} />
-            </Card>
+            )}
+            <Txt variant="title1" color={colors.onHero} center>
+              {all.due ? `${all.due} cards due` : 'All caught up!'}
+            </Txt>
+            <Txt variant="subhead" color={colors.heroMuted} center>
+              {all.due ? 'Cards you miss come back soon. Cards you know come back later.' : 'Cards come back when it’s time to see them again.'}
+            </Txt>
+            {all.due > 0 && <Button title="Review due cards" icon="play" onPress={() => router.push('/flashcards')} />}
           </Animated.View>
           <SectionHeader title="Decks" />
-          {DECKS.map((d, i) => {
-            const s = stats(d.id);
-            return (
-              <Animated.View key={d.id} entering={enter(i + 1)}>
-                <CardButton
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {DECKS.map((d, i) => {
+              const s = stats(d.id);
+              return (
+                <DeckTile
+                  key={d.id}
+                  id={d.id}
+                  title={d.title}
+                  due={s.due}
+                  learned={s.learned}
+                  total={s.total}
+                  color={colors.topics[i % 6]}
                   onPress={() => router.push({ pathname: '/flashcards', params: { deck: d.id } })}
-                  accessibilityLabel={`${d.title}. ${s.due} due. ${s.learned} of ${s.total} learned.`}
-                >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                    <IconBadge name={DECK_ICONS[d.id]} color={colors.topics[i % 6]} />
-                    <View style={{ flex: 1 }}>
-                      <Txt variant="headline">{d.title}</Txt>
-                      <Txt variant="footnote" tone="secondary">
-                        {s.due} due · {s.learned}/{s.total} learned
-                      </Txt>
-                    </View>
-                    <Icon name="chevronRight" size={18} color={colors.textTertiary} />
-                  </View>
-                  <ProgressBar value={s.total ? s.learned / s.total : 0} height={6} color={colors.topics[i % 6]} label={`${d.title} learned`} />
-                </CardButton>
-              </Animated.View>
-            );
-          })}
+                />
+              );
+            })}
+          </View>
         </>
       )}
     </Screen>

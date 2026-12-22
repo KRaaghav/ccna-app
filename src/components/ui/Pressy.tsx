@@ -14,13 +14,16 @@ export interface PressyProps extends Omit<PressableProps, 'style'> {
   haptic?: HapticKind;
   /** How far to shrink while pressed (1 = no animation). */
   pressScale?: number;
+  /** How many points to sink while pressed, for raised surfaces. */
+  sink?: number;
   children?: React.ReactNode;
 }
 
-export function Pressy({ style, haptic = 'none', pressScale = 0.97, onPressIn, onPressOut, onPress, disabled, children, ...rest }: PressyProps) {
+export function Pressy({ style, haptic = 'none', pressScale = 0.97, sink = 0, onPressIn, onPressOut, onPress, disabled, children, ...rest }: PressyProps) {
   const scale = useSharedValue(1);
+  const down = useSharedValue(0);
   const haptics = useHaptics();
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+  const animated = useAnimatedStyle(() => ({ transform: [{ translateY: down.get() }, { scale: scale.get() }] }));
   return (
     <AnimatedPressable
       accessibilityRole="button"
@@ -30,10 +33,12 @@ export function Pressy({ style, haptic = 'none', pressScale = 0.97, onPressIn, o
       disabled={disabled}
       onPressIn={(e) => {
         scale.set(withSpring(pressScale, pressSpring));
+        if (sink) down.set(withSpring(sink, pressSpring));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
         scale.set(withSpring(1, pressSpring));
+        if (sink) down.set(withSpring(0, pressSpring));
         onPressOut?.(e);
       }}
       onPress={(e) => {

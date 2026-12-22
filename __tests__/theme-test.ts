@@ -1,6 +1,6 @@
 // WCAG AA contrast checks for every text/background pairing the app uses.
 
-import { Colors, dark, light } from '../src/theme/colors';
+import { Colors, dark, inkOn, light } from '../src/theme/colors';
 
 function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
@@ -43,6 +43,12 @@ const PAIRS: Pair[] = [
   ['terminalError', 'terminalBg', 4.5],
   ['terminalInput', 'terminalBg', 4.5],
   ['border', 'surface', 1.1],
+  ['onCta', 'cta', 4.5],
+  ['onHero', 'hero', 4.5],
+  ['heroMuted', 'hero', 4.5],
+  ['onRack', 'rack', 4.5],
+  ['plateInk', 'plate', 4.5],
+  ['plateMuted', 'plate', 4.5],
 ];
 
 describe.each([
@@ -53,8 +59,17 @@ describe.each([
     expect(contrast(c[fg] as string, c[bg] as string)).toBeGreaterThanOrEqual(min);
   });
 
-  // Section colors come from a palette validated for color-vision deficiency. A few light-mode
-  // hues are under 3:1, so every use is paired with a text label ("relief rule"); they never color text.
+  // Labels on solid tiles are bold and 14pt or larger.
+  it('ink on solid tiles and buttons is readable', () => {
+    for (const t of [...c.topics, c.success, c.danger]) expect(contrast(inkOn(t), t)).toBeGreaterThanOrEqual(3.7);
+  });
+
+  it('line names are readable as text', () => {
+    for (const t of c.topicsInk) expect(contrast(t, c.background)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Section colors are the transit lines. Color alone never carries meaning: every use
+  // is paired with a text label, and text uses topicsInk instead.
   it('topic colors stay distinguishable from the surface', () => {
     for (const t of c.topics) expect(contrast(t, c.surface)).toBeGreaterThanOrEqual(1.8);
   });

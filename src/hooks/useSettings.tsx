@@ -1,6 +1,7 @@
 // App settings stored in AsyncStorage, shared through React context.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { GearId } from '../lib/locker';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -16,6 +17,9 @@ export interface Settings {
   haptics: boolean;
   eli15: boolean;
   onboarded: boolean;
+  /** What Pip is wearing. */
+  pipHat: GearId | null;
+  pipExtra: GearId | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -29,6 +33,8 @@ export const DEFAULT_SETTINGS: Settings = {
   haptics: true,
   eli15: false,
   onboarded: false,
+  pipHat: null,
+  pipExtra: null,
 };
 
 const KEY = 'uplink.settings.v1';

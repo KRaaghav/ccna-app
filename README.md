@@ -47,7 +47,7 @@ Expo Go has to support the same Expo SDK version as this project (SDK 58). If it
 ### Run the tests
 
 ```bash
-npm test            # 159 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab, theme contrast, question accuracy
+npm test            # 209 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
 npx expo-doctor     # Expo project health check
 npm run typecheck   # TypeScript
 npx expo lint       # ESLint

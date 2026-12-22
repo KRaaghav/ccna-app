@@ -2,7 +2,7 @@ import { useColorScheme } from 'react-native';
 import { useSettings } from '../hooks/useSettings';
 import { Colors, dark, light } from './colors';
 
-export { dark, light } from './colors';
+export { dark, inkOn, light, shade } from './colors';
 export type { Colors } from './colors';
 export * from './motion';
 export * from './spacing';

@@ -134,7 +134,7 @@ export default function Tutor() {
         >
           {messages.length === 0 && (
             <Animated.View entering={FadeInDown} style={{ gap: space.md, paddingTop: space.md }}>
-              <MascotSays size={64} text="Hi, I’m Pip! 🤖 Ask me anything CCNA: a topic, a command, a port. I can keep it simple, quiz you, or just cheer you on. Typos are totally fine!" />
+              <MascotSays size={64} text="Hi, I’m Pip! Ask me anything CCNA: a topic, a command, a port. I can keep it simple, quiz you, or just cheer you on. Typos are totally fine!" />
               <Txt variant="footnote" tone="secondary" center>
                 {aiConfigured() ? 'Pip uses AI, so double-check important facts.' : 'Pip answers from Uplink’s study notes, so it works offline.'}
               </Txt>
