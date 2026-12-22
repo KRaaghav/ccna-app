@@ -22,6 +22,10 @@ Notifications.setNotificationHandler({
   }),
 });
 
+// Keep the tabs underneath every screen, so a screen opened directly (a reloaded
+// web page, a notification) still has a working back arrow.
+export const unstable_settings = { anchor: '(tabs)' };
+
 async function initDb(db: Parameters<typeof migrate>[0]) {
   await migrate(db);
   await maintainStreak(db);
@@ -46,6 +50,7 @@ const TITLES: Record<string, string> = {
   'toolbox/[tool]': 'Tool',
   tutor: 'Ask Pip',
   zen: 'Zen Break',
+  lanterns: 'Lantern Sky',
   'ai-practice': 'AI Practice',
 };
 
@@ -88,7 +93,7 @@ function Shell() {
           animation: 'default',
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="quiz" options={{ title: TITLES.quiz, gestureEnabled: false }} />
         <Stack.Screen name="results/[id]" options={{ title: TITLES['results/[id]'], animation: 'fade' }} />

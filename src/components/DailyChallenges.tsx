@@ -12,7 +12,7 @@ import { Card, Icon, ProgressBar, Pressy, Txt } from './ui';
 function open(c: DailyChallenge) {
   const day = dayKey();
   if (c.id === 'quiz') router.push({ pathname: '/quiz', params: { mode: 'daily' } });
-  if (c.id === 'subnet') router.push({ pathname: '/subnet', params: { kind: 'ipv4', difficulty: subnetDifficultyForDay(day) } });
+  if (c.id === 'subnet') router.push({ pathname: '/subnet', params: { kind: 'ipv4', difficulty: subnetDifficultyForDay(day), daily: '1' } });
   if (c.id === 'cards') router.push('/flashcards');
   if (c.id === 'topic') router.push({ pathname: '/topic/[id]', params: { id: topicOfTheDay(day).id } });
 }

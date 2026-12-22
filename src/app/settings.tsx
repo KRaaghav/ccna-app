@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { showAlert } from '../lib/alert';
 import { DateField } from '../components/DateField';
 import { Card, ListGroup, ListRow, Screen, SectionHeader, Segmented, Toggle, Txt } from '../components/ui';
 import { useHaptics } from '../hooks/useHaptics';
@@ -31,7 +32,7 @@ export default function SettingsScreen() {
     if (on) {
       const ok = await enableDailyReminder(settings.reminderHour, settings.reminderMinute);
       if (!ok) {
-        Alert.alert('Notifications are off', 'Allow notifications for Uplink in your iPhone’s Settings app to get reminders.');
+        showAlert('Notifications are off', 'Allow notifications for Uplink in your iPhone’s Settings app to get reminders.');
         return;
       }
     } else await disableDailyReminder();
@@ -43,7 +44,7 @@ export default function SettingsScreen() {
       await fn();
     } catch (e) {
       haptics.error();
-      Alert.alert('Something went wrong', (e as Error).message);
+      showAlert('Something went wrong', (e as Error).message);
     }
   };
 
@@ -133,7 +134,7 @@ export default function SettingsScreen() {
           icon="download"
           title="Restore from backup"
           onPress={() =>
-            Alert.alert('Restore a backup?', 'This replaces your current progress with the backup file.', [
+            showAlert('Restore a backup?', 'This replaces your current progress with the backup file.', [
               { text: 'Cancel', style: 'cancel' },
               {
                 text: 'Choose file',
@@ -141,7 +142,7 @@ export default function SettingsScreen() {
                   run(async () => {
                     if (await restoreBackup(db)) {
                       haptics.success();
-                      Alert.alert('Restored', 'Your progress is back.');
+                      showAlert('Restored', 'Your progress is back.');
                     }
                   }),
               },
@@ -158,7 +159,7 @@ export default function SettingsScreen() {
               if (!r) return;
               const errs = r.errors.slice(0, 5).join('\n') + (r.errors.length > 5 ? `\n…and ${r.errors.length - 5} more` : '');
               if (r.added) haptics.success();
-              Alert.alert(`Imported ${r.added} question${r.added === 1 ? '' : 's'}`, r.errors.length ? `Skipped some:\n${errs}` : 'All good!');
+              showAlert(`Imported ${r.added} question${r.added === 1 ? '' : 's'}`, r.errors.length ? `Skipped some:\n${errs}` : 'All good!');
             })
           }
         />
@@ -171,7 +172,7 @@ export default function SettingsScreen() {
           chevron={false}
           onPress={() => {
             haptics.warn();
-            Alert.alert('Reset everything?', 'This deletes all your answers, streaks, XP, flashcard progress and badges. It can’t be undone.', [
+            showAlert('Reset everything?', 'This deletes all your answers, streaks, XP, flashcard progress and badges. It can’t be undone.', [
               { text: 'Cancel', style: 'cancel' },
               {
                 text: 'Reset',
@@ -179,7 +180,7 @@ export default function SettingsScreen() {
                 onPress: () =>
                   run(async () => {
                     await resetProgress(db);
-                    Alert.alert('Done', 'Your progress has been reset.');
+                    showAlert('Done', 'Your progress has been reset.');
                   }),
               },
             ]);

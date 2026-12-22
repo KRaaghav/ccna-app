@@ -6,9 +6,10 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Button, Card, formatDuration, Icon, Screen, Segmented, StatTile, Txt } from '../components/ui';
+import { Button, Card, ProgressBar, formatDuration, Icon, Screen, Segmented, StatTile, Txt } from '../components/ui';
 import { useHaptics } from '../hooks/useHaptics';
-import { getBestTimes, recordSubnetRun } from '../lib/db';
+import { getBestTimes, getDailyStatus, recordSubnetRun } from '../lib/db';
+import { goBack } from '../lib/nav';
 import { XP } from '../lib/scoring';
 import {
   checkSubnetAnswer,
@@ -55,7 +56,8 @@ function Field({ value, onChange, editable, label, placeholder, state }: { value
 }
 
 export default function SubnetTrainer() {
-  const params = useLocalSearchParams<{ kind?: Kind; difficulty?: Difficulty }>();
+  const params = useLocalSearchParams<{ kind?: Kind; difficulty?: Difficulty; daily?: string }>();
+  const isDaily = params.daily === '1';
   const kind: Kind = params.kind ?? 'ipv4';
   const startDifficulty: Difficulty = params.difficulty ?? 'easy';
   const db = useSQLiteContext();
@@ -69,6 +71,13 @@ export default function SubnetTrainer() {
   const [best, setBest] = useState<Record<string, number>>({});
   const [streak, setStreak] = useState(0);
   const started = useRef(0);
+  // Opened from Home's daily challenges: show the sprint's progress and an easy way out.
+  const [sprint, setSprint] = useState<{ progress: number; target: number } | null>(null);
+  const sprintStatus = useCallback(async () => {
+    if (!isDaily) return null;
+    const c = (await getDailyStatus(db)).challenges.find((x) => x.id === 'subnet');
+    return c ? { progress: Math.min(c.progress, c.target), target: c.target } : null;
+  }, [db, isDaily]);
 
   const fresh = useCallback(
     (d: Difficulty) => {
@@ -85,7 +94,8 @@ export default function SubnetTrainer() {
   useEffect(() => {
     started.current = Date.now();
     getBestTimes(db).then(setBest);
-  }, [db]);
+    sprintStatus().then(setSprint);
+  }, [db, sprintStatus]);
 
   // Live timer while a problem is open.
   useEffect(() => {
@@ -108,6 +118,7 @@ export default function SubnetTrainer() {
     else haptics.error();
     await recordSubnetRun(db, { kind, difficulty, correct: ok, timeMs: time }, ok ? XP.subnetCorrect * (kind === 'vlsm' ? 2 : 1) : 0);
     setBest(await getBestTimes(db));
+    setSprint(await sprintStatus());
   };
 
   const bestTime = best[`${kind}:${difficulty}`];
@@ -118,7 +129,27 @@ export default function SubnetTrainer() {
       keyboard
       footer={result ? <Button title="Next problem" iconRight="arrowRight" onPress={() => fresh(difficulty)} /> : <Button title="Check" onPress={check} disabled={inputs.some((v) => !v.trim())} haptic="none" />}
     >
-      <Stack.Screen options={{ title: TITLES[kind] }} />
+      <Stack.Screen options={{ title: isDaily ? 'Daily Subnet Sprint' : TITLES[kind] }} />
+      {sprint && (
+        <Card style={{ gap: space.xs }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+            <Icon name={sprint.progress >= sprint.target ? 'checkCircle' : 'flag'} solid={sprint.progress >= sprint.target} color={sprint.progress >= sprint.target ? colors.success : colors.accent} />
+            <Txt variant="headline" style={{ flex: 1 }}>
+              {sprint.progress >= sprint.target ? 'Sprint done! 🎉' : 'Daily sprint'}
+            </Txt>
+            <Txt variant="subhead" tone="secondary" style={{ fontVariant: ['tabular-nums'] }}>
+              {sprint.progress} of {sprint.target}
+            </Txt>
+          </View>
+          <ProgressBar value={sprint.progress / sprint.target} color={sprint.progress >= sprint.target ? colors.success : colors.accent} />
+          <Txt variant="footnote" tone="secondary">
+            {sprint.progress >= sprint.target
+              ? 'You can keep practicing, or head back. Nice work.'
+              : 'Solve them at your own pace. You can leave any time and pick up where you left off.'}
+          </Txt>
+          <Button size="md" kind={sprint.progress >= sprint.target ? 'primary' : 'secondary'} title={sprint.progress >= sprint.target ? 'Back to Home' : 'Done for now'} onPress={goBack} />
+        </Card>
+      )}
       <Segmented
         label="Difficulty"
         value={difficulty}

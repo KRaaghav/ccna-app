@@ -3,7 +3,8 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { showAlert } from '../../lib/alert';
 import Animated from 'react-native-reanimated';
 import { Button, Card, Icon, ListGroup, ListRow, ProgressRing, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
 import { SECTIONS, topicsForSection } from '../../data/blueprint';
@@ -72,7 +73,7 @@ export default function SectionScreen() {
               <Button
                 title="Start practice exam"
                 onPress={() =>
-                  Alert.alert(`${section.title} practice exam`, `${SECTION_EXAM.count} questions in ${SECTION_EXAM.seconds / 60} minutes. Ready?`, [
+                  showAlert(`${section.title} practice exam`, `${SECTION_EXAM.count} questions in ${SECTION_EXAM.seconds / 60} minutes. Ready?`, [
                     { text: 'Not now', style: 'cancel' },
                     { text: 'Start', onPress: () => router.push({ pathname: '/quiz', params: { mode: 'section', topic: String(sectionId) } }) },
                   ])

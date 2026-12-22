@@ -1,14 +1,16 @@
 // Runs a quiz session of any mode, then saves it and opens the results.
 
 import { router, Stack, useLocalSearchParams, usePreventRemove } from 'expo-router';
+import { goBack } from '../lib/nav';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
+import { showAlert } from '../lib/alert';
 import Animated, { FadeIn, SlideInRight } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnswerFeedback } from '../components/quiz/AnswerFeedback';
 import { initialResponse, isComplete, QuestionView } from '../components/quiz/QuestionView';
-import { Button, EmptyState, formatClock, Icon, ProgressBar, SkeletonScreen, Txt } from '../components/ui';
+import { Button, EmptyState, formatClock, Icon, IconButton, ProgressBar, SkeletonScreen, Txt } from '../components/ui';
 import { topicById } from '../data/blueprint';
 import { useHaptics } from '../hooks/useHaptics';
 import { getBookmarkIds, getSummary, logActivity, recordAttempt, recordSubnetRun, saveSession } from '../lib/db';
@@ -51,11 +53,10 @@ export default function QuizScreen() {
   const [leaving, setLeaving] = useState(false);
   const disablePrevention = usePreventRemove(!!questions?.length && !leaving, ({ repeat }) => {
     haptics.warn();
-    Alert.alert('Leave this quiz?', 'Your answers so far still count toward your stats, but you won’t get a results page.', [
+    showAlert(mode === 'daily' ? 'Take a break from today’s quiz?' : 'Leave this quiz?', 'No worries, the answers you gave are saved and still count toward your stats. You can come back any time.', [
       { text: 'Keep going', style: 'cancel' },
       {
         text: 'Leave',
-        style: 'destructive',
         onPress: () => {
           finished.current = true;
           setLeaving(true);
@@ -178,7 +179,7 @@ export default function QuizScreen() {
   };
 
   const confirmFinish = () =>
-    Alert.alert('Finish now?', 'Unanswered questions will count as wrong.', [
+    showAlert('Finish now?', 'Unanswered questions will count as wrong.', [
       { text: 'Keep going', style: 'cancel' },
       { text: 'Finish', onPress: finish },
     ]);
@@ -187,6 +188,8 @@ export default function QuizScreen() {
     <Stack.Screen
       options={{
         title,
+        // A clear way out, on top of the back arrow and swipe.
+        headerLeft: () => <IconButton icon="close" label="Exit quiz" color={colors.accent} onPress={goBack} />,
         headerRight: limit
           ? () => (
               <View accessible accessibilityLabel={`Time left ${formatClock(secondsLeft)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -219,7 +222,7 @@ export default function QuizScreen() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: GUTTER }} edges={['bottom']}>
         {header}
-        <EmptyState icon={mode === 'bookmarks' ? 'bookmark' : 'checkCircle'} title={t} body={b} actionLabel="Back" onAction={() => router.back()} />
+        <EmptyState icon={mode === 'bookmarks' ? 'bookmark' : 'checkCircle'} title={t} body={b} actionLabel="Back" onAction={goBack} />
       </SafeAreaView>
     );
   }

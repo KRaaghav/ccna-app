@@ -1,7 +1,8 @@
 // Swipe review: right = "Know it", left = "Still learning", tap to flip.
 // The buttons do the same and show when the card will come back (Anki-style).
 
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { goBack } from '../lib/nav';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useRef, useState } from 'react';
 import { PanResponder, useWindowDimensions, View } from 'react-native';
@@ -128,7 +129,7 @@ export default function FlashcardReview() {
           title={total ? 'Session complete!' : 'Nothing due right now'}
           body={total ? `You learned ${done} card${done === 1 ? '' : 's'}. New reviews will show up when they’re due.` : 'Cards come back when they’re due. Nice job staying on top of it.'}
           actionLabel="Done"
-          onAction={() => router.back()}
+          onAction={goBack}
         />
       </Screen>
     );

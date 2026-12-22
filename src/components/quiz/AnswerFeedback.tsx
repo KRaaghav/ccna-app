@@ -4,7 +4,8 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { showAlert } from '../../lib/alert';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSettings } from '../../hooks/useSettings';
 import { TOPICS_MAP } from '../../data/blueprint';
@@ -82,7 +83,7 @@ export function AnswerFeedback({
   };
 
   const report = () =>
-    Alert.alert('Report this AI question?', 'It will be hidden and won’t appear in quizzes again.', [
+    showAlert('Report this AI question?', 'It will be hidden and won’t appear in quizzes again.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Report',

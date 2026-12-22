@@ -3,6 +3,7 @@
 // with a tap; tapping anywhere else sends out a ripple. No score to fail.
 
 import { router, Stack } from 'expo-router';
+import { goBack } from '../lib/nav';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useRef, useState } from 'react';
 import { HostInstance, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
@@ -204,7 +205,7 @@ export default function Zen() {
       <Stack.Screen options={{ headerShown: false }} />
       <SafeAreaView style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm }}>
-          <IconButton icon="close" label="Close zen break" color={MIST} onPress={() => router.back()} />
+          <IconButton icon="close" label="Close zen break" color={MIST} onPress={goBack} />
           <Txt variant="headline" color={MIST} center style={{ flex: 1 }}>
             Zen break
           </Txt>
@@ -254,6 +255,7 @@ export default function Zen() {
               />
               <Segmented label="Length" value={minutes} onChange={setMinutes} options={[1, 3, 5].map((m) => ({ value: m, label: `${m} min` }))} />
               <Button title="Begin" icon="play" onPress={start} haptic="none" />
+              <Button kind="tertiary" title="Or try Lantern Sky: calm CCNA matching" onPress={() => router.replace('/lanterns')} />
             </>
           )}
           {phase === 'running' && (
@@ -269,7 +271,7 @@ export default function Zen() {
           )}
           {phase === 'done' && (
             <View style={{ gap: space.xs }}>
-              <Button title="Back to studying" onPress={() => router.back()} />
+              <Button title="Back to studying" onPress={goBack} />
               <Button kind="tertiary" title="Another round" onPress={() => setPhase('setup')} />
             </View>
           )}

@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { goBack } from '../../lib/nav';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -79,7 +80,7 @@ export default function Results() {
               onPress={() => router.replace({ pathname: '/quiz', params: { mode: 'mistakes', ids: session.missedIds.join(',') } })}
             />
           )}
-          <Button title="Done" onPress={() => router.back()} />
+          <Button title="Done" onPress={goBack} />
         </View>
       }
     >

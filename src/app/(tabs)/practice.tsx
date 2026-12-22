@@ -3,7 +3,8 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { showAlert } from '../../lib/alert';
 import Animated from 'react-native-reanimated';
 import {
   Button,
@@ -79,7 +80,7 @@ export default function Study() {
             kind="secondary"
             style={{ backgroundColor: colors.onAccent }}
             onPress={() =>
-              Alert.alert('Start the full mock exam?', `You’ll have ${EXAM.seconds / 60} minutes for ${EXAM.count} questions. Like the real exam, you can’t go back.`, [
+              showAlert('Start the full mock exam?', `You’ll have ${EXAM.seconds / 60} minutes for ${EXAM.count} questions. Like the real exam, you can’t go back.`, [
                 { text: 'Not now', style: 'cancel' },
                 { text: 'Start', onPress: () => start('exam') },
               ])
