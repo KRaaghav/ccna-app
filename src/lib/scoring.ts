@@ -1,5 +1,6 @@
 // Grading answers, topic breakdowns, mastery, readiness and XP/levels.
 
+import { typoDistance } from './fuzzy';
 import { AttemptRecord, Question, Topic, TOPIC_IDS, TOPICS, TopicScore, UserResponse } from './types';
 
 /** "  255.255.255.0 " and "255.255.255.0" match; so do "Show Run" and "show run". */
@@ -26,9 +27,25 @@ export function isCorrect(q: Question, response: UserResponse | null | undefined
       return Array.isArray(response) && sameOrder(response as number[], q.answer as number[]);
     case 'fill': {
       const typed = Array.isArray(response) ? String(response[0] ?? '') : String(response);
-      return (q.answer as string[]).some((a) => normalizeFill(a) === normalizeFill(typed));
+      return (q.answer as string[]).some((a) => normalizeFill(a) === normalizeFill(typed)) || fillTypo(q, response) !== null;
     }
   }
+}
+
+/**
+ * A typed answer that's right except for one small typo ("show vlan breif").
+ * Only for word answers: numbers, addresses and masks must be exact.
+ * Returns the correct spelling, or null if it isn't a near miss.
+ */
+export function fillTypo(q: Question, response: UserResponse | null | undefined): string | null {
+  if (q.type !== 'fill' || response === null || response === undefined) return null;
+  const typed = normalizeFill(Array.isArray(response) ? String(response[0] ?? '') : String(response));
+  for (const a of q.answer as string[]) {
+    const want = normalizeFill(a);
+    if (want === typed || /\d/.test(want) || want.length < 5) continue;
+    if (typoDistance(typed, want, 1) <= 1) return a;
+  }
+  return null;
 }
 
 /** Human-readable correct answer for the feedback panel. */

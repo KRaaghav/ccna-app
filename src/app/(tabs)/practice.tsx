@@ -59,7 +59,77 @@ export default function Study() {
 
   return (
     <Screen tab title="Study" subtitle={`${total} QUESTIONS`}>
+      <SectionHeader title="Quick practice" />
       <Animated.View entering={enter(0)}>
+        <Card style={{ gap: space.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <IconBadge name="swap" />
+            <View style={{ flex: 1 }}>
+              <Txt variant="headline">Mixed quiz</Txt>
+              <Txt variant="footnote" tone="secondary">
+                Every section, weighted like the exam
+              </Txt>
+            </View>
+          </View>
+          <Segmented
+            label="Number of questions"
+            value={mixedCount}
+            onChange={setMixedCount}
+            options={[10, 25, 50].map((n) => ({ value: n, label: `${n} questions` }))}
+          />
+          <Button title={`Start ${mixedCount}-question quiz`} kind="secondary" onPress={() => start('mixed', { count: String(mixedCount) })} />
+        </Card>
+      </Animated.View>
+      <Animated.View entering={enter(1)}>
+        <ListGroup>
+          <ListRow icon="bolt" iconColor={colors.warning} title="Weak spots" subtitle="Your lowest topics and most-missed questions" onPress={() => start('weak')} />
+          <ListRow
+            icon="refresh"
+            iconColor={colors.danger}
+            title="Review mistakes"
+            subtitle={data.mistakes ? `${data.mistakes} question${data.mistakes === 1 ? '' : 's'} to fix` : 'Nothing to review yet'}
+            onPress={() => start('mistakes', { count: '25' })}
+          />
+          <ListRow
+            icon="bookmark"
+            title="Bookmarked"
+            subtitle={data.bookmarks ? `${data.bookmarks} saved` : 'Save questions to see them here'}
+            onPress={() => start('bookmarks')}
+          />
+          <ListRow icon="sparkles" iconColor={colors.ai} title="AI practice" subtitle="Fresh AI-made questions for weak topics" onPress={() => router.push('/ai-practice')} />
+        </ListGroup>
+      </Animated.View>
+
+      <SectionHeader title="Learn by section" />
+      {SECTIONS.map((s, i) => {
+        const topics = topicsForSection(s.id);
+        const checked = topics.filter((t) => (data.quick[t.id] ?? 0) >= 0.8).length;
+        const color = topicColor(colors, s.id);
+        return (
+          <Animated.View key={s.id} entering={enter(i + 2)}>
+            <CardButton
+              onPress={() => router.push({ pathname: '/section/[id]', params: { id: String(s.id) } })}
+              accessibilityLabel={`Section ${s.id}, ${s.title}, ${Math.round(s.weight * 100)} percent of the exam. ${Math.round(data.mastery[s.id] * 100)} percent mastery. ${checked} of ${topics.length} topics checked.`}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <IconBadge name={s.icon} color={color} size={40} />
+                <View style={{ flex: 1 }}>
+                  <Txt variant="headline">
+                    {s.id}. {s.title}
+                  </Txt>
+                  <Txt variant="footnote" tone="secondary">
+                    {Math.round(s.weight * 100)}% of exam · {data.counts[s.id]} questions · {checked}/{topics.length} topics checked
+                  </Txt>
+                </View>
+                <Icon name="chevronRight" size={18} color={colors.textTertiary} />
+              </View>
+              <ProgressBar value={data.mastery[s.id]} color={color} height={6} label={`${s.title} mastery`} />
+            </CardButton>
+          </Animated.View>
+        );
+      })}
+      <SectionHeader title="Exam simulation" />
+      <Animated.View entering={enter(9)}>
         <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent, gap: space.sm, padding: space.lg }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
             <Icon name="trophy" solid color={colors.onAccent} />
@@ -89,75 +159,6 @@ export default function Study() {
         </Card>
       </Animated.View>
 
-      <SectionHeader title="Quick practice" />
-      <Animated.View entering={enter(1)}>
-        <Card style={{ gap: space.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <IconBadge name="swap" />
-            <View style={{ flex: 1 }}>
-              <Txt variant="headline">Mixed quiz</Txt>
-              <Txt variant="footnote" tone="secondary">
-                Every section, weighted like the exam
-              </Txt>
-            </View>
-          </View>
-          <Segmented
-            label="Number of questions"
-            value={mixedCount}
-            onChange={setMixedCount}
-            options={[10, 25, 50].map((n) => ({ value: n, label: `${n} questions` }))}
-          />
-          <Button title={`Start ${mixedCount}-question quiz`} kind="secondary" onPress={() => start('mixed', { count: String(mixedCount) })} />
-        </Card>
-      </Animated.View>
-      <Animated.View entering={enter(2)}>
-        <ListGroup>
-          <ListRow icon="bolt" iconColor={colors.warning} title="Weak spots" subtitle="Your lowest topics and most-missed questions" onPress={() => start('weak')} />
-          <ListRow
-            icon="refresh"
-            iconColor={colors.danger}
-            title="Review mistakes"
-            subtitle={data.mistakes ? `${data.mistakes} question${data.mistakes === 1 ? '' : 's'} to fix` : 'Nothing to review yet'}
-            onPress={() => start('mistakes', { count: '25' })}
-          />
-          <ListRow
-            icon="bookmark"
-            title="Bookmarked"
-            subtitle={data.bookmarks ? `${data.bookmarks} saved` : 'Save questions to see them here'}
-            onPress={() => start('bookmarks')}
-          />
-          <ListRow icon="sparkles" iconColor={colors.ai} title="AI practice" subtitle="Fresh AI-made questions for weak topics" onPress={() => router.push('/ai-practice')} />
-        </ListGroup>
-      </Animated.View>
-
-      <SectionHeader title="Exam sections" />
-      {SECTIONS.map((s, i) => {
-        const topics = topicsForSection(s.id);
-        const checked = topics.filter((t) => (data.quick[t.id] ?? 0) >= 0.8).length;
-        const color = topicColor(colors, s.id);
-        return (
-          <Animated.View key={s.id} entering={enter(i + 3)}>
-            <CardButton
-              onPress={() => router.push({ pathname: '/section/[id]', params: { id: String(s.id) } })}
-              accessibilityLabel={`Section ${s.id}, ${s.title}, ${Math.round(s.weight * 100)} percent of the exam. ${Math.round(data.mastery[s.id] * 100)} percent mastery. ${checked} of ${topics.length} topics checked.`}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <IconBadge name={s.icon} color={color} size={40} />
-                <View style={{ flex: 1 }}>
-                  <Txt variant="headline">
-                    {s.id}. {s.title}
-                  </Txt>
-                  <Txt variant="footnote" tone="secondary">
-                    {Math.round(s.weight * 100)}% of exam · {data.counts[s.id]} questions · {checked}/{topics.length} topics checked
-                  </Txt>
-                </View>
-                <Icon name="chevronRight" size={18} color={colors.textTertiary} />
-              </View>
-              <ProgressBar value={data.mastery[s.id]} color={color} height={6} label={`${s.title} mastery`} />
-            </CardButton>
-          </Animated.View>
-        );
-      })}
       <Txt variant="footnote" tone="secondary" center>
         Each section has a {SECTION_EXAM.count}-question practice exam and a quick check for every topic.
       </Txt>

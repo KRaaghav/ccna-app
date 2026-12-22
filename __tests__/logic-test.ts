@@ -270,3 +270,18 @@ describe('daily challenges', () => {
     expect(c[2].progress).toBe(15);
   });
 });
+
+describe('typed answers forgive small typos', () => {
+  const { isCorrect, fillTypo } = require('../src/lib/scoring');
+  const cmd = { id: 'x', topic: 2, subtopic: 's', type: 'fill', question: 'q', options: [], answer: ['show vlan brief'], explanation: '', difficulty: 1 };
+  const num = { ...cmd, answer: ['255.255.255.192'] };
+  it('accepts one typo in a word answer and says the right spelling', () => {
+    expect(isCorrect(cmd, ['show vlan breif'])).toBe(true);
+    expect(fillTypo(cmd, ['show vlan breif'])).toBe('show vlan brief');
+    expect(fillTypo(cmd, ['show vlan brief'])).toBeNull();
+  });
+  it('still needs numbers and big mistakes to be right', () => {
+    expect(isCorrect(num, ['255.255.255.129'])).toBe(false);
+    expect(isCorrect(cmd, ['show ip route'])).toBe(false);
+  });
+});

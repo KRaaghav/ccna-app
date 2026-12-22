@@ -11,7 +11,7 @@ import { useSettings } from '../../hooks/useSettings';
 import { TOPICS_MAP } from '../../data/blueprint';
 import { aiConfigured, aiErrorMessage, explainAnswer } from '../../lib/ai';
 import { reportQuestion, toggleBookmark } from '../../lib/db';
-import { formatAnswer } from '../../lib/scoring';
+import { fillTypo, formatAnswer } from '../../lib/scoring';
 import { Question, UserResponse } from '../../lib/types';
 import { duration, radius, space, useTheme } from '../../theme';
 import { Button, Icon, IconButton, Txt } from '../ui';
@@ -121,6 +121,11 @@ export function AnswerFeedback({
           onPress={async () => onBookmarkChange(await toggleBookmark(db, q.id))}
         />
       </View>
+      {correct && fillTypo(q, response) && (
+        <Txt variant="footnote" tone="secondary">
+          Tiny typo, still counted! It’s spelled <Txt variant="footnote" weight="700">{fillTypo(q, response)}</Txt>.
+        </Txt>
+      )}
       {!correct && (
         <View style={{ gap: 2 }}>
           <Txt variant="footnote" tone="secondary" weight="600">

@@ -85,12 +85,34 @@ export default function Progress() {
         </Card>
       </Animated.View>
 
+      <SectionHeader title="Stats" />
+      <View style={{ gap: space.xs }}>
+        <View style={{ flexDirection: 'row', gap: space.xs }}>
+          <StatTile label="Answered" value={data.summary.questionsAnswered} icon="checkCircle" />
+          <StatTile label="Accuracy" value={`${overall}%`} icon="star" color={colors.warning} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: space.xs }}>
+          <StatTile label="Streak" value={data.summary.streak} icon="fire" color={colors.streak} />
+          <StatTile label="Best streak" value={data.summary.longest} icon="trophy" color={colors.warning} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: space.xs }}>
+          <StatTile label="Subnets solved" value={data.badgeStats.subnetsSolved} icon="calculator" />
+          <StatTile label="Cards learned" value={data.badgeStats.cardsLearned} icon="cards" />
+        </View>
+        <View style={{ flexDirection: 'row', gap: space.xs }}>
+          <StatTile label="Focus time" value={`${data.badgeStats.studyMinutes}m`} icon="clock" />
+          <StatTile label="Labs done" value={data.badgeStats.labsCompleted} icon="terminal" />
+        </View>
+      </View>
+
       <SectionHeader title="Section mastery" />
       <Animated.View entering={enter(1)}>
         <Card>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', rowGap: space.md }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md }}>
             {TOPIC_IDS.map((t) => (
-              <ProgressRing key={t} value={data.mastery[t]} color={topicColor(colors, t)} caption={TOPICS[t].short} size={72} />
+              <View key={t} style={{ width: '33.33%', alignItems: 'center' }}>
+                <ProgressRing value={data.mastery[t]} color={topicColor(colors, t)} caption={TOPICS[t].short} size={72} />
+              </View>
             ))}
           </View>
           <Txt variant="footnote" tone="secondary" center>
@@ -125,26 +147,6 @@ export default function Progress() {
           )}
         </Card>
       </Animated.View>
-
-      <SectionHeader title="Stats" />
-      <View style={{ gap: space.xs }}>
-        <View style={{ flexDirection: 'row', gap: space.xs }}>
-          <StatTile label="Answered" value={data.summary.questionsAnswered} icon="checkCircle" />
-          <StatTile label="Accuracy" value={`${overall}%`} icon="star" color={colors.warning} />
-        </View>
-        <View style={{ flexDirection: 'row', gap: space.xs }}>
-          <StatTile label="Streak" value={data.summary.streak} icon="fire" color={colors.streak} />
-          <StatTile label="Best streak" value={data.summary.longest} icon="trophy" color={colors.warning} />
-        </View>
-        <View style={{ flexDirection: 'row', gap: space.xs }}>
-          <StatTile label="Subnets solved" value={data.badgeStats.subnetsSolved} icon="calculator" />
-          <StatTile label="Cards learned" value={data.badgeStats.cardsLearned} icon="cards" />
-        </View>
-        <View style={{ flexDirection: 'row', gap: space.xs }}>
-          <StatTile label="Focus time" value={`${data.badgeStats.studyMinutes}m`} icon="clock" />
-          <StatTile label="Labs done" value={data.badgeStats.labsCompleted} icon="terminal" />
-        </View>
-      </View>
 
       <SectionHeader title="Badges" />
       <CardButton onPress={() => router.push('/badges')} accessibilityLabel={`Badges: ${data.badgeIds.length} of ${BADGES.length} earned`}>
