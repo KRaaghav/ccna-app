@@ -19,7 +19,7 @@ export default function LabList() {
   return (
     <Screen>
       <Txt variant="callout" tone="secondary">
-        Configure the simulated devices until every task turns green. Hints and an AI coach help if you get stuck.
+        Each lab walks you through one job, step by step. Stuck on a step? It can show you what to type and what each command means.
       </Txt>
       {!done ? (
         <SkeletonScreen rows={6} />
@@ -44,7 +44,7 @@ export default function LabList() {
                     {lab.summary}
                   </Txt>
                   <Txt variant="footnote" weight="700">
-                    {LEVEL[lab.difficulty]}, {lab.tasks.length} tasks
+                    {LEVEL[lab.difficulty]}, {lab.tasks.length} steps
                   </Txt>
                 </View>
               </CardButton>

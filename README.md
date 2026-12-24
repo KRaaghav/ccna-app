@@ -14,7 +14,7 @@ No ads, no paywall, no account.
 | Area | What's included |
 |---|---|
 | **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 452 original questions in total. |
-| **Practice** | A 100-question/120-minute mock exam weighted like the real exam, Smart Review, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
+| **Practice** | A 100-question/120-minute mock exam weighted like the real exam, Catch-up quiz, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
 | **Subnet trainer** | Random IPv4 problems (network, broadcast, first/last host, host count, mask, wildcard), plus VLSM and IPv6 drills (shortening, expanding, EUI-64). Three difficulty levels, an address keypad, a view of the network and host bits, a timer, best times, and a step-by-step worked solution when you miss. |
 | **Flashcards** | SM-2 spaced repetition. Decks: ports, OSI/TCP-IP, show commands, acronyms, administrative distance and key terms. Swipe right if you know it, left if you're still learning. |
 | **Progress** | A strength map of all 36 topics, mastery per section, an accuracy chart, a readiness score, stats and badges. |
@@ -22,7 +22,7 @@ No ads, no paywall, no account.
 | **IOS simulator** | Router and switch CLI with abbreviations, `?` help, tab-complete, history and `show` commands. |
 | **Guided labs** | 11 labs with tappable topology diagrams and live auto-checks: VLANs and trunking, inter-VLAN routing, static and floating routes, OSPF, standard and extended ACLs, NAT/PAT, DHCP, port security, SSH and EtherChannel. |
 | **Repair tickets** | 10 broken networks. You get a complaint, use `show` commands to find the cause, and fix it. Closing a ticket explains what was wrong. |
-| **Smart Review** | Missed questions come back after 1, 3, 7 and 21 days. The rest of the session comes from the topics that would raise your score most. |
+| **Catch-up quiz** | Missed questions come back after 1, 3, 7 and 21 days. The rest of the session comes from the topics that would raise your score most. |
 | **Toolbox** | Subnet calculator, binary/decimal/hex converter, wildcard calculator, port lookup, AD table and a searchable cheat sheet. |
 | **Search** | One box for every topic, command, port, flashcard and lab. |
 | **Pick up where you left off** | Quizzes and exams are saved after every answer, clock included, so closing the app never loses one. |
@@ -52,7 +52,7 @@ Expo Go has to support the same Expo SDK version as this project (SDK 58). If it
 ### Run the tests
 
 ```bash
-npm test            # 275 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab and repair ticket, Smart Review, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
+npm test            # 291 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab and repair ticket, Catch-up quiz, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
 npx expo-doctor     # Expo project health check
 npm run typecheck   # TypeScript
 npx expo lint       # ESLint

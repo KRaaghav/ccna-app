@@ -34,7 +34,7 @@ export const MODE_TITLES: Record<QuizMode, string> = {
   mistakes: 'Review Mistakes',
   bookmarks: 'Bookmarked',
   weak: 'Weak Spots',
-  smart: 'Smart Review',
+  smart: 'Catch-up quiz',
   daily: 'Daily Challenge',
   placement: 'Placement Quiz',
 };

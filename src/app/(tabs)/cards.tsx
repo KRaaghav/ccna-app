@@ -4,6 +4,7 @@ import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { CardFan, DeckTile } from '../../components/DeckStack';
+import { HowItWorks } from '../../components/HowItWorks';
 import { Mascot } from '../../components/Mascot';
 import { Button, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
 import { DECKS } from '../../data/decks';
@@ -55,7 +56,15 @@ export default function Cards() {
             </Txt>
             {nextDue && <Button title={all.due ? 'Review cards' : 'Learn new cards'} icon="play" onPress={() => router.push('/flashcards')} />}
           </Animated.View>
-          <SectionHeader title="Decks" />
+          <HowItWorks
+            title="How cards are scheduled"
+            points={[
+              'Say you know a card and it comes back after a day, then about a week, then longer each time.',
+              'Say you don’t and it comes back soon.',
+              'Know it twice in a row and it counts as learned. You’ll still see it now and then, so it sticks.',
+            ]}
+          />
+          <SectionHeader title="Decks" body="Study one subject at a time." />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {DECKS.map((d, i) => {
               const s = stats(d.id);

@@ -1,5 +1,5 @@
-// Labs tab: a rack of gear. Guided labs are devices to bring online; the
-// simulator, subnet trainer and toolbox are mounted below them.
+// Labs tab: what to do next, then three racks: guided labs, repair tickets
+// and practice tools.
 
 import { LightStatusBar } from '../../components/LightStatusBar';
 import { router } from 'expo-router';
@@ -8,12 +8,12 @@ import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Cursor, LabUnits, Rack, Unit } from '../../components/Rack';
-import { Button, Icon, Pressy, Screen, Txt } from '../../components/ui';
+import { Button, Icon, Pressy, Screen, SectionHeader, Txt } from '../../components/ui';
 import { LABS } from '../../data/labs';
 import { TICKETS } from '../../data/tickets';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { getLabsDone, getRushBest, getSubnetStats } from '../../lib/db';
-import { enter, space, useTheme } from '../../theme';
+import { enter, GUTTER, space, useTheme } from '../../theme';
 
 const LEVEL = ['', 'Beginner', 'Intermediate', 'Advanced'];
 
@@ -26,38 +26,57 @@ export default function Labs() {
   const fixed = TICKETS.filter((t) => data?.labs.has(t.id)).length;
   const nextId = data ? LABS.find((l) => !data.labs.has(l.id))?.id : undefined;
 
+  const nextLab = LABS.find((l) => l.id === nextId);
+
   return (
-    <Screen tab background={colors.rack} ink={colors.onRack} title="Labs" headerRight={<Txt variant="headline" color={colors.onRack}>{labsDone} of {LABS.length} online</Txt>}>
+    <Screen tab background={colors.rack} ink={colors.onRack} title="Labs">
       <LightStatusBar />
       <Txt variant="callout" color={colors.onRack} style={{ marginTop: -space.xs }}>
-        Configure each device to bring it online. Every task checks itself as you type.
+        Practice on pretend routers and switches. You type real Cisco commands, and nothing you do can break anything.
       </Txt>
+
+      {nextLab && (
+        <Animated.View entering={enter(0)} style={{ marginHorizontal: -GUTTER, backgroundColor: colors.cta, padding: space.lg, gap: space.sm }}>
+          <View style={{ gap: 2 }}>
+            <Txt variant="subhead" weight="700" color={colors.onCta}>
+              {labsDone ? 'Your next lab' : 'Start here'}
+            </Txt>
+            <Txt variant="title1" color={colors.onCta}>
+              {nextLab.title}
+            </Txt>
+            <Txt variant="callout" color={colors.onCta}>
+              {nextLab.summary} {nextLab.tasks.length} steps, and every step can show you what to type.
+            </Txt>
+          </View>
+          <Button kind="secondary" title={labsDone ? 'Start this lab' : 'Start your first lab'} icon="play" onPress={() => router.push({ pathname: '/labs/[id]', params: { id: nextLab.id } })} />
+        </Animated.View>
+      )}
+
+      <SectionHeader
+        title="Guided labs"
+        body="Set up a network from nothing, one step at a time."
+        ink={colors.onRack}
+        action={<Txt variant="headline" color={colors.onRack}>{labsDone} of {LABS.length} done</Txt>}
+      />
       <Rack>
-        <Pressy onPress={() => router.push('/port-rush')} pressScale={0.985} sink={2} accessibilityLabel={`Port Rush. 60-second port game. Best score ${data?.rush ?? 0}.`}>
-          <Unit color="#1F5FBF">
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm }}>
-              <Icon name="bolt" solid size={34} color={colors.cta} />
-              <View style={{ flex: 1 }}>
-                <Txt variant="title3" color="#FFFFFF">
-                  Port Rush
-                </Txt>
-                <Txt variant="footnote" color="#DCE9FF">
-                  60 seconds to plug in every service
-                </Txt>
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Txt variant="title3" color="#FFFFFF" style={{ fontVariant: ['tabular-nums'] }}>
-                  {data?.rush ? data.rush : 'New'}
-                </Txt>
-                {data?.rush ? (
-                  <Txt variant="footnote" color="#DCE9FF">
-                    best
-                  </Txt>
-                ) : null}
-              </View>
-            </View>
-          </Unit>
-        </Pressy>
+        <LabUnits
+          onOpen={(id) => router.push({ pathname: '/labs/[id]', params: { id } })}
+          labs={LABS.map((l) => {
+            const state = data?.labs.has(l.id) ? 'done' : l.id === nextId ? 'next' : 'todo';
+            return { id: l.id, title: l.title, state, detail: state === 'done' ? 'Done' : `${LEVEL[l.difficulty]}, ${l.tasks.length} steps` };
+          })}
+        />
+
+      </Rack>
+      <Pressy onPress={() => router.push('/labs')} accessibilityLabel="See what each lab covers" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Icon name="list" solid size={20} color={colors.onRack} />
+        <Txt variant="headline" color={colors.onRack}>
+          See what each lab covers
+        </Txt>
+      </Pressy>
+
+      <SectionHeader title="Fix a broken network" body="Someone reports a problem. You look around, find the cause and fix it, like a real help desk." ink={colors.onRack} />
+      <Rack>
         <Pressy onPress={() => router.push('/tickets')} pressScale={0.985} sink={2} accessibilityLabel={`Repair tickets. Broken networks to fix. ${fixed} of ${TICKETS.length} fixed.`}>
           <Unit color="#C40026">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm }}>
@@ -67,7 +86,7 @@ export default function Labs() {
                   Repair tickets
                 </Txt>
                 <Txt variant="footnote" color="#FFE3E7">
-                  Broken networks. Find out why.
+                  {fixed} of {TICKETS.length} fixed
                 </Txt>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
@@ -83,24 +102,45 @@ export default function Labs() {
             </View>
           </Unit>
         </Pressy>
-        <LabUnits
-          onOpen={(id) => router.push({ pathname: '/labs/[id]', params: { id } })}
-          labs={LABS.map((l) => {
-            const state = data?.labs.has(l.id) ? 'done' : l.id === nextId ? 'next' : 'todo';
-            return { id: l.id, title: l.title, state, detail: state === 'done' ? `${LEVEL[l.difficulty]}, online` : state === 'next' ? `${LEVEL[l.difficulty]}, plug in next` : LEVEL[l.difficulty] };
-          })}
-        />
+      </Rack>
 
+      <SectionHeader title="Practice tools" body="Short drills and a sandbox. Use them in any order." ink={colors.onRack} />
+      <Rack>
+        <Pressy onPress={() => router.push('/port-rush')} pressScale={0.985} sink={2} accessibilityLabel={`Port Rush. 60-second port game. Best score ${data?.rush ?? 0}.`}>
+          <Unit color="#1F5FBF">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm }}>
+              <Icon name="bolt" solid size={34} color={colors.cta} />
+              <View style={{ flex: 1 }}>
+                <Txt variant="title3" color="#FFFFFF">
+                  Port Rush
+                </Txt>
+                <Txt variant="footnote" color="#DCE9FF">
+                  Match services to port numbers in 60 seconds
+                </Txt>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Txt variant="title3" color="#FFFFFF" style={{ fontVariant: ['tabular-nums'] }}>
+                  {data?.rush ? data.rush : 'New'}
+                </Txt>
+                {data?.rush ? (
+                  <Txt variant="footnote" color="#DCE9FF">
+                    best
+                  </Txt>
+                ) : null}
+              </View>
+            </View>
+          </Unit>
+        </Pressy>
         <Animated.View entering={enter(1)}>
           <Pressy onPress={() => router.push('/simulator')} pressScale={0.985} sink={2} accessibilityLabel="IOS simulator. Free-play router and switch command line.">
             <Unit color="#34434F">
               <View style={{ paddingVertical: space.sm, gap: space.xs }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
                   <Txt variant="headline" color="#FFFFFF" style={{ flex: 1 }}>
-                    IOS simulator
+                    Free practice
                   </Txt>
                   <Txt variant="footnote" color="#D5DEE6">
-                    Free play
+                    Try any command
                   </Txt>
                 </View>
                 <View style={{ backgroundColor: colors.terminalBg, borderRadius: 5, padding: space.sm, gap: 4 }}>
@@ -124,7 +164,7 @@ export default function Labs() {
             <View style={{ paddingVertical: space.sm, gap: space.xs }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Txt variant="headline" color={colors.plateInk} style={{ flex: 1 }}>
-                  Subnet trainer
+                  Subnet practice
                 </Txt>
                 <Txt variant="footnote" color={colors.plateMuted}>
                   {data?.subnet.solved ?? 0} solved
@@ -160,12 +200,6 @@ export default function Labs() {
           </Pressy>
         </Animated.View>
       </Rack>
-      <Pressy onPress={() => router.push('/labs')} accessibilityLabel="See what each lab covers" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Icon name="list" solid size={20} color={colors.onRack} />
-        <Txt variant="headline" color={colors.onRack}>
-          See what each lab covers
-        </Txt>
-      </Pressy>
     </Screen>
   );
 }

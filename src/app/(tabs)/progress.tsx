@@ -18,6 +18,7 @@ import {
   Txt,
 } from '../../components/ui';
 import { MasteryLines, NumbersLog, ReadinessLine, StudyCalendar } from '../../components/ProgressParts';
+import { HowItWorks } from '../../components/HowItWorks';
 import { StrengthMap } from '../../components/StrengthMap';
 import { SECTIONS } from '../../data/blueprint';
 import { useFocusLoad } from '../../hooks/useLoad';
@@ -75,15 +76,24 @@ export default function Progress() {
               : 'Estimated from topic mastery, which tops out at 70%. Take a full mock exam for a real score.'
           }
         />
+        <HowItWorks
+          title="What readiness means"
+          ink={colors.onHero}
+          points={[
+            'It’s our estimate of the score you’d get if you took the exam today.',
+            'Once you’ve taken a mock exam, it uses your last three, and the newest counts most.',
+            `Aim for ${PASS_PERCENT}% or more, twice in a row, before you book the real one.`,
+          ]}
+        />
       </View>
 
-      <SectionHeader title="Days you studied" />
+      <SectionHeader title="Days you studied" body="Brighter means you did more that day." />
       <StudyCalendar weeks={data.calendar} />
 
-      <SectionHeader title="Section mastery" />
+      <SectionHeader title="How well you know each section" />
       <Animated.View entering={enter(1)} style={{ gap: space.xs }}>
         <Txt variant="footnote" tone="secondary" style={{ marginTop: -space.xs }}>
-          Weakest first, from your last 20 answers in each section.
+          The share of your last 20 answers you got right, lowest first. It starts low, because it takes 20 answers in a section to reach 100%.
         </Txt>
         <MasteryLines
           onOpen={(id) => router.push({ pathname: '/section/[id]', params: { id: String(id) } })}

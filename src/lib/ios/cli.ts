@@ -30,6 +30,8 @@ export class IosSession {
   d: DeviceState;
   mode: Mode = 'user';
   history: string[] = [];
+  /** Commands the device accepted, in lower case. */
+  accepted: string[] = [];
   // What the current sub-mode is editing:
   private ifaces: string[] = [];
   private vlanIds: number[] = [];
@@ -107,7 +109,16 @@ export class IosSession {
       if (r.kind === 'ambiguous') return [`% Ambiguous command:  "${line.trim()}"`];
       return [this.caret(line, r.tokenIndex + offset), INVALID];
     }
+    this.accepted.push(line.trim().toLowerCase());
     return r.node.run!({ args: r.args, negate }) ?? [];
+  }
+
+  /** Every mode where this line would be a complete, valid command. */
+  worksIn(line: string): Mode[] {
+    const tokens = tokenize(line);
+    if (tokens[0]?.toLowerCase() === 'no') tokens.shift();
+    if (!tokens.length) return [];
+    return (Object.keys(this.trees) as Mode[]).filter((m) => parse(this.trees[m], tokens).ok);
   }
 
   /** Tab completion for the current mode. */

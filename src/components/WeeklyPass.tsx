@@ -73,7 +73,7 @@ export function WeeklyPass({ punches, full, daysLeft }: { punches: Punch[]; full
             Weekly pass
           </Txt>
           <Txt variant="footnote" color={FAINT}>
-            {full ? 'Filled. A new pass starts Monday.' : daysLeft === 1 ? 'Last day to fill it' : `${daysLeft} days left to fill it`}
+            {full ? 'Filled. A new pass starts Monday.' : daysLeft === 1 ? 'Six goals for this week. Last day.' : `Six goals for this week. ${daysLeft} days left.`}
           </Txt>
         </View>
         <View style={{ alignItems: 'flex-end' }}>

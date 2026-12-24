@@ -7,13 +7,22 @@ import { Icon, IconName } from './Icon';
 import { Pressy } from './Pressy';
 import { Txt } from './Text';
 
-export function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
-  return (
+export function SectionHeader({ title, body, action, ink }: { title: string; /** What this part of the screen is for. */ body?: string; action?: React.ReactNode; /** Text color, on a dark page. */ ink?: string }) {
+  const row = (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: space.sm, marginBottom: -space.xxs, minHeight: 28 }}>
-      <Txt variant="title2" accessibilityRole="header" style={{ flex: 1 }}>
+      <Txt variant="title2" color={ink} accessibilityRole="header" style={{ flex: 1 }}>
         {title}
       </Txt>
       {action}
+    </View>
+  );
+  if (!body) return row;
+  return (
+    <View style={{ gap: space.xs }}>
+      {row}
+      <Txt variant="callout" tone="secondary" color={ink}>
+        {body}
+      </Txt>
     </View>
   );
 }

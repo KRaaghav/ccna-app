@@ -24,7 +24,8 @@ export function DailyChallenges({ challenges, swept }: { challenges: DailyChalle
   return (
     <View style={{ gap: space.xxs }}>
       <SectionHeader
-        title="Today’s stops"
+        title="Today’s goals"
+        body="Four small goals that change every day. They reset at midnight."
         action={
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <Icon name="trophy" solid size={18} color={swept ? colors.success : colors.topics[3]} />

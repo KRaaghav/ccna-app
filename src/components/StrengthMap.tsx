@@ -23,7 +23,7 @@ export function StrengthMap({ strengths }: { strengths: TopicStrength[] }) {
   return (
     <View style={{ gap: space.md }}>
       <Txt variant="footnote" tone="secondary" style={{ marginTop: -space.xs }}>
-        {started} of {strengths.length} topics started. Taller is stronger, from your last 10 answers on each.
+        Each bar is one topic, and a fuller bar means more right answers lately. Tap one to see its name. You’ve started {started} of {strengths.length}.
       </Txt>
       <View style={{ gap: space.sm }}>
         {SECTIONS.map((sec) => {

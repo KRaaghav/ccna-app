@@ -17,6 +17,7 @@ import {
   Txt,
 } from '../../components/ui';
 import { Departures } from '../../components/Departures';
+import { HowItWorks } from '../../components/HowItWorks';
 import { Mascot } from '../../components/Mascot';
 import { ResumeCard } from '../../components/ResumeCard';
 import { SignTile } from '../../components/SignTile';
@@ -83,20 +84,29 @@ export default function Study() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Txt variant="title1" color={colors.onCta}>
-              Smart Review
+              Catch-up quiz
             </Txt>
             <Txt variant="callout" color={colors.onCta}>
               {data.due
-                ? `${Math.min(data.due, SMART.maxReviews)} you missed before, then your weakest topics.`
-                : `${SMART.size} questions from the topics that would raise your score most.`}
+                ? `${SMART.size} questions. The first ${Math.min(data.due, SMART.maxReviews)} are ones you got wrong on an earlier day. The rest are from the topics you score lowest on.`
+                : `${SMART.size} questions from the topics you score lowest on. Anything you get wrong comes back here tomorrow.`}
             </Txt>
           </View>
           <Mascot size={84} mood="thinking" />
         </View>
-        <Button kind="secondary" title="Start Smart Review" icon="play" onPress={() => start('smart')} />
+        <Button kind="secondary" title="Start catch-up quiz" icon="play" onPress={() => start('smart')} />
+        <HowItWorks
+          ink={colors.onCta}
+          points={[
+            'Get a question wrong anywhere in Uplink, and it shows up here the next day.',
+            'Get it right, and it comes back after 3 days, then 7, then 21. The growing gaps are what make it stick.',
+            'Right four times in a row and it’s finished. One more miss starts it over.',
+            'The other questions come from topics with your lowest scores. Topics that count for more of the exam come first.',
+          ]}
+        />
       </Animated.View>
 
-      <SectionHeader title="Mixed quiz" />
+      <SectionHeader title="Mixed quiz" body="Random questions from all six sections, in the same proportions as the real exam. You see the answer and why after each one." />
       <Animated.View entering={enter(1)} style={{ gap: space.sm }}>
         <Segmented
           label="Number of questions"
@@ -105,20 +115,17 @@ export default function Study() {
           options={[10, 25, 50].map((n) => ({ value: n, label: `${n} questions` }))}
         />
         <Button title={`Start ${mixedCount}-question quiz`} icon="swap" onPress={() => start('mixed', { count: String(mixedCount) })} />
-        <Txt variant="footnote" tone="secondary" center>
-          Every section, weighted like the exam
-        </Txt>
       </Animated.View>
 
-      <SectionHeader title="Fix what’s weak" />
+      <SectionHeader title="Pick what to work on" />
       <Animated.View entering={enter(2)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <SignTile icon="bolt" title="Weak spots" body="Lowest topics first" color={colors.topics[3]} onPress={() => start('weak')} />
-        <SignTile icon="refresh" title="Mistakes" body={data.mistakes ? 'To get right' : 'Nothing to review'} count={data.mistakes} color={colors.topics[1]} onPress={() => start('mistakes', { count: '25' })} />
-        <SignTile icon="bookmark" title="Bookmarks" body={data.bookmarks ? 'Saved by you' : 'None saved yet'} count={data.bookmarks} color={colors.topics[0]} onPress={() => start('bookmarks')} />
+        <SignTile icon="bolt" title="Weak spots" body="10 questions: ones you miss most, and your 2 lowest sections" color={colors.topics[3]} onPress={() => start('weak')} />
+        <SignTile icon="refresh" title="Mistakes" body={data.mistakes ? 'Questions you got wrong last time' : 'Questions you get wrong land here'} count={data.mistakes} color={colors.topics[1]} onPress={() => start('mistakes', { count: '25' })} />
+        <SignTile icon="bookmark" title="Bookmarks" body={data.bookmarks ? 'Questions you saved' : 'Tap the bookmark on any question to save it'} count={data.bookmarks} color={colors.topics[0]} onPress={() => start('bookmarks')} />
         {aiConfigured() ? (
           <SignTile icon="sparkles" title="AI practice" body="Fresh questions" color={colors.topics[4]} onPress={() => router.push('/ai-practice')} />
         ) : (
-          <SignTile icon="chat" title="Quiz with Pip" body="One at a time, in chat" color={colors.topics[4]} onPress={() => router.push({ pathname: '/tutor', params: { q: 'Quiz me' } })} />
+          <SignTile icon="chat" title="Quiz with Pip" body="Pip asks, you answer, in a chat" color={colors.topics[4]} onPress={() => router.push({ pathname: '/tutor', params: { q: 'Quiz me' } })} />
         )}
       </Animated.View>
 

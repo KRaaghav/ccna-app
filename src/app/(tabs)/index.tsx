@@ -8,6 +8,7 @@ import Animated from 'react-native-reanimated';
 import { DailyChallenges } from '../../components/DailyChallenges';
 import { Flame } from '../../components/Flame';
 import { LineMap } from '../../components/LineMap';
+import { HowItWorks } from '../../components/HowItWorks';
 import { Mascot } from '../../components/Mascot';
 import { ResumeCard } from '../../components/ResumeCard';
 import { Reward, RewardModal } from '../../components/RewardModal';
@@ -97,7 +98,7 @@ export default function Home() {
   const next: NextStep = !dailyDone
     ? { icon: 'bolt', title: 'Daily challenge', reason: '5 questions and a subnet problem, +50 XP', go: () => router.push({ pathname: '/quiz', params: { mode: 'daily', ...(data.paused?.params.mode === 'daily' ? { resume: '1' } : {}) } }) }
     : data.dueQuestions >= 5
-      ? { icon: 'refresh', title: 'Smart Review', reason: `${data.dueQuestions} questions you missed are ready to try again`, go: () => router.push({ pathname: '/quiz', params: { mode: 'smart' } }) }
+      ? { icon: 'refresh', title: 'Catch-up quiz', reason: `${data.dueQuestions} questions you got wrong on an earlier day are ready to try again`, go: () => router.push({ pathname: '/quiz', params: { mode: 'smart' } }) }
       : data.dueCards >= 10
       ? { icon: 'cards', title: `${data.dueCards} flashcards to review`, reason: 'Reviewing on time locks them into memory', go: () => router.push('/flashcards') }
       : data.nextTopic
@@ -107,7 +108,7 @@ export default function Home() {
             reason: `Next stop, ${SECTIONS.find((x) => x.id === data.nextTopic!.section)?.title} line`,
             go: () => router.push({ pathname: '/topic/[id]', params: { id: data.nextTopic!.id } }),
           }
-        : { icon: 'bolt', title: 'Smart Review', reason: 'Questions picked to raise your score', go: () => router.push({ pathname: '/quiz', params: { mode: 'smart' } }) };
+        : { icon: 'bolt', title: 'Catch-up quiz', reason: '15 questions from the topics you score lowest on', go: () => router.push({ pathname: '/quiz', params: { mode: 'smart' } }) };
 
   const goalLeft = Math.max(0, settings.dailyGoal - todayQs);
 
@@ -138,6 +139,15 @@ export default function Home() {
           onExam={() => router.push(settings.examDate ? '/plan' : '/settings')}
         />
       </Animated.View>
+
+      <HowItWorks
+        title="How to read the map"
+        points={[
+          'Each colored line is one of the six exam sections. Each stop on it is a topic.',
+          'Get 4 of 5 right on a topic’s quick check and its stop fills in.',
+          'Tap a line to see its topics. The highlighted stop is the one we suggest next.',
+        ]}
+      />
 
       <View style={{ marginHorizontal: -GUTTER, backgroundColor: colors.hero, padding: space.lg, gap: space.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
@@ -178,6 +188,14 @@ export default function Home() {
           active={data.active}
           frozen={data.frozen}
           onPress={() => router.push('/progress')}
+        />
+        <HowItWorks
+          title="How streaks and freezes work"
+          points={[
+            'Do anything that earns XP, even one question, and the day counts.',
+            'Every 7 days in a row earns a freeze. You can hold 2.',
+            'Miss a day and a freeze is used for you, so your streak survives.',
+          ]}
         />
       </Animated.View>
 
