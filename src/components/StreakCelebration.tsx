@@ -72,8 +72,8 @@ function Celebration({ streak, longest, today, active, frozen, onClose }: Moment
       pop.set(withDelay(250, withSequence(withTiming(1.22, { duration: 260 }), withSpring(1, { damping: 7, stiffness: 160 }))));
       glow.set(withDelay(300, withTiming(1, { duration: 700 })));
     }
-    const timers = [setTimeout(() => haptics.play('medium'), 300), setTimeout(() => haptics.success(), 900)];
-    return () => timers.forEach(clearTimeout);
+    const t = setTimeout(() => haptics.win(), 300); // as the flame pops
+    return () => clearTimeout(t);
     // Plays once when it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

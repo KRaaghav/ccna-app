@@ -94,7 +94,6 @@ function OctetSwitches({ value, onChange }: { value: number; onChange: (v: numbe
                 {bit}
               </Txt>
               <Pressy
-                haptic="selection"
                 sink={2}
                 hitSlop={2}
                 onPress={() => onChange(value ^ bit)}

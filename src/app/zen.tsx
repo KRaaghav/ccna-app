@@ -58,7 +58,7 @@ function Orb({ pattern, running }: { pattern: Pattern; running: boolean }) {
       setLeft(s.secs);
       remaining = s.secs;
       if (!reduce) size.set(withTiming(s.to, { duration: s.secs * 1000, easing: Easing.inOut(Easing.sin) }));
-      haptics.select();
+      haptics.cue();
     };
     begin(0);
     const t = setInterval(() => {
@@ -161,7 +161,6 @@ export default function Zen() {
   });
 
   const start = () => {
-    haptics.tap();
     setGathered(0);
     setSecondsLeft(minutes * 60);
     setLights(Array.from({ length: 9 }, () => makeLight(area.w, true)));
@@ -178,7 +177,7 @@ export default function Zen() {
       if (left === 0) {
         clearInterval(t);
         setPhase('done');
-        haptics.success();
+        haptics.win();
         logActivity(db, { xp: ZEN_XP }).catch(() => {});
       }
     }, 1000);
@@ -188,7 +187,6 @@ export default function Zen() {
   }, [phase]);
 
   const gather = (key: number, x: number) => {
-    haptics.select();
     setGathered((g) => g + 1);
     setRipples((r) => [...r, { id: key, x, y: area.h * 0.3, color: '#FFFFFF' }]);
     setLights((ls) => ls.map((l) => (l.key === key ? makeLight(area.w) : l)));
@@ -256,7 +254,7 @@ export default function Zen() {
                 options={(Object.keys(PATTERNS) as Pattern[]).map((p) => ({ value: p, label: PATTERNS[p].label }))}
               />
               <Segmented label="Length" value={minutes} onChange={setMinutes} options={[1, 3, 5].map((m) => ({ value: m, label: `${m} min` }))} />
-              <Button title="Begin" icon="play" onPress={start} haptic="none" />
+              <Button title="Begin" icon="play" onPress={start} />
               <Button kind="tertiary" title="Or try Lantern Sky: calm CCNA matching" onPress={() => router.replace('/lanterns')} />
             </>
           )}

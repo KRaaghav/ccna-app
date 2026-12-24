@@ -86,7 +86,6 @@ export default function TopicScreen() {
       {next && (
         <Pressy
           onPress={() => router.replace({ pathname: '/topic/[id]', params: { id: next.id } })}
-          haptic="light"
           pressScale={0.99}
           accessibilityLabel={`Next stop, ${next.title}`}
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, minHeight: 60, paddingHorizontal: space.md, borderRadius: radius.md + 2, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, backgroundColor: colors.surface }}

@@ -11,7 +11,6 @@ export function SignTile({ icon, title, body, count, color, onPress }: { icon: I
   return (
     <Pressy
       onPress={onPress}
-      haptic="medium"
       pressScale={0.98}
       sink={3}
       accessibilityLabel={`${title}. ${body}`}

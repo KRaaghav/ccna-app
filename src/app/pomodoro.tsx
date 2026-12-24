@@ -37,7 +37,7 @@ export default function Pomodoro() {
   const complete = async () => {
     setRunning(false);
     endsAt.current = null;
-    haptics.success();
+    haptics.win();
     if (phase === 'focus') {
       await logActivity(db, { studyMinutes: focusMin, xp: XP.pomodoro });
       setSessions((s) => s + 1);
@@ -70,7 +70,6 @@ export default function Pomodoro() {
   }, [running]);
 
   const start = () => {
-    haptics.tap();
     endsAt.current = Date.now() + remaining * 1000;
     setRunning(true);
   };
@@ -131,7 +130,7 @@ export default function Pomodoro() {
           {running ? (
             <Button title="Pause" icon="pause" kind="secondary" onPress={pause} />
           ) : (
-            <Button title={remaining < total ? 'Resume' : phase === 'break' ? 'Start break' : 'Start'} icon="play" onPress={start} haptic="none" />
+            <Button title={remaining < total ? 'Resume' : phase === 'break' ? 'Start break' : 'Start'} icon="play" onPress={start} />
           )}
           {phase === 'break' && !running ? <Button title="Take a zen break" kind="secondary" icon="moon" onPress={() => router.push('/zen')} /> : null}
           {!pristine && <Button title="Reset" kind="secondary" size="md" icon="refresh" onPress={reset} />}

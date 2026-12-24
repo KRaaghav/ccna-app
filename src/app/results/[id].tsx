@@ -58,7 +58,7 @@ export default function Results() {
       setSession(s);
       const sum = await getSummary(db);
       setNow({ xp: sum.xp, streak: sum.streak });
-      if (s?.total && s.correct / s.total >= 0.75) haptics.success();
+      if (s?.total && s.correct / s.total >= 0.75) haptics.win();
     })();
     // Play the haptic once when the results first load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -167,7 +167,6 @@ export default function Results() {
                 <Animated.View key={t.topic} entering={enter(i)}>
                   <Pressy
                     onPress={() => router.push({ pathname: '/section/[id]', params: { id: String(t.topic) } })}
-                    haptic="light"
                     pressScale={0.99}
                     accessibilityLabel={`${TOPICS[t.topic].name}, ${t.correct} of ${t.total} right`}
                     style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, minHeight: 52 }}

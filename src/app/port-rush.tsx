@@ -68,8 +68,8 @@ export default function PortRush() {
       setRecord(isBest);
       if (isBest) {
         setBest(score);
-        haptics.success();
-      } else haptics.warn();
+        haptics.win();
+      }
     });
   }, [phase, db, score, right, haptics]);
 
@@ -96,12 +96,11 @@ export default function PortRush() {
       setCombo(c);
       setRight(right + 1);
       setScore(score + rushPoints(c));
-      haptics.play(c % 4 === 0 ? 'success' : 'medium');
     } else {
       setCombo(0);
       setMissed((m) => (m.includes(round.service.name) ? m : [...m, round.service.name]));
       deadline.current -= RUSH_PENALTY * 1000;
-      haptics.error();
+      haptics.wrong();
       if (!reduce) shake.set(withSequence(withTiming(-9, { duration: 45 }), withTiming(9, { duration: 70 }), withTiming(-6, { duration: 60 }), withTiming(0, { duration: 50 })));
     }
     const after = ok ? missed : [...missed, round.service.name];

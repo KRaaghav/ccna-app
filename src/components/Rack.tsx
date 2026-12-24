@@ -109,7 +109,7 @@ export function LabUnits({ labs, onOpen }: { labs: RackLab[]; onOpen: (id: strin
   return (
     <View style={{ gap: GAP }}>
       {labs.map((l, i) => (
-        <Pressy key={l.id} onPress={() => onOpen(l.id)} haptic="medium" pressScale={0.985} sink={2} accessibilityLabel={`${l.title}. ${l.detail}`}>
+        <Pressy key={l.id} onPress={() => onOpen(l.id)} pressScale={0.985} sink={2} accessibilityLabel={`${l.title}. ${l.detail}`}>
           <Unit height={UNIT} color={l.state === 'next' ? colors.cta : undefined}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <Led state={l.state} />
@@ -164,7 +164,7 @@ export function DeviceTabs({ names, active, onChange }: { names: string[]; activ
   return (
     <View style={{ flexDirection: 'row', gap: space.xs }} accessibilityRole="tablist" accessibilityLabel="Device">
       {names.map((n) => (
-        <Pressy key={n} onPress={() => onChange(n)} haptic="selection" accessibilityRole="tab" accessibilityLabel={`${n} console`} accessibilityState={{ selected: n === active }} style={{ flex: 1, alignItems: 'center', borderRadius: 8, backgroundColor: n === active ? colors.cta : '#4A5C6B' }}>
+        <Pressy key={n} onPress={() => onChange(n)} accessibilityRole="tab" accessibilityLabel={`${n} console`} accessibilityState={{ selected: n === active }} style={{ flex: 1, alignItems: 'center', borderRadius: 8, backgroundColor: n === active ? colors.cta : '#4A5C6B' }}>
           <Txt variant="headline" weight="800" color={n === active ? colors.onCta : '#FFFFFF'}>
             {n}
           </Txt>

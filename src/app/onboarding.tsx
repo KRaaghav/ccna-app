@@ -78,8 +78,8 @@ function PlugItIn() {
                 mark={picked !== port ? undefined : port === '22' ? 'right' : 'wrong'}
                 onPress={() => {
                   setPicked(port);
-                  if (port === '22') haptics.success();
-                  else haptics.error();
+                  if (port === '22') haptics.right();
+                  else haptics.wrong();
                 }}
               />
             ))}
@@ -99,12 +99,11 @@ function LightIt() {
     <View style={{ gap: space.lg, alignItems: 'center' }}>
       <Pressy
         disabled={lit}
-        haptic="none"
         pressScale={0.88}
         accessibilityLabel={lit ? 'Your flame is lit' : 'Light your flame'}
         onPress={() => {
           setLit(true);
-          haptics.success();
+          haptics.win();
         }}
       >
         <Animated.View key={lit ? 'lit' : 'out'} entering={lit ? ZoomIn.springify().damping(8) : undefined}>

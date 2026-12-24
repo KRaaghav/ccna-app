@@ -139,7 +139,6 @@ function Choices({ q, response, onChange, revealed }: Omit<Props, 'question'> & 
           <Pressy
             key={i}
             disabled={revealed}
-            haptic="light"
             pressScale={0.985}
             sink={3}
             accessibilityRole={multi ? 'checkbox' : 'radio'}

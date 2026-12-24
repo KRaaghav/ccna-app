@@ -4,7 +4,6 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleProp, View, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { HapticKind, useHaptics } from '../../hooks/useHaptics';
 import { inkOn, pressSpring, radius, shade, space, useTheme } from '../../theme';
 import { Icon, IconName } from './Icon';
 import { Pressy } from './Pressy';
@@ -23,7 +22,6 @@ export function Button({
   iconRight,
   disabled,
   loading,
-  haptic,
   style,
   accessibilityHint,
   full = true,
@@ -36,7 +34,6 @@ export function Button({
   iconRight?: IconName;
   disabled?: boolean;
   loading?: boolean;
-  haptic?: HapticKind;
   /** Outer layout only (flex, margins). */
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
@@ -44,7 +41,6 @@ export function Button({
   full?: boolean;
 }) {
   const { colors } = useTheme();
-  const haptics = useHaptics();
   const down = useSharedValue(0);
   const press = useAnimatedStyle(() => ({ transform: [{ translateY: down.get() }] }));
   const off = !!(disabled || loading);
@@ -80,10 +76,7 @@ export function Button({
       hitSlop={4}
       onPressIn={() => down.set(withSpring(flat ? 1 : EDGE, pressSpring))}
       onPressOut={() => down.set(withSpring(0, pressSpring))}
-      onPress={() => {
-        haptics.play(haptic ?? (flat ? 'selection' : outlined ? 'light' : 'medium'));
-        onPress?.();
-      }}
+      onPress={() => onPress?.()}
       style={[{ alignSelf: full ? 'stretch' : 'flex-start' }, style]}
     >
       <View style={{ borderRadius: radius.md + 2, backgroundColor: edge, paddingBottom: flat ? 0 : EDGE }}>
@@ -129,20 +122,17 @@ export function IconButton({
   onPress,
   solid,
   color,
-  haptic = 'selection',
 }: {
   icon: IconName;
   label: string;
   onPress: () => void;
   solid?: boolean;
   color?: string;
-  haptic?: HapticKind;
 }) {
   const { colors } = useTheme();
   return (
     <Pressy
       onPress={onPress}
-      haptic={haptic}
       accessibilityLabel={label}
       pressScale={0.85}
       style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}

@@ -13,7 +13,6 @@ import { Mascot } from '../components/Mascot';
 import { Button, EmptyState, Icon, Pressy, ProgressBar, Screen, SkeletonScreen, Txt } from '../components/ui';
 import { DECKS } from '../data/decks';
 import flashcards from '../data/flashcards.json';
-import { useHaptics } from '../hooks/useHaptics';
 import { getCardStates, saveCardState, undoCardReview } from '../lib/db';
 import { XP } from '../lib/scoring';
 import { intervalLabel, newCardState, pickSession, QUALITY, review, SESSION } from '../lib/srs';
@@ -26,7 +25,6 @@ export default function FlashcardReview() {
   const { deck } = useLocalSearchParams<{ deck?: FlashDeck }>();
   const db = useSQLiteContext();
   const { colors } = useTheme();
-  const haptics = useHaptics();
   const reduceMotion = useReducedMotion();
   const { width } = useWindowDimensions();
   const [queue, setQueue] = useState<Flashcard[] | null>(null);
@@ -72,7 +70,6 @@ export default function FlashcardReview() {
 
   const undo = async () => {
     if (!last || flying.current) return;
-    haptics.tap();
     const { before, card: c } = last;
     await undoCardReview(db, c.id, before, XP.flashcard);
     const s = new Map(states);
@@ -102,15 +99,13 @@ export default function FlashcardReview() {
     flingRef.current = (know: boolean) => {
       if (flying.current) return;
       flying.current = true;
-      if (know) haptics.success();
-      else haptics.tap();
       tx.set(withTiming((know ? 1 : -1) * widthRef.current * 1.3, { duration: 200 }));
       setTimeout(() => {
         flying.current = false;
         gradeRef.current(know);
       }, 200);
     };
-  }, [haptics, tx]);
+  }, [tx]);
 
   // The handlers only run during gestures; refs are read then, not during render.
   // eslint-disable-next-line react-hooks/refs
@@ -127,7 +122,6 @@ export default function FlashcardReview() {
   );
 
   const toggleFlip = () => {
-    haptics.select();
     const to = flipped ? 0 : 1;
     setFlipped(!flipped);
     flip.set(reduceMotion ? to : withTiming(to, { duration: 280 }));
@@ -213,11 +207,11 @@ export default function FlashcardReview() {
       scroll={false}
       footer={
         !flipped ? (
-          <Button title="Show answer" onPress={toggleFlip} haptic="none" />
+          <Button title="Show answer" onPress={toggleFlip} />
         ) : (
         <View style={{ flexDirection: 'row', gap: space.xs }}>
-          <Button title={`Not yet, ${againLabel}`} kind="secondary" onPress={() => flingRef.current(false)} style={{ flex: 1 }} haptic="none" />
-          <Button title={`Know it, ${knowLabel}`} onPress={() => flingRef.current(true)} style={{ flex: 1 }} haptic="none" />
+          <Button title={`Not yet, ${againLabel}`} kind="secondary" onPress={() => flingRef.current(false)} style={{ flex: 1 }} />
+          <Button title={`Know it, ${knowLabel}`} onPress={() => flingRef.current(true)} style={{ flex: 1 }} />
         </View>
         )
       }
@@ -229,7 +223,7 @@ export default function FlashcardReview() {
             {done} of {total} done
           </Txt>
           {last && (
-            <Pressy onPress={undo} haptic="none" hitSlop={8} accessibilityLabel="Undo last card" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36 }}>
+            <Pressy onPress={undo} hitSlop={8} accessibilityLabel="Undo last card" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36 }}>
               <Icon name="undo" size={17} color={colors.accent} />
               <Txt variant="subhead" weight="700" tone="accent">
                 Undo

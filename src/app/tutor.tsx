@@ -10,7 +10,6 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Mascot } from '../components/Mascot';
 import { Button, Chip, Icon, IconButton, Pressy, Toggle, Txt } from '../components/ui';
 import { topicById } from '../data/blueprint';
-import { useHaptics } from '../hooks/useHaptics';
 import { useSettings } from '../hooks/useSettings';
 import { aiConfigured, askTutor } from '../lib/ai';
 import { newPipMemory, pipAnswer, PipMood, PipReply } from '../lib/pip';
@@ -67,7 +66,6 @@ function Dot({ delay, color }: { delay: number; color: string }) {
 export default function Tutor() {
   const { q } = useLocalSearchParams<{ q?: string }>();
   const { colors } = useTheme();
-  const haptics = useHaptics();
   const insets = useSafeAreaInsets();
   const { settings, update } = useSettings();
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -80,7 +78,6 @@ export default function Tutor() {
   const send = async (text = input) => {
     const content = text.trim();
     if (!content || loading) return;
-    haptics.tap();
     const next: Msg[] = [...messages, { role: 'user', content }];
     setMessages(next);
     setInput('');
@@ -154,7 +151,6 @@ export default function Tutor() {
                   <Pressy
                     key={s}
                     onPress={() => send(s)}
-                    haptic="light"
                     sink={3}
                     pressScale={0.985}
                     accessibilityLabel={s}
@@ -248,7 +244,7 @@ export default function Tutor() {
             ]}
           />
           <View style={{ backgroundColor: input.trim() && !loading ? colors.accent : colors.surfaceMuted, borderRadius: 22 }}>
-            <IconButton icon="send" label="Send message" color={input.trim() && !loading ? colors.onAccent : colors.textTertiary} onPress={() => send()} haptic="none" />
+            <IconButton icon="send" label="Send message" color={input.trim() && !loading ? colors.onAccent : colors.textTertiary} onPress={() => send()} />
           </View>
         </View>
       </KeyboardAvoidingView>

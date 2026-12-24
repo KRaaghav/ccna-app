@@ -11,7 +11,7 @@ export function Jack({ label, plug, mark, onPress, disabled }: { label: string; 
   const { colors } = useTheme();
   const light = mark === 'right' ? '#0FA958' : mark === 'wrong' ? '#E4002B' : '#A9A89D';
   return (
-    <Pressy onPress={onPress} disabled={disabled} haptic="none" pressScale={0.95} accessibilityLabel={`Port ${label}`} style={{ flexBasis: '46%', flexGrow: 1, alignItems: 'center', gap: 6, paddingVertical: space.xs }}>
+    <Pressy onPress={onPress} disabled={disabled} pressScale={0.95} accessibilityLabel={`Port ${label}`} style={{ flexBasis: '46%', flexGrow: 1, alignItems: 'center', gap: 6, paddingVertical: space.xs }}>
       <View style={{ width: 104, height: 92 }}>
         <Svg width={104} height={92} viewBox="0 0 104 92">
           <Rect width={104} height={92} rx={9} fill={mark === 'right' ? '#BFE6CF' : mark === 'wrong' ? '#F2B9C1' : '#B4B3A8'} />

@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { Switch, View } from 'react-native';
-import { useHaptics } from '../../hooks/useHaptics';
 import { radius, space, useTheme } from '../../theme';
 import { Icon, IconName } from './Icon';
 import { Pressy } from './Pressy';
@@ -13,7 +12,6 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
   return (
     <Pressy
       onPress={onPress}
-      haptic="selection"
       disabled={!onPress}
       pressScale={0.95}
       accessibilityLabel={label}
@@ -62,7 +60,6 @@ export function Segmented<T extends string | number>({
           <Pressy
             key={String(o.value)}
             onPress={() => onChange(o.value)}
-            haptic="selection"
             pressScale={0.96}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
@@ -111,15 +108,13 @@ export function Tag({ label, color, icon }: { label: string; color: string; icon
   );
 }
 
-/** Switch with the selection haptic and accent tint. */
+/** Switch with the accent tint. */
 export function Toggle({ value, onValueChange, label }: { value: boolean; onValueChange: (v: boolean) => void; label: string }) {
   const { colors } = useTheme();
-  const haptics = useHaptics();
   return (
     <Switch
       value={value}
       onValueChange={(v) => {
-        haptics.select();
         onValueChange(v);
       }}
       trackColor={{ true: colors.accent, false: colors.border }}

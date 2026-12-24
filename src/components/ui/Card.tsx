@@ -29,7 +29,6 @@ export function CardButton({ style, children, ...rest }: PressyProps & { style?:
   const { colors } = useTheme();
   return (
     <Pressy
-      haptic="light"
       pressScale={0.99}
       sink={3}
       {...rest}

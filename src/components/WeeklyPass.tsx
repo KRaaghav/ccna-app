@@ -30,7 +30,6 @@ function Hole({ punch }: { punch: Punch }) {
   return (
     <Pressy
       onPress={GO[punch.id]}
-      haptic="light"
       pressScale={0.92}
       hitSlop={2}
       accessibilityLabel={`${punch.title}, ${punch.progress} of ${punch.target}${punch.done ? ', punched' : ''}`}

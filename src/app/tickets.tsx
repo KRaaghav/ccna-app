@@ -41,7 +41,6 @@ export default function Tickets() {
             <Animated.View key={t.id} entering={enter(i)}>
               <Pressy
                 onPress={() => router.push({ pathname: '/labs/[id]', params: { id: t.id } })}
-                haptic="medium"
                 pressScale={0.985}
                 sink={2}
                 accessibilityLabel={`Ticket ${i + 1}, ${t.title}. ${t.ticket.from} says: ${t.ticket.says} ${closed ? 'Fixed.' : LEVEL[t.difficulty]}`}

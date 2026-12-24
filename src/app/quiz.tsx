@@ -64,7 +64,6 @@ export default function QuizScreen() {
   // Ask before leaving mid-quiz (answers so far still count toward stats).
   const [leaving, setLeaving] = useState(false);
   const disablePrevention = usePreventRemove(!!questions?.length && !leaving, ({ repeat }) => {
-    haptics.warn();
     showAlert(mode === 'daily' ? 'Take a break from today’s quiz?' : 'Leave this quiz?', attempts.current.length ? 'Your place is saved. You can pick it up again from Home.' : 'You haven’t answered anything yet, so there’s nothing to lose.', [
       { text: 'Keep going', style: 'cancel' },
       {
@@ -206,11 +205,10 @@ export default function QuizScreen() {
     await recordAttempt(db, attempt, xpForAnswer(ok, q.difficulty));
     await pause();
     if (examMode) {
-      haptics.tap();
       next();
     } else {
-      if (ok) haptics.success();
-      else haptics.error();
+      if (ok) haptics.right();
+      else haptics.wrong();
       setRevealed(true);
     }
   };
@@ -220,8 +218,8 @@ export default function QuizScreen() {
     subnetSent.current = true;
     const ok = checkSubnetAnswer(subnet, subnetInput);
     setSubnetResult(ok);
-    if (ok) haptics.success();
-    else haptics.error();
+    if (ok) haptics.right();
+    else haptics.wrong();
     await recordSubnetRun(db, { kind: 'ipv4', difficulty: 'medium', correct: ok, timeMs: Date.now() - questionStart.current }, ok ? XP.subnetCorrect : 0);
   };
 
@@ -415,7 +413,6 @@ export default function QuizScreen() {
               title={examMode ? (onLast ? 'Submit exam' : 'Next') : 'Check answer'}
               onPress={submit}
               disabled={!q || !isComplete(q, response)}
-              haptic="none"
             />
           )}
         </View>

@@ -191,7 +191,6 @@ export function Topology({
                 <Pressy
                   key={d}
                   onPress={() => onPick(d)}
-                  haptic="selection"
                   hitSlop={4}
                   accessibilityLabel={`Open the ${d} console`}
                   accessibilityState={{ selected: d === active }}

@@ -6,7 +6,6 @@ import { Pressable, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { SECTIONS, StudyTopic, topicsForSection } from '../data/blueprint';
-import { useHaptics } from '../hooks/useHaptics';
 import { LINES, MAP_H, MAP_W, nearestLine, pathOf, Pt, stopDistances, stops, TERMINUS, track } from '../lib/lineMap';
 import { topicColor, useTheme } from '../theme';
 import { Pressy, Txt } from './ui';
@@ -59,12 +58,10 @@ export function LineMap({
   onExam: () => void;
 }) {
   const { colors } = useTheme();
-  const haptics = useHaptics();
   const reduce = useReducedMotion();
   const [width, setWidth] = useState(0);
   const s = width / MAP_W;
   const open = (id: number) => {
-    haptics.select();
     onSection(id);
   };
 
@@ -131,7 +128,6 @@ export function LineMap({
 
           <Pressable
             onPress={() => {
-              haptics.select();
               onExam();
             }}
             accessibilityRole="button"
@@ -149,7 +145,6 @@ export function LineMap({
               <Pulse x={nextAt.x * s} y={nextAt.y * s} color={topicColor(colors, next.section)} />
               <Pressy
                 onPress={() => onTopic(next.id)}
-                haptic="light"
                 pressScale={0.85}
                 accessibilityLabel={`Next stop: ${next.title}`}
                 style={{ position: 'absolute', left: nextAt.x * s - 22, top: nextAt.y * s - 22, width: 44, height: 44, alignItems: 'center' }}

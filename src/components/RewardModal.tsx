@@ -27,7 +27,7 @@ export function RewardModal({ badges, gear, sweepXp, passFilled, onClose }: Rewa
   const { colors } = useTheme();
   const haptics = useHaptics();
   useEffect(() => {
-    const t = setTimeout(() => haptics.success(), 350);
+    const t = setTimeout(() => haptics.win(), 350);
     return () => clearTimeout(t);
     // Plays once when it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps

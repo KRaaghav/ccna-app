@@ -51,7 +51,7 @@ export default function SearchScreen() {
           <Txt variant="title3">Look up anything</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
             {IDEAS.map((i) => (
-              <Pressy key={i} onPress={() => change(i)} haptic="selection" sink={3} accessibilityLabel={`Search ${i}`} style={{ minHeight: 44, paddingHorizontal: space.md, justifyContent: 'center', borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, backgroundColor: colors.surface }}>
+              <Pressy key={i} onPress={() => change(i)} sink={3} accessibilityLabel={`Search ${i}`} style={{ minHeight: 44, paddingHorizontal: space.md, justifyContent: 'center', borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, backgroundColor: colors.surface }}>
                 <Txt variant="subhead" weight="700">
                   {i}
                 </Txt>
@@ -67,7 +67,7 @@ export default function SearchScreen() {
           <Txt variant="callout" tone="secondary">
             Try fewer words, or ask Pip in your own words.
           </Txt>
-          <Pressy onPress={() => router.push({ pathname: '/tutor', params: { q: q.trim() } })} haptic="light" sink={3} accessibilityLabel="Ask Pip" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: colors.cta }}>
+          <Pressy onPress={() => router.push({ pathname: '/tutor', params: { q: q.trim() } })} sink={3} accessibilityLabel="Ask Pip" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: colors.cta }}>
             <Txt variant="headline" color={colors.onCta}>
               Ask Pip
             </Txt>
@@ -88,7 +88,7 @@ export default function SearchScreen() {
               <Result key={`${h.kind}${h.id}`} hit={h} icon={g.icon} />
             ))}
             {list.length > shown.length && (
-              <Pressy onPress={() => setAll(g.kind)} haptic="selection" accessibilityLabel={`Show all ${list.length} ${g.title.toLowerCase()}`} style={{ minHeight: 44, justifyContent: 'center', alignItems: 'flex-start' }}>
+              <Pressy onPress={() => setAll(g.kind)} accessibilityLabel={`Show all ${list.length} ${g.title.toLowerCase()}`} style={{ minHeight: 44, justifyContent: 'center', alignItems: 'flex-start' }}>
                 <Txt variant="subhead" tone="accent" weight="700">
                   Show all {list.length}
                 </Txt>
@@ -128,7 +128,6 @@ function Result({ hit, icon }: { hit: Hit; icon: IconName }) {
         if (hit.kind === 'topic') router.push({ pathname: '/topic/[id]', params: { id: hit.id } });
         else router.push({ pathname: '/labs/[id]', params: { id: hit.id } });
       }}
-      haptic="light"
       pressScale={0.99}
       accessibilityLabel={`${hit.title}. ${hit.body}`}
       style={row}

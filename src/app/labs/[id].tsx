@@ -84,10 +84,11 @@ function LabBench({ id }: { id: string }) {
     const before = results.filter(Boolean).length;
     setTick((t) => t + 1);
     const after = lab.tasks.filter((t) => t.check(states)).length;
-    if (after > before) haptics.play('medium');
+    // Finishing the last task gets the win below instead.
+    if (after > before && after < lab.tasks.length) haptics.right();
     if (after === lab.tasks.length && !celebrated) {
       setCelebrated(true);
-      haptics.success();
+      haptics.win();
       const first = await markLabDone(db, lab.id);
       if (first) await logActivity(db, { xp: XP.labComplete });
       setFinished(await getLabsDone(db));

@@ -119,7 +119,7 @@ export default function Home() {
         <Txt variant="largeTitle" accessibilityRole="header" maxFontSizeMultiplier={1.5} style={{ flex: 1 }}>
           Uplink
         </Txt>
-        <Pressy onPress={() => router.push('/progress')} haptic="light" accessibilityLabel={`${s.streak} day streak`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.xs }}>
+        <Pressy onPress={() => router.push('/progress')} accessibilityLabel={`${s.streak} day streak`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.xs }}>
           <Flame size={26} lit={studiedToday && s.streak > 0} />
           <Txt variant="title3" style={{ fontVariant: ['tabular-nums'] }}>
             {s.streak}
@@ -209,7 +209,6 @@ export default function Home() {
 
       <Pressy
         onPress={() => router.push('/tutor')}
-        haptic="light"
         pressScale={0.98}
         accessibilityLabel="Ask Pip, your study helper"
         style={{ marginHorizontal: -GUTTER, backgroundColor: colors.cta, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.md }}

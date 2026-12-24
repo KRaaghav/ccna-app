@@ -30,7 +30,6 @@ export function LineStops({ stops, color }: { stops: Stop[]; color: string }) {
           <Pressy
             key={s.id}
             onPress={s.onPress}
-            haptic="light"
             pressScale={0.98}
             accessibilityLabel={`${s.title}. ${s.body}. ${done ? 'Done' : next ? 'Next' : ''} ${s.value ?? ''}`}
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, minHeight: 68 }}

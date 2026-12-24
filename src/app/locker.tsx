@@ -56,7 +56,6 @@ export default function Locker() {
                   key={g.id}
                   onPress={() => toggle(g)}
                   disabled={!open}
-                  haptic="medium"
                   sink={3}
                   accessibilityLabel={open ? `${g.title}. ${on ? 'Wearing' : 'Tap to wear'}` : `${g.title}, locked. ${g.how}. ${Math.floor(now)} of ${g.need}`}
                   accessibilityState={{ selected: on, disabled: !open }}

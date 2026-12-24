@@ -6,7 +6,6 @@ import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Button, Card, Chip, Icon, Screen, SectionHeader, Txt } from '../components/ui';
-import { useHaptics } from '../hooks/useHaptics';
 import { aiConfigured, aiErrorMessage, AI_MESSAGES, generateQuestions } from '../lib/ai';
 import { getMastery, upsertQuestions } from '../lib/db';
 import { weakestTopics } from '../lib/quizBuilder';
@@ -16,7 +15,6 @@ import { radius, space, useTheme } from '../theme';
 export default function AiPractice() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
-  const haptics = useHaptics();
   const [topic, setTopic] = useState<Topic>(3);
   const [weak, setWeak] = useState<Topic[]>([]);
   const [loading, setLoading] = useState(false);
@@ -40,10 +38,8 @@ export default function AiPractice() {
         return;
       }
       await upsertQuestions(db, qs);
-      haptics.success();
       router.replace({ pathname: '/quiz', params: { mode: 'topic', ids: qs.map((q) => q.id).join(',') } });
     } catch (e) {
-      haptics.error();
       setError(aiErrorMessage(e));
     } finally {
       setLoading(false);

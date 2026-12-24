@@ -26,7 +26,6 @@ export function Keypad({ kind, value, onChange }: { kind: KeypadKind; value: str
             return (
               <Pressy
                 key={k}
-                haptic="light"
                 pressScale={0.96}
                 sink={2}
                 hitSlop={2}

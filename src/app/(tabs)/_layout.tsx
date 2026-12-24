@@ -4,7 +4,6 @@ import { ColorValue } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '../../components/ui';
-import { useHaptics } from '../../hooks/useHaptics';
 import { font, useTheme } from '../../theme';
 
 function BouncyIcon({ name, focused, color }: { name: IconName; focused: boolean; color: string }) {
@@ -28,7 +27,6 @@ const tabIcon = (name: IconName) =>
 
 export default function TabLayout() {
   const { colors } = useTheme();
-  const haptics = useHaptics();
   const insets = useSafeAreaInsets();
   // Each tab lights up in its own line color.
   const tab = (title: string, icon: IconName, line: number) => ({ title, tabBarIcon: tabIcon(icon), tabBarActiveTintColor: colors.topicsInk[line] });
@@ -41,7 +39,6 @@ export default function TabLayout() {
         tabBarLabelStyle: { fontSize: 12, fontFamily: font.bold },
         tabBarAllowFontScaling: false,
       }}
-      screenListeners={{ tabPress: () => haptics.play('light') }}
     >
       <Tabs.Screen name="index" options={tab('Home', 'home', 0)} />
       <Tabs.Screen name="practice" options={tab('Study', 'academic', 1)} />

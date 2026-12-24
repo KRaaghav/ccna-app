@@ -2,7 +2,6 @@
 
 import React, { useRef, useState } from 'react';
 import { ScrollView, ScrollViewInstance, Text, TextInput, TextInputInstance, View } from 'react-native';
-import { useHaptics } from '../hooks/useHaptics';
 import { IosSession } from '../lib/ios/cli';
 import { TermLine, termBlocks } from '../lib/termBlocks';
 import { fontFamilyMono, radius, space, useTheme } from '../theme';
@@ -14,7 +13,6 @@ function Key({ label, onPress, a11y }: { label: string; onPress: () => void; a11
   return (
     <Pressy
       onPress={onPress}
-      haptic="selection"
       pressScale={0.92}
       accessibilityLabel={a11y}
       style={{ paddingHorizontal: space.sm, borderRadius: radius.sm, backgroundColor: '#232836', minWidth: 48, alignItems: 'center' }}
@@ -41,7 +39,6 @@ export function Terminal({
   height?: number;
 }) {
   const { colors } = useTheme();
-  const haptics = useHaptics();
   const [input, setInput] = useState('');
   const [histIdx, setHistIdx] = useState<number | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -50,7 +47,6 @@ export function Terminal({
   const submit = (text = input) => {
     const prompt = session.prompt();
     const output = session.execute(text);
-    if (output.some((l) => l.startsWith('% Invalid') || l.startsWith('% Incomplete') || l.startsWith('% Ambiguous'))) haptics.error();
     const next = [...lines, { text: prompt + text, kind: 'input' as const }, ...output.map((t) => ({ text: t, kind: 'output' as const }))].slice(-400);
     setLines(next);
     // "?" keeps what you typed (minus the ?), like real IOS.
@@ -150,7 +146,6 @@ export function Terminal({
         {hints.map((h) => (
           <Pressy
             key={h}
-            haptic="selection"
             pressScale={0.94}
             accessibilityLabel={`Insert ${h}`}
             onPress={() => {

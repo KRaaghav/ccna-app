@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { View } from 'react-native';
-import { HapticKind } from '../../hooks/useHaptics';
 import { inkOn, radius, shade, space, useTheme } from '../../theme';
 import { Icon, IconName } from './Icon';
 import { Pressy } from './Pressy';
@@ -73,7 +72,6 @@ export function ListRow({
   value,
   onPress,
   chevron = !!onPress,
-  haptic = 'selection',
   accessibilityLabel,
 }: {
   title: string;
@@ -84,7 +82,6 @@ export function ListRow({
   value?: string;
   onPress?: () => void;
   chevron?: boolean;
-  haptic?: HapticKind;
   accessibilityLabel?: string;
 }) {
   const { colors } = useTheme();
@@ -117,7 +114,7 @@ export function ListRow({
     );
   }
   return (
-    <Pressy onPress={onPress} haptic={haptic} pressScale={0.985} accessibilityLabel={label}>
+    <Pressy onPress={onPress} pressScale={0.985} accessibilityLabel={label}>
       {body}
     </Pressy>
   );

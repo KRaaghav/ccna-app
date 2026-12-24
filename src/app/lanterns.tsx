@@ -222,12 +222,11 @@ export default function Lanterns() {
   const choose = (side: 'term' | 'meaning', p: ZenPair) => {
     if (matched.includes(p.term)) return;
     if (!picked || picked.side === side) {
-      haptics.select();
       setPicked({ side, term: p.term });
       return;
     }
     if (picked.term === p.term) {
-      haptics.success();
+      haptics.right();
       const next = [...matched, p.term];
       setMatched(next);
       setPicked(null);
@@ -244,7 +243,6 @@ export default function Lanterns() {
       }
     } else {
       // Wrong pair: a soft sway and a kind word, nothing else.
-      haptics.select();
       setNudge((n) => ({
         ...n,
         [p.term]: (n[p.term] ?? 0) + 1,

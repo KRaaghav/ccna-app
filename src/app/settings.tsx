@@ -5,7 +5,6 @@ import { View } from 'react-native';
 import { showAlert } from '../lib/alert';
 import { DateField } from '../components/DateField';
 import { Card, ListGroup, ListRow, Screen, SectionHeader, Segmented, Toggle, Txt } from '../components/ui';
-import { useHaptics } from '../hooks/useHaptics';
 import { ThemePref, useSettings } from '../hooks/useSettings';
 import { importQuestionFile, restoreBackup, shareBackup } from '../lib/backup';
 import { resetProgress } from '../lib/db';
@@ -21,7 +20,6 @@ function parseDay(key: string): Date {
 export default function SettingsScreen() {
   const { settings, update } = useSettings();
   const { colors } = useTheme();
-  const haptics = useHaptics();
   const db = useSQLiteContext();
   // Dates are made once per visit, not on every render.
   const [today] = useState(() => new Date());
@@ -43,7 +41,6 @@ export default function SettingsScreen() {
     try {
       await fn();
     } catch (e) {
-      haptics.error();
       showAlert('Something went wrong', (e as Error).message);
     }
   };
@@ -64,7 +61,7 @@ export default function SettingsScreen() {
         />
       </Card>
       <ListGroup>
-        <ListRow icon="phone" title="Vibration" subtitle="Little buzzes when you answer and tap" right={<Toggle label="Haptics" value={settings.haptics} onValueChange={(v) => update({ haptics: v })} />} />
+        <ListRow icon="phone" title="Vibration" subtitle="Only for answers and big moments" right={<Toggle label="Vibration" value={settings.haptics} onValueChange={(v) => update({ haptics: v })} />} />
       </ListGroup>
 
       <SectionHeader title="Study" />
@@ -141,7 +138,6 @@ export default function SettingsScreen() {
                 onPress: () =>
                   run(async () => {
                     if (await restoreBackup(db)) {
-                      haptics.success();
                       showAlert('Restored', 'Your progress is back.');
                     }
                   }),
@@ -158,7 +154,6 @@ export default function SettingsScreen() {
               const r = await importQuestionFile(db);
               if (!r) return;
               const errs = r.errors.slice(0, 5).join('\n') + (r.errors.length > 5 ? `\n…and ${r.errors.length - 5} more` : '');
-              if (r.added) haptics.success();
               showAlert(`Imported ${r.added} question${r.added === 1 ? '' : 's'}`, r.errors.length ? `Skipped some:\n${errs}` : 'All good!');
             })
           }
@@ -171,7 +166,6 @@ export default function SettingsScreen() {
           title="Reset all progress"
           chevron={false}
           onPress={() => {
-            haptics.warn();
             showAlert('Reset everything?', 'This deletes all your answers, streaks, XP, flashcard progress and badges. It can’t be undone.', [
               { text: 'Cancel', style: 'cancel' },
               {

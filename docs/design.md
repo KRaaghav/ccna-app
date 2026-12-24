@@ -14,7 +14,7 @@ From Apple's Typography, Accessibility, Haptics, Motion, Loading, Tab bars and D
 | Touch targets | 44×44pt default, 28×28pt minimum | Every pressable is at least 44pt tall or has a `hitSlop` that reaches 44pt |
 | Contrast | 4.5:1 for text up to 17pt; 3:1 for 18pt+ or bold | Every theme color pair is checked by a unit test (`theme-test.ts`) |
 | Motion | Purposeful, brief, cancellable, optional; avoid motion on frequent interactions; honor Reduce Motion | Springs under 300ms; entrance animations only on screen changes and results; Reduce Motion turns them off |
-| Haptics | Use system patterns by their meaning; be consistent; complement visuals; avoid overuse; make optional | Success/error only for answer outcomes; light impact for primary buttons; selection for choices and toggles; a Settings switch turns them off |
+| Haptics | Use system patterns by their meaning; be consistent; complement visuals; avoid overuse; make optional | Outcomes only: graded answers and finished work. Taps never vibrate; a Settings switch turns the rest off |
 | Loading | Show something immediately; communicate progress | Skeleton placeholders on every screen that loads data |
 | Tab bars | For navigation only; always visible; labels under icons; no hidden tabs | Five labeled tabs; outline icon when inactive, solid when active |
 | Dark Mode | Respect the system setting; dark colors are not inversions | Default theme is "System"; the dark palette is tuned separately |
@@ -59,7 +59,7 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - **Streak celebration:** once a day, after the first study session. Badges and clean sweeps get their own full-screen moment.
 - **Pip reacts:** hops when you're right, frowns when you miss, blinks when idle.
 - **Quiz line:** each answer stamps a stop; two or more right in a row shows a combo.
-- **Haptics:** light for choices, medium for main buttons, success/error for results. A Settings switch turns them off.
+- **Haptics:** only when something is decided. One soft tap for a right answer, a firmer one for a wrong answer, and a success buzz for finishing or earning something (at most one every 6 seconds). Buttons, tabs, choices, typing, card flips and scrolling never vibrate. The breathing exercise ticks at each step, because your eyes may be closed.
 - **Reduce Motion** turns off looping animation, confetti and count-ups.
 
 ## Study plan, focus timer, chat and toolbox

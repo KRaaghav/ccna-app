@@ -32,7 +32,7 @@ export function DeckTile({ id, title, due, fresh, learned, total, color, onPress
   const layers = due + fresh === 0 ? 0 : due + fresh < 8 ? 1 : 2;
   const ink = inkOn(color);
   return (
-    <Pressy onPress={onPress} haptic="light" sink={3} accessibilityLabel={`${title}. ${due} due, ${fresh} new. ${learned} of ${total} learned.`} style={{ flexBasis: '46%', flexGrow: 1, maxWidth: '49%', paddingTop: 12, justifyContent: 'flex-start' }}>
+    <Pressy onPress={onPress} sink={3} accessibilityLabel={`${title}. ${due} due, ${fresh} new. ${learned} of ${total} learned.`} style={{ flexBasis: '46%', flexGrow: 1, maxWidth: '49%', paddingTop: 12, justifyContent: 'flex-start' }}>
       {Array.from({ length: layers }, (_, i) => (
         <View key={i} style={{ position: 'absolute', top: 12 - (i + 1) * 6, left: (i + 1) * 7, right: (i + 1) * 7, height: 40, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, zIndex: -i - 1 }} />
       ))}

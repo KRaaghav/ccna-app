@@ -6,7 +6,6 @@
 import React, { useState } from 'react';
 import { GestureResponderEvent, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
-import { useHaptics } from '../../hooks/useHaptics';
 import { radius, space, SVG_FONT, useTheme } from '../../theme';
 import { Txt } from './Text';
 
@@ -19,7 +18,6 @@ export interface Point {
 
 export function LineChart({ points, height = 170, title }: { points: Point[]; height?: number; title: string }) {
   const { colors } = useTheme();
-  const haptics = useHaptics();
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
   const pad = { l: 34, r: 12, t: 12, b: 24 };
@@ -33,7 +31,6 @@ export function LineChart({ points, height = 170, title }: { points: Point[]; he
     if (points.length === 0 || w <= 0) return;
     const rel = (e.nativeEvent.locationX - pad.l) / Math.max(1, w);
     const i = Math.max(0, Math.min(points.length - 1, Math.round(rel * (points.length - 1))));
-    if (i !== active) haptics.select();
     setActive(i);
   };
 

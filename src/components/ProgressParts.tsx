@@ -155,7 +155,7 @@ export function MasteryLines({ rows, onOpen }: { rows: { id: number; title: stri
   return (
     <View>
       {rows.map((r) => (
-        <Pressy key={r.id} onPress={() => onOpen(r.id)} haptic="light" pressScale={0.98} hitSlop={0} accessibilityLabel={`${r.title}, ${r.mastery} percent mastery`} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, paddingVertical: 10 }}>
+        <Pressy key={r.id} onPress={() => onOpen(r.id)} pressScale={0.98} hitSlop={0} accessibilityLabel={`${r.title}, ${r.mastery} percent mastery`} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, paddingVertical: 10 }}>
           <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: r.color, alignItems: 'center', justifyContent: 'center' }}>
             <Txt variant="headline" weight="800" color={inkOn(r.color)} maxFontSizeMultiplier={1.1}>
               {r.id}

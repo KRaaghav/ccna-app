@@ -147,8 +147,8 @@ export default function SubnetTrainer() {
     setResult(marks);
     setElapsed(time);
     setStreak(ok ? streak + 1 : 0);
-    if (ok) haptics.success();
-    else haptics.error();
+    if (ok) haptics.right();
+    else haptics.wrong();
     await recordSubnetRun(db, { kind, difficulty, correct: ok, timeMs: time }, ok ? XP.subnetCorrect * (kind === 'vlsm' ? 2 : 1) : 0);
     setBest(await getBestTimes(db));
     setSprint(await sprintStatus());
@@ -170,7 +170,7 @@ export default function SubnetTrainer() {
             {kind === 'vlsm' && field < inputs.length - 1 ? (
               <Button title="Next subnet" iconRight="arrowRight" disabled={!inputs[field]?.trim()} onPress={() => goTo(field + 1)} />
             ) : (
-              <Button title="Check" onPress={check} disabled={inputs.some((v) => !v.trim())} haptic="none" />
+              <Button title="Check" onPress={check} disabled={inputs.some((v) => !v.trim())} />
             )}
           </View>
         )

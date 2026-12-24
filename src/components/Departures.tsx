@@ -42,7 +42,6 @@ export function Departures({ rows, onOpen }: { rows: Departure[]; onOpen: (id: n
           <Pressy
             key={r.id}
             onPress={() => onOpen(r.id)}
-            haptic="light"
             pressScale={0.98}
             hitSlop={0}
             accessibilityLabel={`Section ${r.id}, ${r.title}, ${r.weight} percent of the exam. ${r.next ? `Next stop ${r.next}.` : 'Every stop passed.'} ${r.passed} of ${r.stops} stops passed. ${r.mastery} percent mastery.`}

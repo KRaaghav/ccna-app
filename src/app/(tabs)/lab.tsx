@@ -33,7 +33,7 @@ export default function Labs() {
         Configure each device to bring it online. Every task checks itself as you type.
       </Txt>
       <Rack>
-        <Pressy onPress={() => router.push('/port-rush')} haptic="medium" pressScale={0.985} sink={2} accessibilityLabel={`Port Rush. 60-second port game. Best score ${data?.rush ?? 0}.`}>
+        <Pressy onPress={() => router.push('/port-rush')} pressScale={0.985} sink={2} accessibilityLabel={`Port Rush. 60-second port game. Best score ${data?.rush ?? 0}.`}>
           <Unit color="#1F5FBF">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm }}>
               <Icon name="bolt" solid size={34} color={colors.cta} />
@@ -58,7 +58,7 @@ export default function Labs() {
             </View>
           </Unit>
         </Pressy>
-        <Pressy onPress={() => router.push('/tickets')} haptic="medium" pressScale={0.985} sink={2} accessibilityLabel={`Repair tickets. Broken networks to fix. ${fixed} of ${TICKETS.length} fixed.`}>
+        <Pressy onPress={() => router.push('/tickets')} pressScale={0.985} sink={2} accessibilityLabel={`Repair tickets. Broken networks to fix. ${fixed} of ${TICKETS.length} fixed.`}>
           <Unit color="#C40026">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm }}>
               <Icon name="wrench" solid size={32} color="#FFFFFF" />
@@ -92,7 +92,7 @@ export default function Labs() {
         />
 
         <Animated.View entering={enter(1)}>
-          <Pressy onPress={() => router.push('/simulator')} haptic="medium" pressScale={0.985} sink={2} accessibilityLabel="IOS simulator. Free-play router and switch command line.">
+          <Pressy onPress={() => router.push('/simulator')} pressScale={0.985} sink={2} accessibilityLabel="IOS simulator. Free-play router and switch command line.">
             <Unit color="#34434F">
               <View style={{ paddingVertical: space.sm, gap: space.xs }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
@@ -140,7 +140,7 @@ export default function Labs() {
         </Animated.View>
 
         <Animated.View entering={enter(3)}>
-          <Pressy onPress={() => router.push('/toolbox')} haptic="medium" pressScale={0.985} sink={2} accessibilityLabel="Toolbox. Subnet calculator, converters, ports, AD table and cheat sheet.">
+          <Pressy onPress={() => router.push('/toolbox')} pressScale={0.985} sink={2} accessibilityLabel="Toolbox. Subnet calculator, converters, ports, AD table and cheat sheet.">
             <Unit color="#B9C7C4">
               <View style={{ paddingVertical: space.sm, gap: space.xs }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -160,7 +160,7 @@ export default function Labs() {
           </Pressy>
         </Animated.View>
       </Rack>
-      <Pressy onPress={() => router.push('/labs')} haptic="selection" accessibilityLabel="See what each lab covers" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Pressy onPress={() => router.push('/labs')} accessibilityLabel="See what each lab covers" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name="list" solid size={20} color={colors.onRack} />
         <Txt variant="headline" color={colors.onRack}>
           See what each lab covers

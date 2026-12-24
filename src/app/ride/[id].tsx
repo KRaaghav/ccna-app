@@ -107,7 +107,7 @@ export default function Ride() {
       // If saving fails, still let them arrive.
       const earned = await finishRide(db, topic.id).catch(() => 0);
       setXp((v) => v + earned);
-      haptics.success();
+      haptics.win();
     }
     shownAt.current = Date.now();
     setResponse(null);
@@ -124,9 +124,9 @@ export default function Ride() {
     const earned = xpForAnswer(correct, step.question.difficulty);
     setRevealed(true);
     if (correct) {
-      haptics.success();
+      haptics.right();
       setRight((n) => n + 1);
-    } else haptics.error();
+    } else haptics.wrong();
     setXp((v) => v + earned);
     await recordAttempt(db, { questionId: step.question.id, topic: step.question.topic, correct, response, timeMs: Date.now() - shownAt.current }, earned).catch(() => {});
     busy.current = false;
@@ -217,7 +217,7 @@ export default function Ride() {
             <Button kind={ok ? 'success' : 'danger'} title={at + 1 === steps.length ? 'Arrive' : 'Keep riding'} iconRight="arrowRight" onPress={advance} />
           </>
         ) : (
-          <Button title="Check answer" haptic="none" disabled={response === null} onPress={check} />
+          <Button title="Check answer" disabled={response === null} onPress={check} />
         )}
       </View>
       {arrived && <Confetti count={40} />}

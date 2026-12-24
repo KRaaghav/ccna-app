@@ -6,7 +6,6 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SECTIONS, topicById, topicsForSection } from '../data/blueprint';
-import { useHaptics } from '../hooks/useHaptics';
 import { topicsToStudy, TopicStrength } from '../lib/review';
 import { inkOn, radius, space, topicColor, useTheme } from '../theme';
 import { Button, Pressy, Txt } from './ui';
@@ -15,7 +14,6 @@ const HEIGHT = 46;
 
 export function StrengthMap({ strengths }: { strengths: TopicStrength[] }) {
   const { colors } = useTheme();
-  const haptics = useHaptics();
   // Starts on the topic that would help your score most.
   const [picked, setPicked] = useState(() => topicsToStudy(strengths)[0]);
   const byId = new Map(strengths.map((s) => [s.id, s]));
@@ -45,10 +43,8 @@ export function StrengthMap({ strengths }: { strengths: TopicStrength[] }) {
                     <Pressy
                       key={t.id}
                       onPress={() => {
-                        haptics.select();
                         setPicked(t.id);
                       }}
-                      haptic="none"
                       hitSlop={2}
                       accessibilityLabel={`${t.title}, ${v === null ? 'not started' : `${Math.round(v * 100)} percent`}`}
                       accessibilityState={{ selected: on }}

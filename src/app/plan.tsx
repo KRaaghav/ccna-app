@@ -89,7 +89,6 @@ export default function Plan() {
               </View>
               <Pressy
                 onPress={() => setOpen(isOpen ? -1 : i)}
-                haptic="selection"
                 pressScale={0.99}
                 accessibilityLabel={`Week ${w.week}, ${last ? 'final review' : w.focus.map((t) => TOPICS[t].name).join(' and ')}`}
                 accessibilityState={{ expanded: isOpen }}

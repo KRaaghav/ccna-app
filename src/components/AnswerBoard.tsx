@@ -7,7 +7,6 @@ import React, { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { TOPICS_MAP } from '../data/blueprint';
-import { useHaptics } from '../hooks/useHaptics';
 import { toggleBookmark } from '../lib/db';
 import { formatAnswer } from '../lib/scoring';
 import { Question, UserResponse } from '../lib/types';
@@ -26,7 +25,6 @@ export interface BoardItem {
 
 export function AnswerBoard({ items, bookmarks: initial, onScrollTo }: { items: BoardItem[]; bookmarks: string[]; /** Scrolls the page to `y`, so a tapped tile shows its answer. */ onScrollTo: (y: number) => void }) {
   const { colors } = useTheme();
-  const haptics = useHaptics();
   const db = useSQLiteContext();
   const [bookmarks, setBookmarks] = useState(() => new Set(initial));
   const [at, setAt] = useState(() => Math.max(0, items.findIndex((x) => !x.correct)));
@@ -43,7 +41,6 @@ export function AnswerBoard({ items, bookmarks: initial, onScrollTo }: { items: 
   const topic = TOPICS_MAP.find((t) => t.section === q.topic && t.title === q.subtopic);
   const saved = bookmarks.has(q.id);
   const go = (i: number) => {
-    haptics.select();
     setAt(i);
     // After the new answer is on screen: a scroll started mid-update gets dropped.
     setTimeout(() => onScrollTo(Math.max(0, top.current + answer.current - 60)), 60);
@@ -68,7 +65,6 @@ export function AnswerBoard({ items, bookmarks: initial, onScrollTo }: { items: 
               <Pressy
                 key={x.question.id}
                 onPress={() => go(i)}
-                haptic="none"
                 hitSlop={2}
                 accessibilityLabel={`Question ${x.n}, ${x.correct ? 'right' : 'missed'}`}
                 accessibilityState={{ selected: on }}
