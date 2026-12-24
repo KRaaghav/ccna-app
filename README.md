@@ -14,6 +14,8 @@ No ads, no paywall, no account.
 | Area | What's included |
 |---|---|
 | **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 742 original questions in total: 522 written one by one, and 220 scenarios (subnets, routing tables, spanning tree, access lists) whose answers are worked out by tested code. |
+| **Quiet car** | A calm place of its own: a night train window, breathing with the moon, Lantern Sky, or just looking out. Optional rain and train sounds, off by default. |
+| **Pip’s locker** | 32 things to earn by studying: hats, face and held items, paint colors, and places for Pip to stand. |
 | **Practice** | Mock exams A, B, C and D, each at three levels (easier than, like, or harder than the CCNA), plus a random mix. Each is 100 questions in 120 minutes, weighted like the real exam. Also Catch-up quiz, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
 | **Subnet trainer** | Random IPv4 problems (network, broadcast, first/last host, host count, mask, wildcard), plus VLSM and IPv6 drills (shortening, expanding, EUI-64). Three difficulty levels, an address keypad, a view of the network and host bits, a timer, best times, and a step-by-step worked solution when you miss. |
 | **Flashcards** | SM-2 spaced repetition. Decks: ports, OSI/TCP-IP, show commands, acronyms, administrative distance and key terms. Swipe right if you know it, left if you're still learning. |
@@ -31,6 +33,18 @@ No ads, no paywall, no account.
 | **Your data** | Export and import a backup file, and import your own question files. |
 
 ---
+
+## Use it in a browser
+
+```bash
+npm run web:app     # builds the web app and serves it at http://localhost:4173
+```
+
+- Wide windows get side navigation, two columns and keyboard shortcuts (press `?` to see them). Narrow ones look like the phone app.
+- After the first visit it works offline, and the browser can install it as an app.
+- Progress is stored in that browser. To move it, use Settings to export and import.
+- The browser database only works on `localhost` or an `https://` address. To put it online, upload the `dist` folder from `npm run web:build` to any static host that serves `index.html` for unknown paths.
+
 
 ## 1. Run it on your iPhone
 
@@ -52,7 +66,7 @@ Expo Go has to support the same Expo SDK version as this project (SDK 58). If it
 ### Run the tests
 
 ```bash
-npm test            # 302 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab and repair ticket, Catch-up quiz, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
+npm test            # 307 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab and repair ticket, Catch-up quiz, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
 npx expo-doctor     # Expo project health check
 npm run typecheck   # TypeScript
 npx expo lint       # ESLint

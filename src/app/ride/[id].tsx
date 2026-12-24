@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp, SlideInRight, useAnimatedStyle, useSharedValue, withSpring, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Lost } from '../../components/Lost';
 import { Confetti } from '../../components/Confetti';
 import { LightStatusBar } from '../../components/LightStatusBar';
 import { Mascot } from '../../components/Mascot';
@@ -81,7 +82,7 @@ export default function Ride() {
     };
   }, [db, topic]);
 
-  if (!topic) return null;
+  if (!topic) return <Lost />;
   const color = topicColor(colors, topic.section);
   if (!steps) {
     return (

@@ -6,6 +6,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Keyboard, Modal, ScrollView, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Lost } from '../../components/Lost';
 import { Confetti } from '../../components/Confetti';
 import { LightStatusBar } from '../../components/LightStatusBar';
 import { Mascot } from '../../components/Mascot';
@@ -86,7 +87,7 @@ function LabBench({ id }: { id: string }) {
   const doneCount = results.filter(Boolean).length;
   const allDone = results.length > 0 && doneCount === results.length;
 
-  if (!lab) return null;
+  if (!lab) return <Lost />;
 
   const nextTask = results.indexOf(false);
   const guide = LAB_GUIDES[lab.id]?.[nextTask];

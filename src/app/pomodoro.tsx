@@ -115,7 +115,7 @@ export default function Pomodoro() {
             </Txt>
           </View>
         </ScrollView>
-        <View style={{ paddingHorizontal: GUTTER, paddingBottom: space.sm, gap: space.sm }}>
+        <View style={{ width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: GUTTER, paddingBottom: space.sm, gap: space.sm }}>
           {pristine && (
             <Segmented
               label="Focus length"
@@ -132,7 +132,7 @@ export default function Pomodoro() {
           ) : (
             <Button title={remaining < total ? 'Resume' : phase === 'break' ? 'Start break' : 'Start'} icon="play" onPress={start} />
           )}
-          {phase === 'break' && !running ? <Button title="Take a zen break" kind="secondary" icon="moon" onPress={() => router.push('/zen')} /> : null}
+          {phase === 'break' && !running ? <Button title="Rest in the Quiet car" kind="secondary" icon="moon" onPress={() => router.push('/quiet')} /> : null}
           {!pristine && <Button title="Reset" kind="secondary" size="md" icon="refresh" onPress={reset} />}
         </View>
       </SafeAreaView>

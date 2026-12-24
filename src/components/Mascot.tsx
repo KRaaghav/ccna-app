@@ -6,16 +6,16 @@ import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, Line, Path, Rect } from 'react-native-svg';
 import { useSettings } from '../hooks/useSettings';
-import type { GearId } from '../lib/locker';
+import { BARE, Outfit, outfitFrom, PAINT } from '../lib/locker';
 import { radius, useTheme } from '../theme';
 import { COVERS_ANTENNA, PipGear } from './PipGear';
 import { Txt } from './ui';
 
-export type MascotMood = 'happy' | 'thinking' | 'cheer' | 'calm' | 'oops';
+export type MascotMood = 'happy' | 'thinking' | 'cheer' | 'calm' | 'sleep' | 'oops';
 
-export function Mascot({ size = 72, mood = 'happy', bob = true, wear }: { size?: number; mood?: MascotMood; bob?: boolean; /** Overrides what's equipped in the locker. */ wear?: { hat?: GearId | null; extra?: GearId | null } }) {
+export function Mascot({ size = 72, mood = 'happy', bob = true, wear }: { size?: number; mood?: MascotMood; bob?: boolean; /** Overrides what's equipped in the locker. */ wear?: Partial<Outfit> }) {
   const { settings } = useSettings();
-  const { hat, extra } = wear ?? { hat: settings.pipHat, extra: settings.pipExtra };
+  const { hat, extra, hand, paint } = wear ? { ...BARE, ...wear } : outfitFrom(settings);
   const reduce = useReducedMotion();
   const y = useSharedValue(0);
   // Cheering hops, everything else floats gently.
@@ -44,7 +44,7 @@ export function Mascot({ size = 72, mood = 'happy', bob = true, wear }: { size?:
   }, [bob, reduce]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
 
-  const body = '#0077C8';
+  const body = (paint && PAINT[paint]) || '#0077C8';
   const belly = '#FFFFFF';
   const ink = '#14213A';
   // Mouth and eyes change with mood.
@@ -54,7 +54,7 @@ export function Mascot({ size = 72, mood = 'happy', bob = true, wear }: { size?:
         <Path d="M33 52 q5 -6 10 0" stroke={ink} strokeWidth={3} fill="none" strokeLinecap="round" />
         <Path d="M57 52 q5 -6 10 0" stroke={ink} strokeWidth={3} fill="none" strokeLinecap="round" />
       </>
-    ) : mood === 'calm' ? (
+    ) : mood === 'calm' || mood === 'sleep' ? (
       <>
         <Path d="M33 52 q5 5 10 0" stroke={ink} strokeWidth={3} fill="none" strokeLinecap="round" />
         <Path d="M57 52 q5 5 10 0" stroke={ink} strokeWidth={3} fill="none" strokeLinecap="round" />
@@ -70,7 +70,9 @@ export function Mascot({ size = 72, mood = 'happy', bob = true, wear }: { size?:
       </>
     );
   const mouth =
-    mood === 'thinking' ? (
+    mood === 'sleep' ? (
+      <Ellipse cx={50} cy={66} rx={3} ry={2.2} fill={ink} />
+    ) : mood === 'thinking' ? (
       <Circle cx={50} cy={66} r={3} fill={ink} />
     ) : mood === 'oops' ? (
       <Path d="M43 67 q7 -6 14 0" stroke={ink} strokeWidth={3} fill="none" strokeLinecap="round" />
@@ -104,6 +106,7 @@ export function Mascot({ size = 72, mood = 'happy', bob = true, wear }: { size?:
         <Rect x={58} y={84} width={10} height={6} rx={3} fill={body} />
         {extra && <PipGear id={extra} />}
         {hat && <PipGear id={hat} />}
+        {hand && <PipGear id={hand} />}
       </Svg>
     </Animated.View>
   );

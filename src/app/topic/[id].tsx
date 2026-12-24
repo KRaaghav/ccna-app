@@ -5,6 +5,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { Lost } from '../../components/Lost';
 import { Button, Icon, ListGroup, ListRow, Pressy, Screen, SectionHeader, Txt } from '../../components/ui';
 import { topicById, topicsForSection } from '../../data/blueprint';
 import { DECKS } from '../../data/decks';
@@ -22,7 +23,7 @@ export default function TopicScreen() {
   const { colors } = useTheme();
   const { data } = useFocusLoad(async () => ({ best: (await getBestByRef(db, 'quick'))[id] as number | undefined, ridden: (await getRides(db)).has(id) }));
   const best = data?.best;
-  if (!topic) return null;
+  if (!topic) return <Lost />;
   const color = topicColor(colors, topic.section);
   const ink = inkOn(color);
   const line = topicsForSection(topic.section);

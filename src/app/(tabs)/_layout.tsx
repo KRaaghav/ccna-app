@@ -4,6 +4,7 @@ import { ColorValue } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '../../components/ui';
+import { useDesk } from '../../hooks/useDesk';
 import { font, useTheme } from '../../theme';
 
 function BouncyIcon({ name, focused, color }: { name: IconName; focused: boolean; color: string }) {
@@ -28,6 +29,7 @@ const tabIcon = (name: IconName) =>
 export default function TabLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const desk = useDesk(); // the side navigation takes over
   // Each tab lights up in its own line color.
   const tab = (title: string, icon: IconName, line: number) => ({ title, tabBarIcon: tabIcon(icon), tabBarActiveTintColor: colors.topicsInk[line] });
   return (
@@ -35,7 +37,7 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarInactiveTintColor: colors.textTertiary,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 2, height: 60 + insets.bottom, paddingTop: 5 },
+        tabBarStyle: desk ? { display: 'none' } : { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 2, height: 60 + insets.bottom, paddingTop: 5 },
         tabBarLabelStyle: { fontSize: 12, fontFamily: font.bold },
         tabBarAllowFontScaling: false,
       }}

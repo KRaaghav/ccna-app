@@ -8,6 +8,7 @@ import { Card, ListGroup, ListRow, Screen, SectionHeader, Segmented, Toggle, Txt
 import { ThemePref, useSettings } from '../hooks/useSettings';
 import { importQuestionFile, restoreBackup, shareBackup } from '../lib/backup';
 import { resetProgress } from '../lib/db';
+import { BARE, toSaved } from '../lib/locker';
 import { disableDailyReminder, enableDailyReminder } from '../lib/notifications';
 import { dayKey } from '../lib/streak';
 import { space, useTheme } from '../theme';
@@ -174,7 +175,7 @@ export default function SettingsScreen() {
                 onPress: () =>
                   run(async () => {
                     await resetProgress(db);
-                    await update({ pipHat: null, pipExtra: null }); // gear has to be earned again
+                    await update(toSaved(BARE)); // gear has to be earned again
                     showAlert('Done', 'Your progress has been reset.');
                   }),
               },

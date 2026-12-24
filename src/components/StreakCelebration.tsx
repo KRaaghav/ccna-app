@@ -93,14 +93,16 @@ function Celebration({ streak, longest, today, active, frozen, onClose }: Moment
           <Txt variant="title1" color={colors.onHero} center>
             day streak
           </Txt>
-          <Animated.View entering={FadeInDown.delay(750)} style={{ alignSelf: 'stretch', gap: space.lg, marginTop: space.lg }}>
+          <Animated.View entering={FadeInDown.delay(750)} style={{ alignSelf: 'center', width: '100%', maxWidth: 480, gap: space.lg, marginTop: space.lg }}>
             <WeekRow today={today} active={active} frozen={frozen} ink={colors.onHero} sub="#5A6A8C" />
             <Txt variant="body" color={colors.heroMuted} center>
               {line(streak, longest)}
             </Txt>
           </Animated.View>
         </View>
-        <Button title="Keep going" onPress={onClose} />
+        <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center' }}>
+          <Button title="Keep going" onPress={onClose} />
+        </View>
       </SafeAreaView>
       <Confetti count={30} />
     </Modal>

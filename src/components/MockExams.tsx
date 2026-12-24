@@ -41,7 +41,7 @@ export function MockExams({ best, paused, last }: { best: Record<string, number>
               onPress={() => setLevel(l)}
               pressScale={0.99}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ selected: on, checked: on }}
               accessibilityLabel={`${LEVELS[l].title}. ${LEVELS[l].body}`}
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, padding: space.sm, minHeight: 52, borderRadius: radius.md, borderWidth: 2, borderColor: on ? colors.cta : 'rgba(255,255,255,0.28)' }}
             >

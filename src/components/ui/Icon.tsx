@@ -45,6 +45,7 @@ import LockClosedO from 'react-native-heroicons/outline/LockClosedIcon';
 import MagnifyingGlassO from 'react-native-heroicons/outline/MagnifyingGlassIcon';
 import MapO from 'react-native-heroicons/outline/MapIcon';
 import MoonO from 'react-native-heroicons/outline/MoonIcon';
+import EyeO from 'react-native-heroicons/outline/EyeIcon';
 import PaperAirplaneO from 'react-native-heroicons/outline/PaperAirplaneIcon';
 import PauseO from 'react-native-heroicons/outline/PauseIcon';
 import PlayO from 'react-native-heroicons/outline/PlayIcon';
@@ -106,6 +107,7 @@ import LockClosedS from 'react-native-heroicons/solid/LockClosedIcon';
 import MagnifyingGlassS from 'react-native-heroicons/solid/MagnifyingGlassIcon';
 import MapS from 'react-native-heroicons/solid/MapIcon';
 import MoonS from 'react-native-heroicons/solid/MoonIcon';
+import EyeS from 'react-native-heroicons/solid/EyeIcon';
 import PaperAirplaneS from 'react-native-heroicons/solid/PaperAirplaneIcon';
 import PauseS from 'react-native-heroicons/solid/PauseIcon';
 import PlayS from 'react-native-heroicons/solid/PlayIcon';
@@ -171,6 +173,7 @@ const ICONS = {
   lock: [LockClosedO, LockClosedS],
   map: [MapO, MapS],
   moon: [MoonO, MoonS],
+  eye: [EyeO, EyeS],
   send: [PaperAirplaneO, PaperAirplaneS],
   pause: [PauseO, PauseS],
   play: [PlayO, PlayS],

@@ -24,3 +24,6 @@ export const TOUCH = 44;
 
 /** Horizontal page margin; matches iOS list insets. */
 export const GUTTER = space.md;
+
+/** Widest a column of text and controls gets on a large window. */
+export const PAGE = 760;

@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import {
   Button,
+  Columns,
   Screen,
   SectionHeader,
   Segmented,
@@ -62,7 +63,9 @@ export default function Study() {
   const total = Object.values(data.counts).reduce((a, b) => a + b, 0);
 
   return (
-    <Screen tab title="Study" subtitle={`${total} questions, all original`}>
+    <Screen tab wide title="Study" subtitle={`${total} questions, all original`}>
+      <Columns
+ left={<>
       <Departures
         onOpen={(id) => router.push({ pathname: '/section/[id]', params: { id: String(id) } })}
         rows={SECTIONS.map((s) => {
@@ -130,6 +133,8 @@ export default function Study() {
         )}
       </Animated.View>
 
+</>}
+ right={<>
       <SectionHeader title="Mock exams" body="Pick how hard it should be, then pick a letter." />
       {data.pausedExam && <ResumeCard paused={data.pausedExam} onChange={reload} />}
       <Animated.View entering={enter(3)}>
@@ -139,6 +144,8 @@ export default function Study() {
       <Txt variant="footnote" tone="secondary" center>
         Each section has a {SECTION_EXAM.count}-question practice exam and a quick check for every topic.
       </Txt>
+</>}
+ />
     </Screen>
   );
 }

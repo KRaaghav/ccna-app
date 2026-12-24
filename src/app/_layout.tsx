@@ -6,17 +6,19 @@ import { Overpass_700Bold } from '@expo-google-fonts/overpass/700Bold';
 import { Overpass_900Black } from '@expo-google-fonts/overpass/900Black';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
-import { Stack } from 'expo-router';
+import { ErrorBoundaryProps, Stack, useSegments } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
-import { Platform, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
+import { SideNav } from '../components/SideNav';
 import { DialogHost } from '../components/DialogHost';
 import { Button, Txt } from '../components/ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../hooks/useSettings';
+import { startWebApp } from '../lib/webApp';
 import { maintainStreak, migrate } from '../lib/db';
-import { font, space, useTheme } from '../theme';
+import { font, PAGE, space, useTheme } from '../theme';
 
 // Show reminder banners even if the app is open.
 Notifications.setNotificationHandler({
@@ -27,6 +29,19 @@ Notifications.setNotificationHandler({
     shouldSetBadge: false,
   }),
 });
+
+/** Shown instead of a blank page if a screen crashes. Your progress is saved separately, so it's safe. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <View style={{ flex: 1, backgroundColor: '#14213A', alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.md }}>
+      <Text style={{ color: '#FFFFFF', fontSize: 26, fontWeight: '800', textAlign: 'center' }}>Something broke on this screen</Text>
+      <Text style={{ color: '#C9D3E8', fontSize: 17, lineHeight: 24, textAlign: 'center', maxWidth: 420 }}>Your progress is saved. Try again, and if it keeps happening, close Uplink and open it again.</Text>
+      <Pressable onPress={retry} accessibilityRole="button" style={{ backgroundColor: '#FFCC1F', borderRadius: 14, paddingHorizontal: 28, paddingVertical: 14 }}>
+        <Text style={{ color: '#14213A', fontSize: 18, fontWeight: '800' }}>Try again</Text>
+      </Pressable>
+    </View>
+  );
+}
 
 // Keep the tabs underneath every screen, so a screen opened directly (a reloaded
 // web page, a notification) still has a working back arrow.
@@ -55,7 +70,8 @@ const TITLES: Record<string, string> = {
   'toolbox/index': 'Toolbox',
   'toolbox/[tool]': 'Tool',
   tutor: 'Ask Pip',
-  zen: 'Zen Break',
+  quiet: 'Quiet car',
+  zen: 'Breathe',
   lanterns: 'Lantern Sky',
   'ai-practice': 'AI Practice',
   'ride/[id]': 'Lesson',
@@ -65,11 +81,27 @@ const TITLES: Record<string, string> = {
   tickets: 'Repair tickets',
 };
 
+/** Screens with their own layout, kept to one readable column on a large window. */
+const NARROW = ['tutor', 'ride/[id]', 'port-rush', 'onboarding'];
+
+const TAB_NAMES: Record<string, string> = { index: 'Home', practice: 'Study', lab: 'Labs', cards: 'Cards', progress: 'Progress' };
+
 function Shell() {
   const { colors, isDark } = useTheme();
   const { loaded } = useSettings();
+  // The browser tab says which page you're on.
+  const segments = useSegments() as string[];
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const name = segments[0] === '(tabs)' ? TAB_NAMES[segments[1] ?? 'index'] : (TITLES[segments.join('/')] ?? TITLES[`${segments[0]}/index`]);
+    document.title = name ? `${name} | Uplink` : 'Uplink';
+  });
   // Web only: the browser database can be briefly locked by another tab or a
   // page that's still closing. Retry a few times, then explain instead of crashing.
+  const [started, setStarted] = useState(Platform.OS !== 'web');
+  useEffect(() => {
+    if (Platform.OS === 'web') startWebApp().then((ok) => ok && setStarted(true));
+  }, []);
   const [attempt, setAttempt] = useState(0);
   const [dbError, setDbError] = useState<Error | null>(null);
   const onDbError = (e: Error) => {
@@ -78,7 +110,7 @@ function Shell() {
   };
   // If a font fails to load, carry on with the system font.
   const [fontsLoaded, fontError] = useFonts({ Overpass_400Regular, Overpass_600SemiBold, Overpass_700Bold, Overpass_900Black });
-  if (!loaded || (!fontsLoaded && !fontError)) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+  if (!started || !loaded || (!fontsLoaded && !fontError)) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
   if (dbError) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, padding: space.xl, justifyContent: 'center', gap: space.md }}>
@@ -95,7 +127,11 @@ function Shell() {
   return (
     <SQLiteProvider key={attempt} databaseName="uplink.db" onInit={initDb} onError={onDbError}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.background }}>
+      <SideNav />
+      <View style={{ flex: 1 }}>
       <Stack
+        screenLayout={({ children, route }) => (NARROW.includes(route.name) ? <View style={{ flex: 1, width: '100%', maxWidth: PAGE, alignSelf: 'center' }}>{children}</View> : <>{children}</>)}
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.accent,
@@ -116,6 +152,8 @@ function Shell() {
             <Stack.Screen key={name} name={name} options={{ title }} />
           ))}
       </Stack>
+      </View>
+      </View>
       <DialogHost />
     </SQLiteProvider>
   );

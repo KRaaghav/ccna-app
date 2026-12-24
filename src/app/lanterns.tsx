@@ -22,20 +22,18 @@ import Animated, {
   ZoomIn,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NightScene, QUIET } from '../components/quiet/NightScene';
 import { LightStatusBar } from '../components/LightStatusBar';
 import { MascotSays } from '../components/Mascot';
 import { Button, IconButton, Txt } from '../components/ui';
 import { ZEN_PAIRS, ZenPair } from '../data/zenPairs';
 import { useHaptics } from '../hooks/useHaptics';
-import { logActivity } from '../lib/db';
+import { addQuiet, logActivity } from '../lib/db';
 import { goBack } from '../lib/nav';
 import { shuffle } from '../lib/random';
 import { space } from '../theme';
 
-// Same soft night palette as the Zen break.
-const NIGHT = '#0B1026';
-const MIST = '#E8ECFF';
-const WARM = '#FFD8A8';
+const { night: NIGHT, mist: MIST, warm: WARM } = QUIET;
 const LANTERN = '#2A3470';
 const LANTERN_LIT = '#5B4A8A';
 
@@ -179,7 +177,7 @@ function BreathCue() {
   }, []);
   return (
     <Animated.View key={String(inhale)} entering={FadeIn.duration(1200)} exiting={FadeOut.duration(800)}>
-      <Txt variant="footnote" color={MIST} center style={{ opacity: 0.55, letterSpacing: 1 }}>
+      <Txt variant="footnote" color={MIST} center style={{ opacity: 0.9 }}>
         {inhale ? 'breathe in…' : 'breathe out…'}
       </Txt>
     </Animated.View>
@@ -238,6 +236,7 @@ export default function Lanterns() {
           if (round + 1 >= ROUNDS) {
             setDone(true);
             logActivity(db, { xp: LANTERN_XP }).catch(() => {});
+            addQuiet(db, 2).catch(() => {});
           } else setRound((r) => r + 1);
         }, 2600);
       }
@@ -266,7 +265,8 @@ export default function Lanterns() {
   return (
     <View style={{ flex: 1, backgroundColor: NIGHT }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <SafeAreaView style={{ flex: 1 }}>
+      <NightScene moon={false} dim={0.35} />
+      <SafeAreaView style={{ flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
         <LightStatusBar />
         <View
           style={{
@@ -350,13 +350,13 @@ export default function Lanterns() {
         <View style={{ padding: space.md, gap: space.sm }}>
           {done ? (
             <>
-              <Button title="Back to studying" onPress={goBack} />
+              <Button title="Done" onPress={goBack} />
               <Button kind="tertiary" title="Another sky" onPress={again} />
             </>
           ) : (
             <>
               <BreathCue />
-              <Txt variant="caption" color={MIST} center style={{ opacity: 0.5 }}>
+              <Txt variant="caption" color={MIST} center style={{ opacity: 0.85 }}>
                 Sky {round + 1} of {ROUNDS}. No timer, no score
               </Txt>
             </>

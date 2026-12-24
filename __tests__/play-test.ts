@@ -1,8 +1,9 @@
 import { TOPICS_MAP } from '../src/data/blueprint';
 import { BUNDLED_QUESTIONS } from '../src/data/questions';
-import { GEAR, LockerStats, unlockedIds } from '../src/lib/locker';
-import { multiplier, nextRound, RUSH_MAX_XP, RUSH_PORTS, rushPoints, rushXp } from '../src/lib/portRush';
+import { BARE, GEAR, LockerStats, nextUnlock, outfitFrom, PAINT, SLOTS, surprise, toSaved, unlockedIds } from '../src/lib/locker';
+import { hills, pines } from '../src/lib/scenery';
 import { seeded } from '../src/lib/random';
+import { multiplier, nextRound, RUSH_MAX_XP, RUSH_PORTS, rushPoints, rushXp } from '../src/lib/portRush';
 import { buildRide, splitPoint } from '../src/lib/ride';
 import { calendarWeeks, xpLevel } from '../src/lib/calendar';
 import { daysLeftInWeek, weeklyPunches, weekStart } from '../src/lib/weekly';
@@ -81,9 +82,42 @@ describe('study calendar', () => {
 });
 
 describe('locker', () => {
-  const zero: LockerStats = { level: 1, longestStreak: 0, labs: 0, subnets: 0, cards: 0, stops: 0, passes: 0, rushBest: 0, bestExam: 0 };
+  const zero: LockerStats = { level: 1, longestStreak: 0, labs: 0, subnets: 0, cards: 0, stops: 0, passes: 0, rushBest: 0, bestExam: 0, tickets: 0, quiet: 0 };
+  const all: LockerStats = { level: 5, longestStreak: 30, labs: 4, subnets: 50, cards: 25, stops: 18, passes: 1, rushBest: 400, bestExam: 90, tickets: 10, quiet: 10 };
   it('starts empty, and everything can be unlocked', () => {
     expect(unlockedIds(zero)).toEqual([]);
-    expect(unlockedIds({ level: 5, longestStreak: 30, labs: 4, subnets: 50, cards: 25, stops: 5, passes: 1, rushBest: 400, bestExam: 82 })).toHaveLength(GEAR.length);
+    expect(unlockedIds(all)).toHaveLength(GEAR.length);
+  });
+  it('points at the item you are closest to', () => {
+    expect(nextUnlock({ ...zero, subnets: 45 })?.id).toBe('wizard');
+    expect(nextUnlock(all)).toBeNull();
+  });
+  it('surprise only uses what is unlocked, and changes something', () => {
+    const some = { ...zero, labs: 1, stops: 1, quiet: 1 };
+    const mine = unlockedIds(some);
+    let now = BARE;
+    for (let i = 0; i < 30; i++) {
+      const next = surprise(some, now, seeded(i));
+      expect(next).not.toEqual(now);
+      for (const id of Object.values(next)) if (id) expect(mine).toContain(id);
+      now = next;
+    }
+    expect(outfitFrom(toSaved(now))).toEqual(now);
+  });
+  it('every item goes in a known slot, and every paint has a color', () => {
+    for (const g of GEAR) expect(SLOTS.map((s) => s.slot)).toContain(g.slot);
+    for (const g of GEAR.filter((x) => x.slot === 'paint')) expect(PAINT[g.id]).toMatch(/^#/);
+  });
+});
+
+describe('Quiet car scenery', () => {
+  it('hills meet at the ends, so the strip loops without a jump', () => {
+    const ys = hills(900, 200, 80, [[2, 20], [5, 9]], 1).match(/L[\d.]+ [\d.]+/g)!.map((p) => Number(p.split(' ')[1]));
+    expect(Math.abs(ys[0] - ys[ys.length - 3])).toBeLessThan(0.2);
+  });
+  it('no tree is cut in half at the end of the strip', () => {
+    const xs = pines(900, 180, 14, 5).match(/[ML]-?[\d.]+/g)!.map((p) => Number(p.slice(1)));
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(900);
   });
 });

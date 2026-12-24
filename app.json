@@ -47,7 +47,14 @@
           "resizeMode": "contain",
           "backgroundColor": "#14213A"
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false
+        }
+      ],
+      "expo-asset"
     ],
     "scheme": "uplink"
   }

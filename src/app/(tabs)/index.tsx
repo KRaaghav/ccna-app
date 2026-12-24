@@ -7,6 +7,8 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { DailyChallenges } from '../../components/DailyChallenges';
 import { Flame } from '../../components/Flame';
+import { PipStage } from '../../components/PipStage';
+import { QuietPanel } from '../../components/quiet/QuietPanel';
 import { LineMap } from '../../components/LineMap';
 import { HowItWorks } from '../../components/HowItWorks';
 import { Mascot } from '../../components/Mascot';
@@ -15,15 +17,16 @@ import { Reward, RewardModal } from '../../components/RewardModal';
 import { WeeklyPass } from '../../components/WeeklyPass';
 import { StreakCard } from '../../components/StreakCard';
 import { useStreakCelebration } from '../../components/StreakCelebration';
-import { Button, CardButton, Icon, IconButton, IconName, ListGroup, ListRow, Pressy, ProgressBar, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
+import { Button, Columns, CardButton, Icon, IconButton, IconName, ListGroup, ListRow, Pressy, ProgressBar, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
 import { SECTIONS, TOPICS_MAP } from '../../data/blueprint';
 import flashcards from '../../data/flashcards.json';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { useSettings } from '../../hooks/useSettings';
 import { BADGES } from '../../lib/badges';
 import { SWEEP_BONUS_XP } from '../../lib/daily';
-import { checkNewBadges, checkNewGear, getAllPaused, getAnswerHistory, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getMastery, getSummary, getWeeklyPass } from '../../lib/db';
+import { checkNewBadges, checkNewGear, getAllPaused, getAnswerHistory, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getLockerStats, getMastery, getSummary, getWeeklyPass } from '../../lib/db';
 import { weakestTopics } from '../../lib/quizBuilder';
+import { nextUnlock, outfitFrom } from '../../lib/locker';
 import { dueReviews } from '../../lib/review';
 import { levelInfo } from '../../lib/scoring';
 import { sortCards } from '../../lib/srs';
@@ -74,7 +77,7 @@ export default function Home() {
     const frozen = new Set(log.filter((d) => d.frozen).map((d) => d.day));
     // Covers sessions that don't end on the results screen (flashcards, subnets, labs).
     if (settings.onboarded) await check();
-    return { summary, dueCards, nextTopic, active, frozen, daily, quick, pass, paused, dueQuestions: dueReviews(await getAnswerHistory(db)).length };
+    return { summary, dueCards, nextTopic, active, frozen, daily, quick, pass, paused, nextGear: nextUnlock(await getLockerStats(db)), dueQuestions: dueReviews(await getAnswerHistory(db)).length };
   });
 
   if (!settings.onboarded) return <Redirect href="/onboarding" />;
@@ -113,7 +116,7 @@ export default function Home() {
   const goalLeft = Math.max(0, settings.dailyGoal - todayQs);
 
   return (
-    <Screen tab>
+    <Screen tab wide>
       {/* One at a time: the streak first, then any badges. */}
       {celebration ?? (reward && !closing && <RewardModal {...reward} onClose={() => setReward(null)} />)}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
@@ -130,6 +133,8 @@ export default function Home() {
         <IconButton icon="cog" solid label="Settings" color={colors.textSecondary} onPress={() => router.push('/settings')} />
       </View>
 
+      <Columns
+ left={<>
       <Animated.View entering={enter(0)} style={{ marginHorizontal: -GUTTER, marginTop: -space.xs }}>
         <LineMap
           passed={(id) => (data.quick[id] ?? 0) >= 0.8}
@@ -172,6 +177,8 @@ export default function Home() {
 
       {data.paused && <ResumeCard paused={data.paused} onChange={reload} />}
 
+</>}
+ right={<>
       <Animated.View entering={enter(1)}>
         <DailyChallenges challenges={data.daily.challenges} swept={data.daily.swept} />
       </Animated.View>
@@ -225,6 +232,10 @@ export default function Home() {
         </CardButton>
       </View>
 
+</>}
+ />
+<Columns
+ left={<>
       <Pressy
         onPress={() => router.push('/tutor')}
         pressScale={0.98}
@@ -243,19 +254,31 @@ export default function Home() {
         <Icon name="arrowRight" solid size={24} color={colors.onCta} />
       </Pressy>
 
-      <SectionHeader title="Take a break" />
-      <ListGroup>
-        <ListRow icon="moon" iconColor={colors.topics[4]} title="Zen break" subtitle="Breathe slowly with a glowing orb" onPress={() => router.push('/zen')} />
-        <ListRow icon="sparkles" iconColor={colors.topics[3]} title="Lantern Sky" subtitle="Calm CCNA matching, no timer or score" onPress={() => router.push('/lanterns')} />
-      </ListGroup>
+      <QuietPanel />
+
+</>}
+ right={<>
+      <Pressy onPress={() => router.push('/locker')} pressScale={0.99} accessibilityLabel={`Pip’s locker. ${data.nextGear ? `Next: ${data.nextGear.title}. ${data.nextGear.how}` : 'Everything earned'}`} style={{ marginHorizontal: -GUTTER, marginTop: -space.md, justifyContent: 'flex-start' }}>
+        <PipStage outfit={outfitFrom(settings)} height={190} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, paddingHorizontal: GUTTER, backgroundColor: colors.surface }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="title2">Pip’s locker</Txt>
+            <Txt variant="subhead" tone="secondary">
+              {data.nextGear ? `${data.nextGear.how} to earn the ${data.nextGear.title.toLowerCase()}` : 'You’ve earned everything. Try a new look.'}
+            </Txt>
+          </View>
+          <Icon name="arrowRight" solid size={24} color={colors.text} />
+        </View>
+      </Pressy>
 
       <SectionHeader title="Tools" />
       <ListGroup>
-        <ListRow icon="star" iconColor={colors.topics[3]} title="Pip’s locker" subtitle="Hats and extras you unlock by studying" onPress={() => router.push('/locker')} />
         <ListRow icon="map" iconColor={colors.topics[0]} title="Study plan" subtitle="Week by week, built around your exam date" onPress={() => router.push('/plan')} />
         <ListRow icon="clock" iconColor={colors.topics[1]} title="Focus timer" subtitle="25-minute Pomodoro sessions" onPress={() => router.push('/pomodoro')} />
         <ListRow icon="trophy" iconColor={colors.topics[2]} title="Badges" subtitle="Milestones you’ve earned" onPress={() => router.push('/badges')} />
       </ListGroup>
+</>}
+ />
     </Screen>
   );
 }

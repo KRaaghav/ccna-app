@@ -95,7 +95,7 @@ describe('Pip conversation', () => {
   it('is kind when a student is stressed', () => {
     const r = pipAnswer('im so stressed about this exam');
     expect(r.mood).toBe('calm');
-    expect(r.action?.route).toBe('/lanterns');
+    expect(r.action?.route).toBe('/quiet');
   });
 
   it('does not repeat the same phrase back to back', () => {

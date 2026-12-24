@@ -51,7 +51,11 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - **Intro:** the map draws itself, you plug SSH into its port, then light your flame. The steps are stops on a line.
 - **Cards:** decks are stacks of cards, taller when more are due.
 - **Progress:** readiness as a train heading for the pass mark, and a study calendar in flame colors. The strength map has one bar per topic, and tapping a bar names it.
-- **Pip's locker:** gear is unlocked only by studying. Nothing can be bought.
+- **Pip's locker:** gear is unlocked only by studying. Nothing can be bought. Five slots: hat, face, held, paint, place. Every locked item says exactly how to earn it.
+- **Quiet car:** always night, in light and dark mode. Things fade slowly, nothing counts down at you, sound starts off, and no button is urgent. With reduced motion on, the view stands still.
+- **Mock exams:** A to D are fixed sets, so scores can be compared. Easier exams never count toward readiness.
+- **Wide windows:** from 1000 px the tab bar becomes a transit line down the side. Reading columns stop at 760 px; Home and Study use two.
+- **Web dialogs:** `showAlert` draws the app's own dialog, never the browser's.
 
 ## Motion and feedback
 

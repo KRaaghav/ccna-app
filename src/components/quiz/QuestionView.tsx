@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { choiceOrder } from '../../lib/quizBuilder';
+import { useKeys } from '../../hooks/useKeys';
 import { shuffle } from '../../lib/random';
 import { Question, TOPICS, UserResponse } from '../../lib/types';
 import { layout, radius, space, topicColor, type, useTheme } from '../../theme';
@@ -111,6 +112,16 @@ function Choices({ q, response, onChange, revealed }: Omit<Props, 'question'> & 
   const [order] = useState(() => choiceOrder(q));
   const selected = new Set(multi ? ((response as number[]) ?? []) : response === null ? [] : [response as number]);
   const correct = new Set(multi ? (q.answer as number[]) : [q.answer as number]);
+  const choose = (i: number) => {
+    if (revealed) return;
+    if (!multi) return onChange(i);
+    const next = new Set(selected);
+    if (next.has(i)) next.delete(i);
+    else next.add(i);
+    onChange([...next].sort());
+  };
+  // 1 to 6, or A to F, on a keyboard.
+  useKeys(Object.fromEntries(order.flatMap((i, place) => [[String(place + 1), () => choose(i)], [String.fromCharCode(97 + place), () => choose(i)]])));
   return (
     <View style={{ gap: space.xs }}>
       {order.map((i, place) => {
@@ -144,14 +155,7 @@ function Choices({ q, response, onChange, revealed }: Omit<Props, 'question'> & 
             accessibilityRole={multi ? 'checkbox' : 'radio'}
             accessibilityState={{ checked: isSel, disabled: revealed }}
             accessibilityLabel={`${String.fromCharCode(65 + place)}. ${opt}${state}`}
-            onPress={() => {
-              if (multi) {
-                const next = new Set(selected);
-                if (next.has(i)) next.delete(i);
-                else next.add(i);
-                onChange([...next].sort());
-              } else onChange(i);
-            }}
+            onPress={() => choose(i)}
             style={{
               flexDirection: 'row',
               alignItems: 'center',

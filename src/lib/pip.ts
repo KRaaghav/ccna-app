@@ -193,7 +193,7 @@ export interface PipReply {
   /** Study topic Pip suggests opening. */
   topicId?: string;
   /** A screen Pip suggests (e.g. the zen break). */
-  action?: { label: string; route: '/zen' | '/lanterns' | '/flashcards' | '/subnet' };
+  action?: { label: string; route: '/quiet' | '/lanterns' | '/flashcards' | '/subnet' };
   /** Quick replies to show as chips under the message. */
   chips?: string[];
   mood?: PipMood;
@@ -427,7 +427,7 @@ export function pipAnswer(question: string, mem: PipMemory = newPipMemory(), rng
   if (RE.howAreYou.test(raw)) return { text: pick(P.howAreYou, mem, rng), mood: 'cheer' };
   if (RE.hi.test(raw) && short) return { text: pick(P.hi, mem, rng), chips: ['Quiz me', 'What can you do?'], mood: 'happy' };
   if (RE.stressed.test(raw)) {
-    return { text: pick(P.stressed, mem, rng), action: { label: 'Take a calm break', route: '/lanterns' }, chips: ['Quiz me on something easy', 'Tell me a joke'], mood: 'calm' };
+    return { text: pick(P.stressed, mem, rng), action: { label: 'Open the Quiet car', route: '/quiet' }, chips: ['Quiz me on something easy', 'Tell me a joke'], mood: 'calm' };
   }
   if (RE.joke.test(raw)) return { text: pick(P.joke, mem, rng), chips: ['Another joke', 'Quiz me'], mood: 'cheer' };
   if (/^another joke/.test(raw)) return { text: pick(P.joke, mem, rng), mood: 'cheer' };

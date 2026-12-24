@@ -14,6 +14,7 @@ import { QuizLine } from '../components/quiz/QuizLine';
 import { initialResponse, isComplete, QuestionView } from '../components/quiz/QuestionView';
 import { Button, EmptyState, formatClock, Icon, IconButton, SkeletonScreen, Txt } from '../components/ui';
 import { topicById } from '../data/blueprint';
+import { useKeys } from '../hooks/useKeys';
 import { useHaptics } from '../hooks/useHaptics';
 import { clearPaused, getBookmarkIds, getPaused, getQuestions, getSummary, logActivity, recordAttempt, recordSubnetRun, savePaused, saveSession, toggleBookmark } from '../lib/db';
 import { restore, slotFor } from '../lib/paused';
@@ -22,7 +23,7 @@ import { hidesFeedback, loadQuiz, MODE_TITLES, quizTitle, timeLimit } from '../l
 import { isCorrect, topicBreakdown, XP, xpForAnswer } from '../lib/scoring';
 import { checkSubnetAnswer, generateSubnetProblem, SubnetProblem } from '../lib/subnet';
 import { AttemptRecord, Question, QuizMode, Topic, UserResponse } from '../lib/types';
-import { duration, GUTTER, radius, space, type, useTheme } from '../theme';
+import { duration, GUTTER, PAGE, radius, space, type, useTheme } from '../theme';
 
 const RIGHT = ['Correct!', 'Nice one!', 'Exactly right!', 'You know this!', 'Spot on!'];
 const WRONG = ['Not quite', 'Almost', 'Good try', 'Now you’ll remember it'];
@@ -225,6 +226,17 @@ export default function QuizScreen() {
     await recordSubnetRun(db, { kind: 'ipv4', difficulty: 'medium', correct: ok, timeMs: Date.now() - questionStart.current }, ok ? XP.subnetCorrect : 0);
   };
 
+  useKeys({
+    Enter: () => {
+      if (!q) return;
+      if (subnet) {
+        if (subnetResult === null && subnetInput.trim()) submitSubnet();
+        else if (subnetResult !== null) finish();
+      } else if (revealed) next();
+      else if (isComplete(q, response)) submit();
+    },
+  });
+
   const confirmFinish = () =>
     showAlert('Finish now?', 'Unanswered questions will count as wrong.', [
       { text: 'Keep going', style: 'cancel' },
@@ -285,7 +297,7 @@ export default function QuizScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom']}>
       {header}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
-        <View style={{ paddingHorizontal: GUTTER, paddingTop: space.xs, gap: 6 }}>
+        <View style={{ paddingHorizontal: GUTTER, paddingTop: space.xs, gap: 6, width: '100%', maxWidth: PAGE, alignSelf: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Txt variant="footnote" tone="secondary" weight="600" style={{ flex: 1 }}>
               {subnet ? 'Bonus subnet problem' : `Question ${index + 1} of ${questions.length}`}
@@ -311,7 +323,7 @@ export default function QuizScreen() {
           </View>
           <QuizLine total={questions.length} index={index} results={examMode ? marks.map(() => undefined) : marks} progress={progress} />
         </View>
-        <ScrollView ref={scroll} contentContainerStyle={{ padding: GUTTER, gap: space.md, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scroll} contentContainerStyle={{ padding: GUTTER, gap: space.md, paddingBottom: space.xxl, width: '100%', maxWidth: PAGE, alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
           {subnet ? (
             <Animated.View entering={FadeIn} style={{ gap: space.sm }}>
               <Txt variant="title3" weight="600" accessibilityRole="header">
@@ -377,6 +389,7 @@ export default function QuizScreen() {
             backgroundColor: revealed && !subnet ? (lastOk ? colors.successSoft : colors.dangerSoft) : colors.background,
           }}
         >
+          <View style={{ width: '100%', maxWidth: PAGE - 2 * GUTTER, alignSelf: 'center' }}>
           {subnet ? (
             subnetResult === null ? (
               <Button title="Check" onPress={submitSubnet} disabled={!subnetInput.trim()} />
@@ -417,6 +430,7 @@ export default function QuizScreen() {
               disabled={!q || !isComplete(q, response)}
             />
           )}
+          </View>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

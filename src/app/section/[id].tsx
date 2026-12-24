@@ -6,6 +6,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { showAlert } from '../../lib/alert';
 import Animated from 'react-native-reanimated';
+import { Lost } from '../../components/Lost';
 import { LineStops } from '../../components/LineStops';
 import { Button, Card, CountUp, IconBadge, ListGroup, ListRow, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
 import { SECTIONS, topicsForSection } from '../../data/blueprint';
@@ -29,7 +30,7 @@ export default function SectionScreen() {
     labsDone: await getLabsDone(db),
   }));
 
-  if (!section) return null;
+  if (!section) return <Lost />;
   const topics = topicsForSection(sectionId);
   const labIds = [...new Set(topics.flatMap((t) => t.labs ?? []))];
   const labs = LABS.filter((l) => labIds.includes(l.id));

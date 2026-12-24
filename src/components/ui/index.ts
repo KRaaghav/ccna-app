@@ -14,3 +14,4 @@ export { Screen } from './Screen';
 export { formatClock, formatDuration, Row, StatTile } from './Stat';
 export { CountUp } from './CountUp';
 export { Txt } from './Text';
+export * from './Columns';

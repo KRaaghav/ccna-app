@@ -651,8 +651,17 @@ export async function getWeeklyPass(db: SQLiteDatabase): Promise<{ punches: Punc
   return { punches, full, filledNow: false };
 }
 
+/** Breaks finished in the Quiet car, and the minutes spent there. */
+export async function getQuiet(db: SQLiteDatabase): Promise<{ breaks: number; minutes: number }> {
+  return { breaks: 0, minutes: 0, ...JSON.parse((await getMeta(db, 'quiet')) ?? '{}') };
+}
+export async function addQuiet(db: SQLiteDatabase, minutes: number): Promise<void> {
+  const q = await getQuiet(db);
+  await setMeta(db, 'quiet', JSON.stringify({ breaks: q.breaks + 1, minutes: q.minutes + minutes }));
+}
+
 export async function getLockerStats(db: SQLiteDatabase): Promise<LockerStats> {
-  const [badge, summary, quick, passes, rushBest] = await Promise.all([getBadgeStats(db), getSummary(db), getBestByRef(db, 'quick'), metaList(db, 'passes'), getRushBest(db)]);
+  const [badge, summary, quick, passes, rushBest, quietStats] = await Promise.all([getBadgeStats(db), getSummary(db), getBestByRef(db, 'quick'), metaList(db, 'passes'), getRushBest(db), getQuiet(db)]);
   return {
     level: levelInfo(summary.xp).level,
     longestStreak: summary.longest,
@@ -663,6 +672,8 @@ export async function getLockerStats(db: SQLiteDatabase): Promise<LockerStats> {
     passes: passes.length,
     rushBest,
     bestExam: badge.bestExamPercent,
+    tickets: badge.ticketsFixed,
+    quiet: quietStats.breaks,
   };
 }
 

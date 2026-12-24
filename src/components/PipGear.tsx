@@ -7,10 +7,87 @@ import type { GearId } from '../lib/locker';
 const INK = '#14213A';
 
 /** Hats tall enough to hide the antenna. */
-export const COVERS_ANTENNA: GearId[] = ['party', 'wizard', 'grad', 'crown', 'conductor', 'hardhat', 'beanie'];
+export const COVERS_ANTENNA: GearId[] = ['party', 'wizard', 'grad', 'crown', 'conductor', 'hardhat', 'beanie', 'nightcap', 'detective'];
 
 export function PipGear({ id }: { id: GearId }) {
   switch (id) {
+    case 'nightcap':
+      return (
+        <G>
+          <Path d="M20 34C22 6 62 -4 90 20Q96 26 93 40Q84 26 74 24Q80 28 80 34z" fill="#6A7FD6" />
+          <Path d="M34 13l-6 18M54 6l-2 25M72 11l-4 14" stroke="#8D9FEA" strokeWidth={4} />
+          <Circle cx={92} cy={43} r={6} fill="#FFFFFF" />
+          <Rect x={16} y={28} width={68} height={11} rx={5.5} fill="#FFFFFF" />
+        </G>
+      );
+    case 'detective':
+      return (
+        <G>
+          <Path d="M24 31C24 6 38 4 50 9C62 4 76 6 76 31z" fill="#8A6A45" />
+          <Path d="M50 9v22M36 8v23M64 8v23M25 20h50" stroke="#6E5233" strokeWidth={2} />
+          <Path d="M6 36Q14 26 50 26T94 36Q72 40 50 38T6 36z" fill="#6E5233" />
+          <Rect x={24} y={24} width={52} height={5} fill="#3F2F1D" />
+        </G>
+      );
+    case 'medal':
+      return (
+        <G>
+          <Path d="M36 74l10 12M64 74L54 86" stroke="#E4002B" strokeWidth={6} />
+          <Circle cx={50} cy={89} r={9} fill="#FFCC1F" stroke="#C99A00" strokeWidth={2} />
+          <Path d="M46 89l3 3 5-6" stroke={INK} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </G>
+      );
+    case 'mug':
+      return (
+        <G>
+          <Path d="M78 56q-3-4 0-8M86 56q-3-4 0-8" stroke="#B9C4D6" strokeWidth={2.500} fill="none" strokeLinecap="round" />
+          <Path d="M91 66h3q5 0 5 5t-5 5h-3" stroke="#D9DEE8" strokeWidth={3.500} fill="none" />
+          <Path d="M72 60h20v17q0 5-5 5H77q-5 0-5-5z" fill="#FFFFFF" stroke="#C9D3DF" strokeWidth={1.500} />
+          <Rect x={72} y={67} width={20} height={5} fill="#E4002B" />
+        </G>
+      );
+    case 'tester':
+      return (
+        <G>
+          <Path d="M82 84q0 10-12 10" stroke="#00965E" strokeWidth={3} fill="none" strokeLinecap="round" />
+          <Rect x={72} y={48} width={20} height={36} rx={4} fill="#FFCC1F" stroke="#C99A00" strokeWidth={1.500} />
+          <Rect x={75} y={52} width={14} height={10} rx={1.500} fill={INK} />
+          <Path d="M77 58l3-3 3 2 4-3" stroke="#4FE09B" strokeWidth={1.500} fill="none" />
+          <Circle cx={78} cy={69} r={2} fill="#00965E" />
+          <Circle cx={86} cy={69} r={2} fill="#00965E" />
+          <Circle cx={78} cy={76} r={2} fill="#E4002B" />
+          <Circle cx={86} cy={76} r={2} fill="#00965E" />
+        </G>
+      );
+    case 'flag':
+      return (
+        <G>
+          <Line x1={84} y1={90} x2={84} y2={36} stroke="#8A6A45" strokeWidth={3.500} strokeLinecap="round" />
+          <Path d="M84 37Q92 33 99 38V54Q92 49 84 53z" fill="#00965E" stroke="#FFFFFF" strokeWidth={1} />
+          <Circle cx={84} cy={71} r={5.500} fill="#FFFFFF" stroke="#C9D3DF" strokeWidth={1.500} />
+        </G>
+      );
+    case 'lantern':
+      return (
+        <G>
+          <Circle cx={84} cy={72} r={16} fill="#FFCC1F" opacity={0.25} />
+          <Path d="M77 60q7-12 14 0" stroke="#6B7CA3" strokeWidth={2.500} fill="none" />
+          <Rect x={75} y={59} width={18} height={4} rx={2} fill="#3B4E7C" />
+          <Rect x={77} y={63} width={14} height={17} rx={3} fill="#FFE7A0" />
+          <Path d="M84 66q5 6 0 11q-5-5 0-11z" fill="#F28C00" />
+          <Rect x={75} y={80} width={18} height={5} rx={2} fill="#3B4E7C" />
+        </G>
+      );
+    case 'trophy':
+      return (
+        <G>
+          <Path d="M74 56h-4q0 10 7 10M92 56h4q0 10-7 10" stroke="#D9A400" strokeWidth={2.500} fill="none" />
+          <Path d="M74 52h18v8q0 11-9 12q-9-1-9-12z" fill="#FFCC1F" stroke="#D9A400" strokeWidth={1.500} />
+          <Rect x={81} y={71} width={4} height={7} fill="#D9A400" />
+          <Rect x={75} y={78} width={16} height={6} rx={2} fill={INK} />
+          <Path d="M83 55l1.200 2.600 2.800.3-2 2 .5 2.900-2.500-1.400-2.500 1.400.5-2.900-2-2 2.800-.3z" fill="#FFFFFF" />
+        </G>
+      );
     case 'headset':
       return (
         <G>
@@ -116,5 +193,7 @@ export function PipGear({ id }: { id: GearId }) {
           <Path d="M30 47l5-4M56 47l5-4" stroke="#FFFFFF" strokeWidth={2.500} strokeLinecap="round" />
         </G>
       );
+    default:
+      return null; // paint and places aren't worn
   }
 }

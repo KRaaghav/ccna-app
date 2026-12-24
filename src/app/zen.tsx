@@ -1,8 +1,8 @@
 // Zen break: a calm mini-game for between study sessions.
-// A breathing orb sets the pace; soft lights drift upward and can be gathered
+// The moon sets the pace of your breath; soft lights drift upward and can be gathered
 // with a tap; tapping anywhere else sends out a ripple. No score to fail.
 
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { goBack } from '../lib/nav';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useRef, useState } from 'react';
@@ -18,23 +18,22 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NightScene, QUIET } from '../components/quiet/NightScene';
 import { LightStatusBar } from '../components/LightStatusBar';
 import { MascotSays } from '../components/Mascot';
-import { Button, IconButton, Segmented, Txt } from '../components/ui';
+import { Button, IconButton, Pressy, Segmented, Txt } from '../components/ui';
 import { useHaptics } from '../hooks/useHaptics';
-import { logActivity } from '../lib/db';
+import { addQuiet, logActivity } from '../lib/db';
 import { space } from '../theme';
 
-// The zen space has its own soft night palette, in light or dark mode.
-const NIGHT = '#0B1026';
-const MIST = '#E8ECFF';
+const { night: NIGHT, mist: MIST } = QUIET;
 const GLOW = ['#9FB4FF', '#B9A4FF', '#8FE3D0', '#FFD8A8'];
 
 type Pattern = 'box' | 'relax' | 'easy';
-const PATTERNS: Record<Pattern, { label: string; steps: { name: string; secs: number; to: number }[] }> = {
-  box: { label: 'Box', steps: [{ name: 'Breathe in', secs: 4, to: 1 }, { name: 'Hold', secs: 4, to: 1 }, { name: 'Breathe out', secs: 4, to: 0 }, { name: 'Hold', secs: 4, to: 0 }] },
-  relax: { label: '4-7-8', steps: [{ name: 'Breathe in', secs: 4, to: 1 }, { name: 'Hold', secs: 7, to: 1 }, { name: 'Breathe out', secs: 8, to: 0 }] },
-  easy: { label: 'Easy', steps: [{ name: 'Breathe in', secs: 4, to: 1 }, { name: 'Breathe out', secs: 6, to: 0 }] },
+const PATTERNS: Record<Pattern, { label: string; body: string; steps: { name: string; secs: number; to: number }[] }> = {
+  box: { label: 'Box', body: 'In 4, hold 4, out 4, hold 4. Steadies you before a quiz.', steps: [{ name: 'Breathe in', secs: 4, to: 1 }, { name: 'Hold', secs: 4, to: 1 }, { name: 'Breathe out', secs: 4, to: 0 }, { name: 'Hold', secs: 4, to: 0 }] },
+  relax: { label: '4-7-8', body: 'In 4, hold 7, out 8. The slowest one, good before bed.', steps: [{ name: 'Breathe in', secs: 4, to: 1 }, { name: 'Hold', secs: 7, to: 1 }, { name: 'Breathe out', secs: 8, to: 0 }] },
+  easy: { label: 'Easy', body: 'In 4, out 6, no holding. Start here if you’re new to this.', steps: [{ name: 'Breathe in', secs: 4, to: 1 }, { name: 'Breathe out', secs: 6, to: 0 }] },
 };
 
 const ZEN_XP = 5;
@@ -71,17 +70,17 @@ function Orb({ pattern, running }: { pattern: Pattern; running: boolean }) {
     return () => clearInterval(t);
   }, [pattern, running, reduce, size, haptics]);
 
-  const orb = useAnimatedStyle(() => ({ transform: [{ scale: 0.55 + size.get() * 0.45 }], opacity: 0.55 + size.get() * 0.35 }));
+  const orb = useAnimatedStyle(() => ({ transform: [{ scale: 0.8 + size.get() * 0.4 }] }));
   const name = PATTERNS[pattern].steps[step]?.name ?? '';
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', width: 240, height: 240 }} pointerEvents="none">
-      <Animated.View style={[{ position: 'absolute', width: 240, height: 240, borderRadius: 120, backgroundColor: '#3B4A9C' }, orb]} />
-      <Animated.View style={[{ position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: '#5B6BD6', opacity: 0.6 }, orb]} />
-      <Txt variant="title2" color={MIST} center accessibilityLiveRegion="polite">
+      <Animated.View style={[{ position: 'absolute', width: 240, height: 240, borderRadius: 120, backgroundColor: '#FFD8A8', opacity: 0.2 }, orb]} />
+      <Animated.View style={[{ position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: '#FFF1DA' }, orb]} />
+      <Txt variant="title2" color="#2A2350" center accessibilityLiveRegion="polite">
         {running ? name : 'Ready'}
       </Txt>
       {running && (
-        <Txt variant="title3" color={MIST} style={{ opacity: 0.8, fontVariant: ['tabular-nums'] }}>
+        <Txt variant="title3" color="#2A2350" style={{ fontVariant: ['tabular-nums'] }}>
           {left}
         </Txt>
       )}
@@ -179,6 +178,7 @@ export default function Zen() {
         setPhase('done');
         haptics.win();
         logActivity(db, { xp: ZEN_XP }).catch(() => {});
+        addQuiet(db, minutes).catch(() => {});
       }
     }, 1000);
     return () => clearInterval(t);
@@ -202,12 +202,13 @@ export default function Zen() {
   return (
     <View style={{ flex: 1, backgroundColor: NIGHT }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <SafeAreaView style={{ flex: 1 }}>
+      <NightScene moon={false} dim={0.25} />
+      <SafeAreaView style={{ flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
         <LightStatusBar />
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm }}>
-          <IconButton icon="close" label="Close zen break" color={MIST} onPress={goBack} />
+          <IconButton icon="close" label="Stop breathing exercise" color={MIST} onPress={goBack} />
           <Txt variant="headline" color={MIST} center style={{ flex: 1 }}>
-            Zen break
+            Breathe
           </Txt>
           <View style={{ width: 44 }} />
         </View>
@@ -245,7 +246,7 @@ export default function Zen() {
           {phase === 'setup' && (
             <>
               <Txt variant="callout" color={MIST} center style={{ opacity: 0.85 }}>
-                Follow the orb with your breath. Tap the drifting lights to gather them, or tap anywhere for a ripple.
+                Breathe in as the moon grows and out as it shrinks. If you like, tap the drifting lights to gather them.
               </Txt>
               <Segmented<Pattern>
                 label="Breathing pattern"
@@ -253,9 +254,11 @@ export default function Zen() {
                 onChange={setPattern}
                 options={(Object.keys(PATTERNS) as Pattern[]).map((p) => ({ value: p, label: PATTERNS[p].label }))}
               />
+              <Txt variant="footnote" color={MIST} center>
+                {PATTERNS[pattern].body}
+              </Txt>
               <Segmented label="Length" value={minutes} onChange={setMinutes} options={[1, 3, 5].map((m) => ({ value: m, label: `${m} min` }))} />
               <Button title="Begin" icon="play" onPress={start} />
-              <Button kind="tertiary" title="Or try Lantern Sky: calm CCNA matching" onPress={() => router.replace('/lanterns')} />
             </>
           )}
           {phase === 'running' && (
@@ -266,12 +269,16 @@ export default function Zen() {
               <Txt variant="subhead" color={MIST} style={{ opacity: 0.8, fontVariant: ['tabular-nums'] }}>
                 {mm}:{ss}
               </Txt>
-              <Button size="md" full={false} kind="tertiary" title="End early" onPress={() => setPhase('done')} />
+              <Pressy onPress={() => setPhase('done')} accessibilityLabel="End early" style={{ paddingHorizontal: space.sm }}>
+                <Txt variant="headline" color={MIST}>
+                  End early
+                </Txt>
+              </Pressy>
             </View>
           )}
           {phase === 'done' && (
             <View style={{ gap: space.xs }}>
-              <Button title="Back to studying" onPress={goBack} />
+              <Button title="Done" onPress={goBack} />
               <Button kind="tertiary" title="Another round" onPress={() => setPhase('setup')} />
             </View>
           )}

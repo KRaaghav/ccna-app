@@ -12,6 +12,7 @@ import { PASS_BONUS_XP } from '../lib/weekly';
 import { space, useTheme } from '../theme';
 import { Confetti } from './Confetti';
 import { Mascot } from './Mascot';
+import { GearPreview } from './PipStage';
 import { Medal } from './Medal';
 import { Button, Txt } from './ui';
 
@@ -77,7 +78,7 @@ export function RewardModal({ badges, gear, sweepXp, passFilled, onClose }: Rewa
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.md }}>
                 {unlockedGear.map((g, i) => (
                   <Animated.View key={g.id} entering={ZoomIn.delay(400 + i * 120).springify().damping(9)} style={{ width: 104, alignItems: 'center', gap: 4 }}>
-                    <Mascot size={78} bob={false} wear={g.slot === 'hat' ? { hat: g.id } : { extra: g.id }} />
+                    <GearPreview gear={g} size={78} />
                     <Txt variant="footnote" weight="700" color={colors.onHero} center>
                       {g.title}
                     </Txt>
@@ -87,7 +88,7 @@ export function RewardModal({ badges, gear, sweepXp, passFilled, onClose }: Rewa
             </>
           )}
         </ScrollView>
-        <View style={{ gap: space.xs }}>
+        <View style={{ gap: space.xs, width: '100%', maxWidth: 480, alignSelf: 'center' }}>
           <Button title="Nice!" onPress={onClose} />
           {unlockedGear.length > 0 && (
             <Button

@@ -20,6 +20,9 @@ export interface Settings {
   /** What Pip is wearing. */
   pipHat: GearId | null;
   pipExtra: GearId | null;
+  pipHand: GearId | null;
+  pipPaint: GearId | null;
+  pipPlace: GearId | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -35,6 +38,9 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   pipHat: null,
   pipExtra: null,
+  pipHand: null,
+  pipPaint: null,
+  pipPlace: null,
 };
 
 const KEY = 'uplink.settings.v1';

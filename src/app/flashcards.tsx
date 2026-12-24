@@ -11,6 +11,7 @@ import { Confetti } from '../components/Confetti';
 import { DECK_ICONS } from '../components/DeckStack';
 import { Mascot } from '../components/Mascot';
 import { Button, EmptyState, Icon, Pressy, ProgressBar, Screen, SkeletonScreen, Txt } from '../components/ui';
+import { useKeys } from '../hooks/useKeys';
 import { DECKS } from '../data/decks';
 import flashcards from '../data/flashcards.json';
 import { getCardStates, saveCardState, undoCardReview } from '../lib/db';
@@ -126,6 +127,19 @@ export default function FlashcardReview() {
     setFlipped(!flipped);
     flip.set(reduceMotion ? to : withTiming(to, { duration: 280 }));
   };
+
+  const showing = !!queue?.length;
+  const answer = (know: boolean) => {
+    if (showing && flipped) flingRef.current(know);
+  };
+  useKeys({
+    ' ': () => showing && toggleFlip(),
+    '1': () => answer(false),
+    '2': () => answer(true),
+    ArrowLeft: () => answer(false),
+    ArrowRight: () => answer(true),
+    u: () => undo(),
+  });
 
   const cardStyle = useAnimatedStyle(() => ({ transform: [{ translateX: tx.get() }, { rotate: `${tx.get() / 24}deg` }] }));
   const frontStyle = useAnimatedStyle(() => ({ transform: [{ perspective: 1000 }, { rotateY: `${flip.get() * 180}deg` }] }));

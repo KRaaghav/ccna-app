@@ -4,7 +4,7 @@
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GUTTER, space, useTheme } from '../../theme';
+import { GUTTER, PAGE, space, useTheme } from '../../theme';
 import { Txt } from './Text';
 
 export function Screen({
@@ -19,6 +19,7 @@ export function Screen({
   background,
   ink,
   scrollRef,
+  wide = false,
 }: {
   children: React.ReactNode;
   /** Large title (tab screens). Stack screens use the navigation header instead. */
@@ -36,6 +37,8 @@ export function Screen({
   /** Title color to go with it. */
   ink?: string;
   scrollRef?: React.Ref<ScrollViewInstance>;
+  /** Room for two columns on a large window. */
+  wide?: boolean;
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -54,7 +57,7 @@ export function Screen({
       {headerRight}
     </View>
   ) : null;
-  const content = { padding: GUTTER, paddingBottom: space.xxxl * 2, gap: space.md };
+  const content = { padding: GUTTER, paddingBottom: space.xxxl * 2, gap: space.md, width: '100%' as const, maxWidth: wide ? 1240 : PAGE, alignSelf: 'center' as const };
   const body = scroll ? (
     <ScrollView ref={scrollRef} contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
       {header}
@@ -70,7 +73,9 @@ export function Screen({
     <>
       {body}
       {footer ? (
-        <View style={{ paddingHorizontal: GUTTER, paddingTop: space.sm, paddingBottom: space.sm, backgroundColor: colors.background }}>{footer}</View>
+        <View style={{ paddingHorizontal: GUTTER, paddingTop: space.sm, paddingBottom: space.sm, backgroundColor: colors.background }}>
+          <View style={{ width: '100%', maxWidth: PAGE - 2 * GUTTER, alignSelf: 'center' }}>{footer}</View>
+        </View>
       ) : null}
     </>
   );
