@@ -26,7 +26,8 @@ import { calendarWeeks } from '../../lib/calendar';
 import { dayKey } from '../../lib/streak';
 import { BADGES } from '../../lib/badges';
 import { getAccuracyByDay, getAnswerHistory, getBadgeStats, getDailyLog, getMastery, getMeta, getSessions, getSummary, getTopicAccuracy } from '../../lib/db';
-import { MODE_TITLES } from '../../lib/quizSession';
+import { countsForReadiness, LEVELS, parseExamRef } from '../../lib/mockExam';
+import { quizTitle } from '../../lib/quizSession';
 import { topicStrengths } from '../../lib/review';
 import { PASS_PERCENT, readinessScore } from '../../lib/scoring';
 import { enter, GUTTER, space, topicColor, useTheme } from '../../theme';
@@ -35,18 +36,19 @@ export default function Progress() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const { data } = useFocusLoad(async () => {
-    const [mastery, summary, accuracy, byDay, exams, recent, badgeStats, badges, log, history] = await Promise.all([
+    const [mastery, summary, accuracy, byDay, allExams, recent, badgeStats, badges, log, history] = await Promise.all([
       getMastery(db),
       getSummary(db),
       getTopicAccuracy(db),
       getAccuracyByDay(db, 30),
-      getSessions(db, 'exam', 3),
+      getSessions(db, 'exam', 50),
       getSessions(db, undefined, 5),
       getBadgeStats(db),
       getMeta(db, 'badges'),
       getDailyLog(db),
       getAnswerHistory(db),
     ]);
+    const exams = allExams.filter((e) => countsForReadiness(e.ref)).slice(0, 3);
     return { mastery, summary, accuracy, byDay, exams, recent, badgeStats, strengths: topicStrengths(history), calendar: calendarWeeks(dayKey(), log, 15), badgeIds: JSON.parse(badges ?? '[]') as string[] };
   });
 
@@ -81,7 +83,7 @@ export default function Progress() {
           ink={colors.onHero}
           points={[
             'It’s our estimate of the score you’d get if you took the exam today.',
-            'Once you’ve taken a mock exam, it uses your last three, and the newest counts most.',
+            'Once you’ve taken a mock exam, it uses your last three, and the newest counts most. Easier exams don’t count.',
             `Aim for ${PASS_PERCENT}% or more, twice in a row, before you book the real one.`,
           ]}
         />
@@ -151,8 +153,8 @@ export default function Progress() {
           {data.recent.map((s) => (
             <ListRow
               key={s.id}
-              title={MODE_TITLES[s.mode]}
-              subtitle={`${new Date(s.createdAt).toLocaleDateString()}, ${s.correct} of ${s.total}`}
+              title={quizTitle(s.mode, s.ref)}
+              subtitle={`${s.mode === 'exam' && parseExamRef(s.ref) ? `${LEVELS[parseExamRef(s.ref)!.level].title}, ` : ''}${new Date(s.createdAt).toLocaleDateString()}, ${s.correct} of ${s.total}`}
               value={`${Math.round((s.correct / Math.max(1, s.total)) * 100)}%`}
               onPress={() => router.push({ pathname: '/results/[id]', params: { id: String(s.id) } })}
             />

@@ -84,7 +84,7 @@ function buildIndex() {
     for (const p of t.keyPoints) docs.push({ kind: 'point', text: p, terms: tokenize(`${t.title} ${p}`), topicId: t.id });
   }
   for (const c of flashcards) docs.push({ kind: 'card', text: `${c.front}: ${c.back}`, terms: tokenize(`${c.front} ${c.back}`) });
-  for (const q of BUNDLED_QUESTIONS) {
+  for (const q of BUNDLED_QUESTIONS.filter((x) => !x.id.startsWith('g-'))) {
     const t = topicFor(q.topic, q.subtopic);
     docs.push({ kind: 'explain', text: q.explanation, terms: tokenize(`${q.subtopic} ${q.question} ${q.explanation}`), topicId: t?.id });
   }

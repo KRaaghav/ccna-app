@@ -11,6 +11,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import { Platform, View } from 'react-native';
+import { DialogHost } from '../components/DialogHost';
 import { Button, Txt } from '../components/ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../hooks/useSettings';
@@ -115,6 +116,7 @@ function Shell() {
             <Stack.Screen key={name} name={name} options={{ title }} />
           ))}
       </Stack>
+      <DialogHost />
     </SQLiteProvider>
   );
 }

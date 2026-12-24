@@ -14,7 +14,8 @@ import { topicById } from '../../data/blueprint';
 import { useHaptics } from '../../hooks/useHaptics';
 import { Mascot } from '../../components/Mascot';
 import { getBookmarkIds, getQuestions, getSession, getSummary } from '../../lib/db';
-import { MODE_TITLES } from '../../lib/quizSession';
+import { LEVELS, parseExamRef } from '../../lib/mockExam';
+import { quizTitle } from '../../lib/quizSession';
 import { levelInfo, PASS_PERCENT } from '../../lib/scoring';
 import { SessionResult, TOPICS } from '../../lib/types';
 import { enter, GUTTER, inkOn, radius, space, topicColor, useTheme } from '../../theme';
@@ -74,13 +75,18 @@ export default function Results() {
 
   const pct = session.total ? Math.round((session.correct / session.total) * 100) : 0;
   const examLike = session.mode === 'exam' || session.mode === 'section';
+  const exam = session.mode === 'exam' ? parseExamRef(session.ref) : null;
   const quickTopic = session.mode === 'quick' && session.ref ? topicById(session.ref) : undefined;
   const subtitle = quickTopic
     ? pct >= 80
       ? `You’ve got ${quickTopic.title} down.`
       : `Review the key points for ${quickTopic.title} and try again.`
     : examLike
-      ? pct >= PASS_PERCENT
+      ? exam?.level === 'easier'
+        ? pct >= PASS_PERCENT ? 'A strong score on an easier exam. Next, try the same letter at CCNA level.' : 'This was an easier exam. Go over the misses below before you move up.'
+        : exam?.level === 'harder' && pct >= 70
+        ? 'This was harder than the real exam, so that’s a strong score.'
+        : pct >= PASS_PERCENT
         ? `Above the ${PASS_PERCENT}% target. You’re in exam-ready territory.`
         : `The target is ${PASS_PERCENT}%. You’re ${PASS_PERCENT - pct} points away.`
       : `${session.correct} of ${session.total} correct`;
@@ -111,7 +117,7 @@ export default function Results() {
           </View>
         }
       >
-        <Stack.Screen options={{ title: quickTopic ? 'Quick Check' : MODE_TITLES[session.mode], headerBackVisible: false, gestureEnabled: false }} />
+        <Stack.Screen options={{ title: quickTopic ? 'Quick Check' : quizTitle(session.mode, session.ref), headerBackVisible: false, gestureEnabled: false }} />
         {celebration}
         <View style={{ margin: -GUTTER, marginBottom: 0, padding: space.lg, gap: space.md, backgroundColor: colors.hero }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -130,6 +136,7 @@ export default function Results() {
             {subtitle}
           </Txt>
           <Txt variant="footnote" color={colors.heroMuted}>
+            {exam ? `${LEVELS[exam.level].title}. ` : ''}
             {examLike ? `${session.correct} of ${session.total} right. ` : ''}Took {formatDuration(session.durationMs)}, about {formatDuration(session.durationMs / Math.max(1, session.total))} a question.
           </Txt>
           {(gained > 0 || streakUp || levelUp) && (

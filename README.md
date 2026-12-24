@@ -13,8 +13,8 @@ No ads, no paywall, no account.
 
 | Area | What's included |
 |---|---|
-| **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 452 original questions in total. |
-| **Practice** | A 100-question/120-minute mock exam weighted like the real exam, Catch-up quiz, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
+| **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 742 original questions in total: 522 written one by one, and 220 scenarios (subnets, routing tables, spanning tree, access lists) whose answers are worked out by tested code. |
+| **Practice** | Mock exams A, B, C and D, each at three levels (easier than, like, or harder than the CCNA), plus a random mix. Each is 100 questions in 120 minutes, weighted like the real exam. Also Catch-up quiz, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
 | **Subnet trainer** | Random IPv4 problems (network, broadcast, first/last host, host count, mask, wildcard), plus VLSM and IPv6 drills (shortening, expanding, EUI-64). Three difficulty levels, an address keypad, a view of the network and host bits, a timer, best times, and a step-by-step worked solution when you miss. |
 | **Flashcards** | SM-2 spaced repetition. Decks: ports, OSI/TCP-IP, show commands, acronyms, administrative distance and key terms. Swipe right if you know it, left if you're still learning. |
 | **Progress** | A strength map of all 36 topics, mastery per section, an accuracy chart, a readiness score, stats and badges. |
@@ -52,7 +52,7 @@ Expo Go has to support the same Expo SDK version as this project (SDK 58). If it
 ### Run the tests
 
 ```bash
-npm test            # 291 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab and repair ticket, Catch-up quiz, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
+npm test            # 302 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab and repair ticket, Catch-up quiz, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
 npx expo-doctor     # Expo project health check
 npm run typecheck   # TypeScript
 npx expo lint       # ESLint

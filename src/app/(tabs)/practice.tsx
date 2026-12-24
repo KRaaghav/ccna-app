@@ -4,12 +4,9 @@ import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { showAlert } from '../../lib/alert';
 import Animated from 'react-native-reanimated';
 import {
   Button,
-  Card,
-  Icon,
   Screen,
   SectionHeader,
   Segmented,
@@ -18,6 +15,7 @@ import {
 } from '../../components/ui';
 import { Departures } from '../../components/Departures';
 import { HowItWorks } from '../../components/HowItWorks';
+import { MockExams } from '../../components/MockExams';
 import { Mascot } from '../../components/Mascot';
 import { ResumeCard } from '../../components/ResumeCard';
 import { SignTile } from '../../components/SignTile';
@@ -25,7 +23,8 @@ import { SECTIONS, topicsForSection } from '../../data/blueprint';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { aiConfigured } from '../../lib/ai';
 import { getAnswerHistory, getBestByRef, getBookmarkIds, getMastery, getMistakeIds, getPaused, getSessions, questionCounts } from '../../lib/db';
-import { EXAM, SECTION_EXAM } from '../../lib/quizSession';
+import { SECTION_EXAM } from '../../lib/quizSession';
+import { Level, parseExamRef } from '../../lib/mockExam';
 import { dueReviews, SMART } from '../../lib/review';
 import { QuizMode } from '../../lib/types';
 import { enter, GUTTER, space, useTheme } from '../../theme';
@@ -36,18 +35,20 @@ export default function Study() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const [mixedCount, setMixedCount] = useState(10);
+  const [mixedLevel, setMixedLevel] = useState<Level>('like');
   const { data, reload } = useFocusLoad(async () => {
-    const [counts, mastery, mistakes, bookmarks, quick, mocks, pausedExam, history] = await Promise.all([
+    const [counts, mastery, mistakes, bookmarks, quick, bestExams, pausedExam, history, lastExam] = await Promise.all([
       questionCounts(db),
       getMastery(db),
       getMistakeIds(db),
       getBookmarkIds(db),
       getBestByRef(db, 'quick'),
-      getSessions(db, 'exam', 1),
+      getBestByRef(db, 'exam'),
       getPaused(db, 'exam'),
       getAnswerHistory(db),
+      getSessions(db, 'exam', 1),
     ]);
-    return { counts, mastery, mistakes: mistakes.length, bookmarks: bookmarks.length, quick, lastMock: mocks[0], pausedExam, due: dueReviews(history).length };
+    return { counts, mastery, mistakes: mistakes.length, bookmarks: bookmarks.length, quick, bestExams, lastLevel: parseExamRef(lastExam[0]?.ref)?.level, pausedExam, due: dueReviews(history).length };
   });
 
   if (!data) {
@@ -59,7 +60,6 @@ export default function Study() {
   }
 
   const total = Object.values(data.counts).reduce((a, b) => a + b, 0);
-  const lastMockPct = data.lastMock ? Math.round((data.lastMock.correct / data.lastMock.total) * 100) : null;
 
   return (
     <Screen tab title="Study" subtitle={`${total} questions, all original`}>
@@ -114,7 +114,8 @@ export default function Study() {
           onChange={setMixedCount}
           options={[10, 25, 50].map((n) => ({ value: n, label: `${n} questions` }))}
         />
-        <Button title={`Start ${mixedCount}-question quiz`} icon="swap" onPress={() => start('mixed', { count: String(mixedCount) })} />
+        <Segmented label="How hard" value={mixedLevel} onChange={setMixedLevel} options={[{ value: 'easier', label: 'Easier' }, { value: 'like', label: 'Like the CCNA' }, { value: 'harder', label: 'Harder' }]} />
+        <Button title={`Start ${mixedCount}-question quiz`} icon="swap" onPress={() => start('mixed', { count: String(mixedCount), level: mixedLevel })} />
       </Animated.View>
 
       <SectionHeader title="Pick what to work on" />
@@ -129,34 +130,10 @@ export default function Study() {
         )}
       </Animated.View>
 
-      <SectionHeader title="Exam simulation" />
+      <SectionHeader title="Mock exams" body="Pick how hard it should be, then pick a letter." />
       {data.pausedExam && <ResumeCard paused={data.pausedExam} onChange={reload} />}
-      <Animated.View entering={enter(9)}>
-        <Card style={{ backgroundColor: colors.hero, borderColor: colors.hero, gap: space.sm, padding: space.lg }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-            <Icon name="trophy" solid size={30} color={colors.cta} />
-            <Txt variant="title2" color={colors.onHero}>
-              Full mock exam
-            </Txt>
-          </View>
-          <Txt variant="callout" color={colors.onHero}>
-            {EXAM.count} questions in {EXAM.seconds / 60} minutes, weighted like the real CCNA. Answers are revealed at the end.
-          </Txt>
-          {lastMockPct !== null && (
-            <Txt variant="footnote" color={colors.onHero} weight="600">
-              Last score: {lastMockPct}%
-            </Txt>
-          )}
-          <Button
-            title="Start mock exam"
-            onPress={() =>
-              showAlert('Start the full mock exam?', `${data.pausedExam ? 'This replaces your paused exam. ' : ''}You’ll have ${EXAM.seconds / 60} minutes for ${EXAM.count} questions. Like the real exam, you can’t go back. If you close Uplink, your place is saved.`, [
-                { text: 'Not now', style: 'cancel' },
-                { text: 'Start', onPress: () => start('exam') },
-              ])
-            }
-          />
-        </Card>
+      <Animated.View entering={enter(3)}>
+        <MockExams best={data.bestExams} paused={!!data.pausedExam} last={data.lastLevel} />
       </Animated.View>
 
       <Txt variant="footnote" tone="secondary" center>

@@ -1,0 +1,1231 @@
+[
+ {
+  "id": "h1-001",
+  "topic": 1,
+  "subtopic": "Topologies & cabling",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Users on this link report slow file copies, but pings succeed. What is the most likely cause?",
+  "exhibit": "SW1# show interfaces g0/1\nGigabitEthernet0/1 is up, line protocol is up\n  Half-duplex, 100Mb/s\n  0 input errors, 0 CRC\n  1842 collisions, 977 late collision",
+  "options": [
+   "A duplex mismatch",
+   "A wrong subnet mask",
+   "A failed SFP",
+   "A missing default gateway"
+  ],
+  "answer": 0,
+  "explanation": "Late collisions on a full-speed link are the classic sign of a duplex mismatch: one side sends whenever it likes while the other still listens for collisions. Small pings get through, but large transfers suffer.",
+  "source": "original"
+ },
+ {
+  "id": "h1-002",
+  "topic": 1,
+  "subtopic": "Topologies & cabling",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A switch port shows CRC errors climbing steadily and no collisions. Both ends are full duplex. What should you check first?",
+  "options": [
+   "The cable and its connectors",
+   "The VLAN assignment",
+   "The spanning-tree priority",
+   "The default gateway"
+  ],
+  "answer": 0,
+  "explanation": "CRC errors mean frames arrive damaged. With duplex matching on both ends, the usual suspect is physical: a bad cable, a poor connector or interference.",
+  "source": "original"
+ },
+ {
+  "id": "h1-003",
+  "topic": 1,
+  "subtopic": "TCP, UDP & the OSI model",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A client sends a SYN to a server and gets a RST back immediately. What does this tell you?",
+  "options": [
+   "The server is reachable, but nothing is listening on that port",
+   "A router along the path dropped the packet",
+   "The server is powered off",
+   "The client has the wrong DNS server"
+  ],
+  "answer": 0,
+  "explanation": "A reset comes from the server itself, so routing works. It means the port is closed. A silent drop by a firewall or a dead server would give no reply at all.",
+  "source": "original"
+ },
+ {
+  "id": "h1-004",
+  "topic": 1,
+  "subtopic": "IPv4 addressing & subnetting",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You can’t add a new host to VLAN 40 (10.4.40.0/27), because all addresses are in use. The next block, 10.4.40.32/27, is free. Which change adds room with the least disruption?",
+  "options": [
+   "Change the mask to /26 on the gateway and hosts",
+   "Change the mask to /28 on the gateway and hosts",
+   "Add 10.4.40.32/27 to the DHCP pool and change nothing else",
+   "Give the new host an address from 10.4.40.32/27 and keep its gateway"
+  ],
+  "answer": 0,
+  "explanation": "A /26 covers 10.4.40.0 to 10.4.40.63, joining the two /27 blocks. Every existing address stays valid. A host from the second /27 couldn’t reach a gateway in the first.",
+  "source": "original"
+ },
+ {
+  "id": "h1-005",
+  "topic": 1,
+  "subtopic": "IPv6",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A PC has only an address that starts with FE80. Its neighbors have global addresses too. What is the most likely reason?",
+  "options": [
+   "It isn’t receiving router advertisements",
+   "Its MAC address is a duplicate",
+   "IPv6 is turned off on the PC",
+   "It needs a subnet mask"
+  ],
+  "answer": 0,
+  "explanation": "A PC creates its own FE80 link-local address without help. A global address from SLAAC needs a prefix from a router advertisement, so with none arriving it stays link-local only.",
+  "source": "original"
+ },
+ {
+  "id": "h1-006",
+  "topic": 1,
+  "subtopic": "Wireless & virtualization",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Three access points in one open office all use 2.4 GHz channel 6, and Wi-Fi is slow even with a strong signal. What fixes it?",
+  "options": [
+   "Put the access points on channels 1, 6 and 11",
+   "Raise the transmit power on all three",
+   "Give each access point a different SSID",
+   "Move them to channels 5, 6 and 7"
+  ],
+  "answer": 0,
+  "explanation": "Access points that share a channel take turns. In 2.4 GHz only 1, 6 and 11 don’t overlap. More power makes the interference worse, and neighboring channels still overlap.",
+  "source": "original"
+ },
+ {
+  "id": "h1-007",
+  "topic": 1,
+  "subtopic": "Switching concepts",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A switch’s MAC address table is full. A frame arrives for a destination that isn’t in it. What happens?",
+  "options": [
+   "The switch floods it out of every other port in the VLAN",
+   "The switch drops it",
+   "The switch sends it to the default gateway",
+   "The switch removes the oldest entry and holds the frame"
+  ],
+  "answer": 0,
+  "explanation": "An unknown destination is always flooded within its VLAN. That’s why filling the table on purpose is an attack: it makes the switch behave like a hub.",
+  "source": "original"
+ },
+ {
+  "id": "h1-008",
+  "topic": 1,
+  "subtopic": "Network components",
+  "type": "multi",
+  "difficulty": 3,
+  "question": "Which TWO statements about a next-generation firewall are true, compared with a basic stateful firewall?",
+  "options": [
+   "It can identify applications whatever port they use",
+   "It can include intrusion prevention",
+   "It is the first type to track connections",
+   "It forwards by MAC address only",
+   "It replaces the need for routing"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Tracking connections is what a stateful firewall already does. A next-generation firewall adds application awareness, intrusion prevention and similar deeper checks.",
+  "source": "original"
+ },
+ {
+  "id": "h2-001",
+  "topic": 2,
+  "subtopic": "VLANs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A phone on Fa0/5 works, but the PC plugged into the phone can’t reach the Sales network (VLAN 10). What needs to change?",
+  "exhibit": "interface FastEthernet0/5\n switchport mode access\n switchport voice vlan 110\n spanning-tree portfast",
+  "options": [
+   "Set the access VLAN to 10",
+   "Set the voice VLAN to 10",
+   "Turn the port into a trunk",
+   "Remove the voice VLAN"
+  ],
+  "answer": 0,
+  "explanation": "The phone tags its traffic with the voice VLAN, and the PC’s untagged traffic goes to the access VLAN. That is still 1, so the PC is in the wrong network.",
+  "source": "original"
+ },
+ {
+  "id": "h2-002",
+  "topic": 2,
+  "subtopic": "Trunking & DTP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Both switches are left at the default for older models, \"switchport mode dynamic auto\". What forms between them?",
+  "options": [
+   "An access link",
+   "A trunk",
+   "A trunk that carries only VLAN 1",
+   "Nothing, both ports go err-disabled"
+  ],
+  "answer": 0,
+  "explanation": "Dynamic auto only answers; it never starts the negotiation. With auto on both sides nobody asks, so the ports stay access ports.",
+  "source": "original"
+ },
+ {
+  "id": "h2-003",
+  "topic": 2,
+  "subtopic": "Trunking & DTP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "SW1 has \"switchport mode trunk\" and \"switchport nonegotiate\". SW2’s port is \"dynamic desirable\". What is the result?",
+  "options": [
+   "SW1 trunks and SW2 stays an access port",
+   "Both sides trunk",
+   "Both sides become access ports",
+   "SW1’s port goes err-disabled"
+  ],
+  "answer": 0,
+  "explanation": "Nonegotiate stops SW1 sending DTP. SW2 only becomes a trunk if DTP tells it to, so the two sides disagree. Set SW2 to trunk by hand.",
+  "source": "original"
+ },
+ {
+  "id": "h2-004",
+  "topic": 2,
+  "subtopic": "CDP & LLDP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You need to see which device is on Gi0/2, but this command shows nothing. The neighbor is another vendor’s switch. What should you do?",
+  "exhibit": "SW1# show cdp neighbors g0/2\nDevice ID    Local Intrfce   Holdtme   Capability   Platform   Port ID",
+  "options": [
+   "Enter \"lldp run\", then \"show lldp neighbors\"",
+   "Enter \"cdp run\", then try again",
+   "Turn on portfast on Gi0/2",
+   "Clear the MAC address table"
+  ],
+  "answer": 0,
+  "explanation": "CDP is Cisco-only, so another vendor’s switch won’t appear. LLDP is the open standard, and on Cisco IOS it has to be turned on first.",
+  "source": "original"
+ },
+ {
+  "id": "h2-005",
+  "topic": 2,
+  "subtopic": "EtherChannel",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Two of three links join the EtherChannel. What explains the third?",
+  "exhibit": "Group  Port-channel  Protocol    Ports\n------+-------------+-----------+--------------------------------\n1      Po1(SU)       LACP        Gi0/1(P)  Gi0/2(P)  Gi0/3(s)",
+  "options": [
+   "Its settings don’t match the other ports",
+   "LACP allows at most two links",
+   "It must use PAgP",
+   "It is waiting for spanning tree"
+  ],
+  "answer": 0,
+  "explanation": "Ports in a bundle need the same speed, duplex, mode and VLAN settings. A port that differs is suspended (s) while the others keep working.",
+  "source": "original"
+ },
+ {
+  "id": "h2-006",
+  "topic": 2,
+  "subtopic": "Spanning Tree",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A user plugs a small switch into a desk port that has portfast and BPDU guard. What happens?",
+  "options": [
+   "The port is err-disabled when a BPDU arrives",
+   "The port ignores the BPDU and keeps forwarding",
+   "The port becomes a root port",
+   "The small switch becomes the root bridge"
+  ],
+  "answer": 0,
+  "explanation": "BPDU guard shuts a port the moment it hears a BPDU, because only switches send them. Someone has to re-enable the port after the switch is removed.",
+  "source": "original"
+ },
+ {
+  "id": "h2-007",
+  "topic": 2,
+  "subtopic": "Spanning Tree",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You want SW1 to be the root for VLAN 30 and SW2 to take over if SW1 fails. Which priorities work?",
+  "options": [
+   "SW1 24576 and SW2 28672",
+   "SW1 28672 and SW2 24576",
+   "SW1 32768 and SW2 24576",
+   "SW1 24000 and SW2 28000"
+  ],
+  "answer": 0,
+  "explanation": "The lowest priority wins, so SW1 needs the smallest and SW2 the next smallest. Priorities have to be multiples of 4096, so 24000 is rejected.",
+  "source": "original"
+ },
+ {
+  "id": "h2-008",
+  "topic": 2,
+  "subtopic": "Wireless architectures",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A branch loses its WAN link to the central controller. Local Wi-Fi must keep working. Which access point mode suits this?",
+  "options": [
+   "FlexConnect",
+   "Local",
+   "Monitor",
+   "Sniffer"
+  ],
+  "answer": 0,
+  "explanation": "In FlexConnect, the access point can switch traffic locally and keep serving clients without the controller. Local mode sends everything through a tunnel to the controller.",
+  "source": "original"
+ },
+ {
+  "id": "h2-009",
+  "topic": 2,
+  "subtopic": "Management access",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You can ping SW1 from its own VLAN but can’t reach it from other networks. What is missing on this Layer 2 switch?",
+  "exhibit": "interface Vlan10\n ip address 10.1.10.5 255.255.255.0\n no shutdown",
+  "options": [
+   "A default gateway",
+   "A trunk to the router",
+   "An enable secret",
+   "A second VLAN interface"
+  ],
+  "answer": 0,
+  "explanation": "A Layer 2 switch replies to other networks through \"ip default-gateway\". Without it, replies have nowhere to go.",
+  "source": "original"
+ },
+ {
+  "id": "h2-010",
+  "topic": 2,
+  "subtopic": "VLANs",
+  "type": "multi",
+  "difficulty": 3,
+  "question": "Which TWO problems could stop hosts in VLAN 50 on SW1 from reaching hosts in VLAN 50 on SW2 over a trunk?",
+  "options": [
+   "VLAN 50 doesn’t exist on SW2",
+   "VLAN 50 isn’t in the trunk’s allowed list",
+   "The switches have different hostnames",
+   "VLAN 50 has no VLAN interface",
+   "The hosts use different default gateways"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Traffic inside one VLAN only needs the VLAN to exist on both switches and be allowed on the trunk. Gateways and VLAN interfaces matter only for leaving the VLAN.",
+  "source": "original"
+ },
+ {
+  "id": "h3-001",
+  "topic": 3,
+  "subtopic": "Static routing",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R1 loses its fiber link to R2, but traffic doesn’t move to the backup. What is wrong?",
+  "exhibit": "ip route 10.50.0.0 255.255.0.0 10.0.12.2\nip route 10.50.0.0 255.255.0.0 10.0.13.2 1",
+  "options": [
+   "The backup route has the same administrative distance, so it was never a backup",
+   "The backup’s next hop must be an interface",
+   "Static routes can’t have backups",
+   "The backup route’s distance is too high"
+  ],
+  "answer": 0,
+  "explanation": "With equal distances, both routes are used at the same time. A floating route needs a higher distance than the main one, for example 5 at the end.",
+  "source": "original"
+ },
+ {
+  "id": "h3-002",
+  "topic": 3,
+  "subtopic": "Static routing",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You enter \"ip route 10.8.0.0 255.255.0.0 10.0.99.2\", but it doesn’t appear in \"show ip route\". Why?",
+  "options": [
+   "R1 has no route to 10.0.99.2",
+   "Static routes only appear after a reload",
+   "The mask should be a wildcard",
+   "A static route needs an exit interface"
+  ],
+  "answer": 0,
+  "explanation": "IOS installs a static route only while it can reach the next hop. It stays in the configuration and appears as soon as the next hop becomes reachable.",
+  "source": "original"
+ },
+ {
+  "id": "h3-003",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R1 and R2 can’t become OSPF neighbors. What is the cause?",
+  "exhibit": "R1# show ip ospf interface g0/0 | include Timer\n  Timer intervals configured, Hello 10, Dead 40\n\nR2# show ip ospf interface g0/0 | include Timer\n  Timer intervals configured, Hello 5, Dead 20",
+  "options": [
+   "The hello and dead timers don’t match",
+   "The router IDs are different",
+   "The process IDs are different",
+   "The link is a broadcast network"
+  ],
+  "answer": 0,
+  "explanation": "Hello and dead timers must match. Router IDs must be different, and process IDs only matter inside each router.",
+  "source": "original"
+ },
+ {
+  "id": "h3-004",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R3 shows its neighbor on an Ethernet LAN as 2WAY/DROTHER. Pings work. What should you do?",
+  "options": [
+   "Nothing, this is normal",
+   "Reset the OSPF process",
+   "Match the hello timers",
+   "Change the network type to loopback"
+  ],
+  "answer": 0,
+  "explanation": "On a LAN, routers that are neither DR nor BDR stay in 2-WAY with each other. They become fully adjacent only with the DR and BDR.",
+  "source": "original"
+ },
+ {
+  "id": "h3-005",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R1 should send a default route to every OSPF router. It has \"default-information originate\", but nobody learns one. What is the most likely reason?",
+  "options": [
+   "R1 has no default route of its own",
+   "R1 isn’t the designated router",
+   "The command needs the word redistribute",
+   "OSPF can’t carry a default route"
+  ],
+  "answer": 0,
+  "explanation": "Without the \"always\" keyword, R1 only advertises a default route while it has one in its own routing table.",
+  "source": "original"
+ },
+ {
+  "id": "h3-006",
+  "topic": 3,
+  "subtopic": "First hop redundancy",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R1 is the HSRP active router. Its WAN link fails, but its LAN port stays up. Users lose internet access. What prevents this?",
+  "options": [
+   "Tracking the WAN interface, with preempt on R2",
+   "A higher priority on R1",
+   "A shorter DHCP lease",
+   "A second virtual IP address on R1"
+  ],
+  "answer": 0,
+  "explanation": "HSRP watches the LAN by default, so it can’t see a WAN failure. Tracking lowers R1’s priority when the WAN goes down, and preempt lets R2 take over.",
+  "source": "original"
+ },
+ {
+  "id": "h3-007",
+  "topic": 3,
+  "subtopic": "Forwarding decisions",
+  "type": "multi",
+  "difficulty": 3,
+  "question": "A router forwards a packet from one Ethernet network to another. Which TWO things change in the packet or frame?",
+  "options": [
+   "The source and destination MAC addresses",
+   "The TTL",
+   "The destination IP address",
+   "The source IP address",
+   "The TCP port numbers"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Each hop builds a new frame, so MAC addresses change. The TTL drops by 1. IP addresses stay the same from end to end unless NAT is used.",
+  "source": "original"
+ },
+ {
+  "id": "h3-008",
+  "topic": 3,
+  "subtopic": "Routing table",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Which route does the router use for a packet to 10.1.1.77?",
+  "exhibit": "C     10.1.0.0/16 is directly connected, Gi0/0\nS     10.1.1.0/24 [1/0] via 10.1.0.2\nO     10.1.1.64/26 [110/20] via 10.1.0.3",
+  "options": [
+   "The OSPF route 10.1.1.64/26",
+   "The static route 10.1.1.0/24",
+   "The connected route 10.1.0.0/16",
+   "It balances across the first two"
+  ],
+  "answer": 0,
+  "explanation": "The longest match always comes first, before administrative distance. Distance only decides between routes to exactly the same prefix.",
+  "source": "original"
+ },
+ {
+  "id": "h3-009",
+  "topic": 3,
+  "subtopic": "Static routing",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A traceroute to an unknown address bounces between R1 and R2 until it stops. What causes this?",
+  "options": [
+   "Each router’s default route points at the other",
+   "Both routers have the same hostname",
+   "The link has a duplex mismatch",
+   "OSPF is using the wrong area"
+  ],
+  "answer": 0,
+  "explanation": "When two default routes point at each other, a packet that matches nothing else loops until its TTL runs out.",
+  "source": "original"
+ },
+ {
+  "id": "h3-010",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Two OSPF routers share a link but use different subnet masks on it. What happens?",
+  "options": [
+   "They don’t become neighbors on an Ethernet link",
+   "They become neighbors, but share no routes",
+   "The one with the longer mask becomes the DR",
+   "OSPF uses the shorter mask on both"
+  ],
+  "answer": 0,
+  "explanation": "On a broadcast network the mask is carried in the hello and must match. Otherwise the hellos are ignored.",
+  "source": "original"
+ },
+ {
+  "id": "h4-001",
+  "topic": 4,
+  "subtopic": "NAT",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Inside users can’t open websites. \"show ip nat translations\" is empty. What is wrong?",
+  "exhibit": "interface GigabitEthernet0/0\n description LAN\n ip nat outside\ninterface GigabitEthernet0/1\n description Internet\n ip nat inside\n!\nip nat inside source list 1 interface g0/1 overload",
+  "options": [
+   "The NAT inside and outside sides are swapped",
+   "The access list needs a deny line",
+   "Overload can’t be used with an interface",
+   "The route needs a higher distance"
+  ],
+  "answer": 0,
+  "explanation": "The LAN port (Gi0/0) is marked outside and the internet port is marked inside. NAT translates traffic going from inside to outside, so nothing matches.",
+  "source": "original"
+ },
+ {
+  "id": "h4-002",
+  "topic": 4,
+  "subtopic": "DHCP & DNS",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Clients in VLAN 20 get addresses starting with 169.254. The DHCP server is in another network, and VLAN 10 works. What is missing?",
+  "options": [
+   "A helper address on the VLAN 20 gateway",
+   "A default route on the clients",
+   "A second DHCP server in VLAN 10",
+   "A DNS record for the server"
+  ],
+  "answer": 0,
+  "explanation": "A DHCP request is a broadcast, and routers don’t forward broadcasts. \"ip helper-address\" on the VLAN 20 gateway passes it on to the server.",
+  "source": "original"
+ },
+ {
+  "id": "h4-003",
+  "topic": 4,
+  "subtopic": "NTP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A router’s log times are wrong. What does this output show?",
+  "exhibit": "R1# show ntp status\nClock is unsynchronized, stratum 16, no reference clock",
+  "options": [
+   "It is configured with a time server but hasn’t synchronized",
+   "It is synchronized at stratum 16, the best level",
+   "It is acting as the main time source",
+   "NTP authentication has failed"
+  ],
+  "answer": 0,
+  "explanation": "Stratum 16 means unsynchronized. A lower stratum is closer to the reference clock, so 16 is the worst value and not a real level.",
+  "source": "original"
+ },
+ {
+  "id": "h4-004",
+  "topic": 4,
+  "subtopic": "QoS",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Voice calls are choppy only when a large backup runs over the WAN. Which change helps most?",
+  "options": [
+   "Put voice in a priority queue on the WAN port",
+   "Turn on jumbo frames",
+   "Police the voice traffic to a lower rate",
+   "Mark all traffic as EF"
+  ],
+  "answer": 0,
+  "explanation": "A priority queue sends voice first when the link is full. If everything is marked EF, nothing gets special treatment.",
+  "source": "original"
+ },
+ {
+  "id": "h4-005",
+  "topic": 4,
+  "subtopic": "SNMP & Syslog",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A monitoring server should hear about a failed link right away, without waiting for the next poll. What do you configure?",
+  "options": [
+   "SNMP traps or informs",
+   "A shorter SNMP community string",
+   "SNMP GetNext requests",
+   "Syslog at level 0 only"
+  ],
+  "answer": 0,
+  "explanation": "Traps and informs are sent by the device itself when something happens. Polling only finds out at the next request. Level 0 syslog would hide link messages, which are level 3.",
+  "source": "original"
+ },
+ {
+  "id": "h4-006",
+  "topic": 4,
+  "subtopic": "SSH & file transfer",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You must copy a new IOS image to a router over an untrusted network. Which choice protects both the sign-in and the file?",
+  "options": [
+   "SCP",
+   "TFTP",
+   "FTP",
+   "HTTP"
+  ],
+  "answer": 0,
+  "explanation": "SCP runs over SSH, so the password and the file are both encrypted. FTP has a sign-in but sends it as plain text, and TFTP has none.",
+  "source": "original"
+ },
+ {
+  "id": "h5-001",
+  "topic": 5,
+  "subtopic": "ACLs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Web traffic from 10.1.1.0/24 must be blocked, but it still gets through. Why?",
+  "exhibit": "ip access-list extended WEB\n 10 permit ip 10.1.1.0 0.0.0.255 any\n 20 deny tcp 10.1.1.0 0.0.0.255 any eq 80\n 30 permit ip any any",
+  "options": [
+   "The permit line above it matches first",
+   "The deny line needs the word established",
+   "Extended lists can’t match a port",
+   "The wildcard mask should be 255.255.255.0"
+  ],
+  "answer": 0,
+  "explanation": "An access list stops at the first match. Line 10 already allows all IP traffic from that network, so line 20 is never reached.",
+  "source": "original"
+ },
+ {
+  "id": "h5-002",
+  "topic": 5,
+  "subtopic": "ACLs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You type \"ip access-group 101 in\" on an interface, but list 101 doesn’t exist yet. What happens to traffic?",
+  "options": [
+   "All of it is permitted",
+   "All of it is denied",
+   "Only TCP is denied",
+   "The interface shuts down"
+  ],
+  "answer": 0,
+  "explanation": "IOS treats a missing list as no filter. The hidden deny appears once the list has at least one line, so build the list before you apply it.",
+  "source": "original"
+ },
+ {
+  "id": "h5-003",
+  "topic": 5,
+  "subtopic": "Layer 2 security",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A laptop on Fa0/8 answers DHCP requests and gives users a wrong gateway. Which feature stops this at the switch?",
+  "options": [
+   "DHCP snooping",
+   "BPDU guard",
+   "Storm control",
+   "Root guard"
+  ],
+  "answer": 0,
+  "explanation": "With DHCP snooping, server replies are accepted only on trusted ports. Fa0/8 stays untrusted, so the fake offers are dropped.",
+  "source": "original"
+ },
+ {
+  "id": "h5-004",
+  "topic": 5,
+  "subtopic": "Layer 2 security",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A port allows 1 MAC address and uses violation mode protect. A second device connects. What do you see?",
+  "options": [
+   "Its traffic is dropped, with no log message",
+   "The port goes err-disabled",
+   "Its traffic is dropped and logged",
+   "Both devices work normally"
+  ],
+  "answer": 0,
+  "explanation": "Protect drops silently. Restrict drops and logs. Shutdown, the default, err-disables the port.",
+  "source": "original"
+ },
+ {
+  "id": "h5-005",
+  "topic": 5,
+  "subtopic": "AAA & VPNs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You need to record every command each admin types and control which commands they may use. Which choice fits best?",
+  "options": [
+   "TACACS+",
+   "RADIUS",
+   "A shared enable secret",
+   "Port security"
+  ],
+  "answer": 0,
+  "explanation": "TACACS+ handles authentication, authorization and accounting separately, so it can allow or deny single commands. RADIUS is better suited to network access.",
+  "source": "original"
+ },
+ {
+  "id": "h5-006",
+  "topic": 5,
+  "subtopic": "Wireless security",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Staff sign in to Wi-Fi with their own work accounts, and one person’s access must be easy to remove. What do you use?",
+  "options": [
+   "WPA2 or WPA3 Enterprise with a RADIUS server",
+   "WPA3 Personal with a long passphrase",
+   "WEP with a rotating key",
+   "A hidden SSID"
+  ],
+  "answer": 0,
+  "explanation": "Enterprise mode uses 802.1X, so each person has their own sign-in. With Personal, everyone shares one passphrase, and removing one person means changing it for all.",
+  "source": "original"
+ },
+ {
+  "id": "h5-007",
+  "topic": 5,
+  "subtopic": "Device access & passwords",
+  "type": "multi",
+  "difficulty": 3,
+  "question": "Which TWO things does this configuration do?",
+  "exhibit": "line vty 0 4\n login local\n transport input ssh\n exec-timeout 5 0",
+  "options": [
+   "It requires a username and password from the local list",
+   "It refuses Telnet connections",
+   "It encrypts the enable secret",
+   "It limits sign-ins to one network",
+   "It signs idle users out after 5 seconds"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "\"login local\" checks local accounts, and \"transport input ssh\" accepts only SSH. \"exec-timeout 5 0\" means 5 minutes, not 5 seconds.",
+  "source": "original"
+ },
+ {
+  "id": "h5-008",
+  "topic": 5,
+  "subtopic": "Threats & security programs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Employees get a text message that looks like it’s from IT, asking them to confirm a code. What is this attack called?",
+  "options": [
+   "Smishing",
+   "Tailgating",
+   "Spoofed ARP",
+   "Watering hole"
+  ],
+  "answer": 0,
+  "explanation": "Phishing by text message is called smishing. By phone call, it’s vishing.",
+  "source": "original"
+ },
+ {
+  "id": "h6-001",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A script sends a valid request and gets status 403. What does that mean?",
+  "options": [
+   "The server knows who you are, but you aren’t allowed to do this",
+   "The address doesn’t exist",
+   "The server crashed",
+   "The request was created successfully"
+  ],
+  "answer": 0,
+  "explanation": "403 is Forbidden: a permissions problem. 401 means you haven’t signed in properly, 404 means not found, and 5xx codes are server problems.",
+  "source": "original"
+ },
+ {
+  "id": "h6-002",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A script must change only the description of one interface and leave its other settings alone. Which method fits best?",
+  "options": [
+   "PATCH",
+   "PUT",
+   "GET",
+   "DELETE"
+  ],
+  "answer": 0,
+  "explanation": "PATCH changes just the parts you send. PUT replaces the whole resource, so any setting you leave out could be lost.",
+  "source": "original"
+ },
+ {
+  "id": "h6-003",
+  "topic": 6,
+  "subtopic": "JSON & data formats",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Why does a JSON parser reject this?",
+  "exhibit": "{\n  \"hostname\": \"SW1\",\n  \"vlans\": [10, 20],\n}",
+  "options": [
+   "There is a comma after the last item",
+   "Numbers must be in quotes",
+   "Keys can’t contain letters",
+   "Lists aren’t allowed in JSON"
+  ],
+  "answer": 0,
+  "explanation": "JSON doesn’t allow a comma after the last item in an object or a list.",
+  "source": "original"
+ },
+ {
+  "id": "h6-004",
+  "topic": 6,
+  "subtopic": "Configuration management",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A team wants to manage switches with a tool that needs no software on them and pushes changes over SSH. Which tool fits?",
+  "options": [
+   "Ansible",
+   "Puppet with agents",
+   "Chef with agents",
+   "SNMP polling"
+  ],
+  "answer": 0,
+  "explanation": "Ansible is agentless. It connects over SSH and runs tasks from playbooks written in YAML. Puppet and Chef usually rely on an agent that pulls its settings.",
+  "source": "original"
+ },
+ {
+  "id": "h6-005",
+  "topic": 6,
+  "subtopic": "Controller-based networking",
+  "type": "single",
+  "difficulty": 3,
+  "question": "In a controller-based network, an app asks the controller for a list of devices. Which interface does the app use?",
+  "options": [
+   "The northbound API",
+   "The southbound API",
+   "The console port",
+   "The data plane"
+  ],
+  "answer": 0,
+  "explanation": "Apps talk to the controller through the northbound API, often REST. The controller talks to the devices through southbound protocols such as NETCONF.",
+  "source": "original"
+ },
+ {
+  "id": "h6-006",
+  "topic": 6,
+  "subtopic": "Automation & AI",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A tool learns what normal traffic looks like and flags anything unusual, without being told what attacks look like. What is this an example of?",
+  "options": [
+   "Machine learning for anomaly detection",
+   "Generative AI writing configurations",
+   "A static access list",
+   "A signature update"
+  ],
+  "answer": 0,
+  "explanation": "Learning a baseline and spotting differences is anomaly detection. Generative AI creates new content, and signatures only match attacks that are already known.",
+  "source": "original"
+ },
+ {
+  "id": "h4-007",
+  "topic": 4,
+  "subtopic": "NAT",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Fifty users share one public address, but only the first user gets online. What is missing?",
+  "exhibit": "access-list 1 permit 192.168.10.0 0.0.0.255\nip nat pool PUB 203.0.113.5 203.0.113.5 netmask 255.255.255.252\nip nat inside source list 1 pool PUB",
+  "options": [
+   "The word \"overload\"",
+   "A second inside interface",
+   "A static NAT entry for each user",
+   "A larger wildcard mask"
+  ],
+  "answer": 0,
+  "explanation": "Without \"overload\", one public address can serve only one inside host at a time. With it, the router also tracks port numbers, so everyone can share the address.",
+  "source": "original"
+ },
+ {
+  "id": "h4-008",
+  "topic": 4,
+  "subtopic": "NAT",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A web server at 192.168.5.10 must be reachable from the internet at 203.0.113.10. Which command does this?",
+  "options": [
+   "ip nat inside source static 192.168.5.10 203.0.113.10",
+   "ip nat inside source static 203.0.113.10 192.168.5.10",
+   "ip nat outside source static 192.168.5.10 203.0.113.10",
+   "ip nat inside source list 1 interface g0/1 overload"
+  ],
+  "answer": 0,
+  "explanation": "Static NAT lists the inside local address first, then the inside global one. Overload only creates entries when an inside host starts the conversation, so outsiders couldn’t reach the server.",
+  "source": "original"
+ },
+ {
+  "id": "h4-009",
+  "topic": 4,
+  "subtopic": "DHCP & DNS",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A PC can open http://198.51.100.20 but not http://intranet.example.com, which lives at that address. What should you check first?",
+  "options": [
+   "The DNS server the PC was given",
+   "The PC’s default gateway",
+   "The access VLAN",
+   "The web server’s port"
+  ],
+  "answer": 0,
+  "explanation": "The address works, so routing and the web server are fine. Only turning the name into an address fails, and that is DNS.",
+  "source": "original"
+ },
+ {
+  "id": "h4-010",
+  "topic": 4,
+  "subtopic": "DHCP & DNS",
+  "type": "single",
+  "difficulty": 3,
+  "question": "The router’s port toward the ISP should get its address automatically. Which command goes on that interface?",
+  "options": [
+   "ip address dhcp",
+   "ip helper-address dhcp",
+   "ip dhcp pool WAN",
+   "ip dhcp excluded-address"
+  ],
+  "answer": 0,
+  "explanation": "\"ip address dhcp\" makes the interface a DHCP client. A pool makes the router a server, and a helper address makes it a relay.",
+  "source": "original"
+ },
+ {
+  "id": "h4-011",
+  "topic": 4,
+  "subtopic": "NTP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R1 can use two time servers: one at stratum 2 and one at stratum 4. It syncs with the first. What stratum does R1 become?",
+  "options": [
+   "3",
+   "1",
+   "2",
+   "5"
+  ],
+  "answer": 0,
+  "explanation": "A device is always one stratum higher than the server it follows. Following stratum 2 makes R1 stratum 3.",
+  "source": "original"
+ },
+ {
+  "id": "h4-012",
+  "topic": 4,
+  "subtopic": "QoS",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A provider drops anything over 50 Mbps. You want your router to slow down and hold extra packets for a moment instead of losing them. What do you configure?",
+  "options": [
+   "Shaping at 50 Mbps outbound",
+   "Policing at 50 Mbps outbound",
+   "Marking everything as AF11",
+   "A second default route"
+  ],
+  "answer": 0,
+  "explanation": "Shaping delays extra packets in a queue. Policing drops or re-marks them right away, which is what the provider already does.",
+  "source": "original"
+ },
+ {
+  "id": "h4-013",
+  "topic": 4,
+  "subtopic": "SNMP & Syslog",
+  "type": "single",
+  "difficulty": 3,
+  "question": "An admin on SSH turns on debugging but sees no messages, while the console shows them. What should they enter?",
+  "options": [
+   "terminal monitor",
+   "logging synchronous",
+   "logging console 7",
+   "show logging"
+  ],
+  "answer": 0,
+  "explanation": "Log and debug messages go to the console by default. \"terminal monitor\" sends a copy to the current SSH or Telnet session.",
+  "source": "original"
+ },
+ {
+  "id": "h4-014",
+  "topic": 4,
+  "subtopic": "SSH & file transfer",
+  "type": "multi",
+  "difficulty": 3,
+  "question": "\"crypto key generate rsa\" is refused on a new router. Which TWO settings does the router need first?",
+  "options": [
+   "A hostname other than the default",
+   "A domain name",
+   "An SNMP community",
+   "A default route",
+   "A DHCP pool"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "The key’s name is built from the hostname and domain name. Set \"hostname\" and \"ip domain-name\", then create the key.",
+  "source": "original"
+ },
+ {
+  "id": "h6-007",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A script gets this reply when it asks a controller for devices. What should it do?",
+  "exhibit": "HTTP/1.1 401 Unauthorized\n{ \"error\": \"token expired\" }",
+  "options": [
+   "Sign in again to get a new token, then repeat the request",
+   "Wait for the server to restart",
+   "Use PUT instead of GET",
+   "Correct the address of the resource"
+  ],
+  "answer": 0,
+  "explanation": "401 means the request isn’t properly signed in, and the message says the token has expired. A new token fixes that.",
+  "source": "original"
+ },
+ {
+  "id": "h6-008",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A script sends POST with the same new VLAN twice, because the first reply was lost. What is the risk?",
+  "options": [
+   "It may create a duplicate or return an error",
+   "The second POST deletes the first",
+   "Nothing, POST always gives the same result",
+   "POST can’t create anything"
+  ],
+  "answer": 0,
+  "explanation": "POST isn’t idempotent: repeating it can have a new effect each time. PUT and DELETE are designed so that repeating them leaves the same final state.",
+  "source": "original"
+ },
+ {
+  "id": "h6-009",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "What does this request do?",
+  "exhibit": "GET /api/v1/devices/42 HTTP/1.1\nHost: controller.example.com\nAccept: application/json\nAuthorization: Bearer <token>",
+  "options": [
+   "It asks for one device, and wants the answer as JSON",
+   "It creates a device from JSON",
+   "It deletes device 42",
+   "It asks for all devices as XML"
+  ],
+  "answer": 0,
+  "explanation": "GET only reads. The path ends in one device’s ID, and the Accept header says which format the client wants back.",
+  "source": "original"
+ },
+ {
+  "id": "h6-010",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Every request to an API includes its own token, and the server keeps no memory of earlier requests. Which REST property is this?",
+  "options": [
+   "Stateless",
+   "Cacheable",
+   "Layered",
+   "Encrypted"
+  ],
+  "answer": 0,
+  "explanation": "In a stateless API, each request carries everything the server needs. That makes it easy to spread requests over many servers.",
+  "source": "original"
+ },
+ {
+  "id": "h6-011",
+  "topic": 6,
+  "subtopic": "JSON & data formats",
+  "type": "single",
+  "difficulty": 3,
+  "question": "How many VLANs does this data describe, and what type is \"active\"?",
+  "exhibit": "{\n  \"vlans\": [\n    {\"id\": 10, \"name\": \"SALES\", \"active\": true},\n    {\"id\": 20, \"name\": \"ENG\", \"active\": false}\n  ]\n}",
+  "options": [
+   "Two VLANs, and \"active\" is a Boolean",
+   "One VLAN, and \"active\" is a string",
+   "Three VLANs, and \"active\" is a number",
+   "Two VLANs, and \"active\" is a string"
+  ],
+  "answer": 0,
+  "explanation": "The square brackets hold a list with two objects, one for each VLAN. True without quotes is a Boolean; \"true\" with quotes would be a string.",
+  "source": "original"
+ },
+ {
+  "id": "h6-012",
+  "topic": 6,
+  "subtopic": "JSON & data formats",
+  "type": "single",
+  "difficulty": 3,
+  "question": "This is the same data as {\"vlan\": {\"id\": 10, \"ports\": [\"Gi0/1\", \"Gi0/2\"]}}. Which format is it?",
+  "exhibit": "vlan:\n  id: 10\n  ports:\n    - Gi0/1\n    - Gi0/2",
+  "options": [
+   "YAML",
+   "XML",
+   "JSON",
+   "CSV"
+  ],
+  "answer": 0,
+  "explanation": "YAML shows structure with indentation and marks list items with dashes. XML would use tags in angle brackets.",
+  "source": "original"
+ },
+ {
+  "id": "h6-013",
+  "topic": 6,
+  "subtopic": "Configuration management",
+  "type": "single",
+  "difficulty": 3,
+  "question": "An admin changes one switch by hand. That night a tool sets it back to the approved configuration. What problem did the tool fix?",
+  "options": [
+   "Configuration drift",
+   "A routing loop",
+   "An API timeout",
+   "A software bug"
+  ],
+  "answer": 0,
+  "explanation": "Drift is when devices slowly stop matching the approved configuration, often through small manual changes. Configuration tools detect it and correct it.",
+  "source": "original"
+ },
+ {
+  "id": "h6-014",
+  "topic": 6,
+  "subtopic": "Configuration management",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You run the same Terraform plan twice and nothing has changed in between. What happens the second time?",
+  "options": [
+   "Nothing changes, because everything already matches",
+   "Everything is created a second time",
+   "Everything is deleted and rebuilt",
+   "The plan is refused"
+  ],
+  "answer": 0,
+  "explanation": "You describe the result you want, and Terraform compares it with what exists. If they match, there is nothing to do.",
+  "source": "original"
+ },
+ {
+  "id": "h6-015",
+  "topic": 6,
+  "subtopic": "Configuration management",
+  "type": "single",
+  "difficulty": 3,
+  "question": "What does this Ansible file do?",
+  "exhibit": "- name: Add guest VLAN\n  hosts: access\n  tasks:\n    - name: VLAN 30 exists\n      cisco.ios.ios_vlans:\n        config:\n          - vlan_id: 30\n            name: GUEST\n        state: merged",
+  "options": [
+   "It makes sure VLAN 30 exists on every device in the \"access\" group",
+   "It deletes VLAN 30 from one switch",
+   "It shows VLAN 30 on the control machine",
+   "It installs an agent on each switch"
+  ],
+  "answer": 0,
+  "explanation": "\"hosts: access\" picks the group of devices. The task describes a result, a VLAN 30 that is present, so devices that already have it stay unchanged.",
+  "source": "original"
+ },
+ {
+  "id": "h6-016",
+  "topic": 6,
+  "subtopic": "Controller-based networking",
+  "type": "single",
+  "difficulty": 3,
+  "question": "In a spine-leaf fabric, a server on Leaf 1 talks to a server on Leaf 4. How many switches does the traffic pass through?",
+  "options": [
+   "Three: Leaf 1, a spine and Leaf 4",
+   "Two: Leaf 1 and Leaf 4",
+   "Four: Leaf 1, two spines and Leaf 4",
+   "It depends on how many leaves there are"
+  ],
+  "answer": 0,
+  "explanation": "Every leaf connects to every spine, and leaves don’t connect to each other. So any two leaves are always one spine apart, which keeps delay predictable.",
+  "source": "original"
+ },
+ {
+  "id": "h6-017",
+  "topic": 6,
+  "subtopic": "Controller-based networking",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A fabric uses an underlay and an overlay. What is the underlay’s job?",
+  "options": [
+   "To give the fabric devices IP reachability to each other",
+   "To carry user VLANs in tunnels",
+   "To store user passwords",
+   "To run the controller’s web page"
+  ],
+  "answer": 0,
+  "explanation": "The underlay is the physical network and its routing. The overlay, often VXLAN tunnels, is built on top and carries user traffic.",
+  "source": "original"
+ },
+ {
+  "id": "h6-018",
+  "topic": 6,
+  "subtopic": "Controller-based networking",
+  "type": "single",
+  "difficulty": 3,
+  "question": "The SDN controller goes offline for ten minutes. What usually happens to traffic that is already flowing?",
+  "options": [
+   "Switches keep forwarding with the tables they already have",
+   "All forwarding stops at once",
+   "Every switch reloads",
+   "Switches flood every frame"
+  ],
+  "answer": 0,
+  "explanation": "The controller mostly programs the devices. Forwarding itself happens in each device’s data plane, which keeps using its existing tables. New changes have to wait.",
+  "source": "original"
+ },
+ {
+  "id": "h6-019",
+  "topic": 6,
+  "subtopic": "Automation & AI",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A network team asks a generative AI tool to write an access list. What should happen before it goes on a live router?",
+  "options": [
+   "An engineer reviews it and tests it in a lab",
+   "Nothing, because AI output is always valid",
+   "It is converted to JSON",
+   "The router’s password is shared with the tool"
+  ],
+  "answer": 0,
+  "explanation": "Generative AI can produce commands that look right but are wrong or unsafe. Review, testing and keeping secrets out of the prompt are all part of using it safely.",
+  "source": "original"
+ },
+ {
+  "id": "h6-020",
+  "topic": 6,
+  "subtopic": "Automation & AI",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A tool studies months of data and warns that a link will probably be full within three weeks. What is this called?",
+  "options": [
+   "Predictive AI",
+   "Generative AI",
+   "A rule-based alert",
+   "Configuration drift"
+  ],
+  "answer": 0,
+  "explanation": "Predictive AI uses past data to forecast what comes next. Generative AI makes new content, and a rule-based alert would only fire once the limit is reached.",
+  "source": "original"
+ }
+]

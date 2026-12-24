@@ -3,6 +3,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { LABS } from '../data/labs';
 import { BUNDLED_QUESTIONS } from '../data/questions';
+import { countsForReadiness } from './mockExam';
 import { TICKETS } from '../data/tickets';
 import { BadgeStats, earnedBadgeIds } from './badges';
 import { DailyChallenge, dailyChallenges, subnetDifficultyForDay, SWEEP_BONUS_XP, topicOfTheDay } from './daily';
@@ -726,7 +727,7 @@ export async function getBadgeStats(db: SQLiteDatabase): Promise<BadgeStats> {
   return {
     questionsAnswered: summary.questionsAnswered,
     fullExams: exams.length,
-    bestExamPercent: exams.reduce((m, e) => Math.max(m, e.total ? (e.correct / e.total) * 100 : 0), 0),
+    bestExamPercent: exams.filter((e) => countsForReadiness(e.ref)).reduce((m, e) => Math.max(m, e.total ? (e.correct / e.total) * 100 : 0), 0),
     longestStreak: summary.longest,
     subnetsSolved: (await getSubnetStats(db)).solved,
     cardsLearned: cards?.n ?? 0,

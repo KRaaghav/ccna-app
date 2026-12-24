@@ -17,7 +17,8 @@ import { topicById } from '../data/blueprint';
 import { useHaptics } from '../hooks/useHaptics';
 import { clearPaused, getBookmarkIds, getPaused, getQuestions, getSummary, logActivity, recordAttempt, recordSubnetRun, savePaused, saveSession, toggleBookmark } from '../lib/db';
 import { restore, slotFor } from '../lib/paused';
-import { hidesFeedback, loadQuiz, MODE_TITLES, timeLimit } from '../lib/quizSession';
+import { Level } from '../lib/mockExam';
+import { hidesFeedback, loadQuiz, MODE_TITLES, quizTitle, timeLimit } from '../lib/quizSession';
 import { isCorrect, topicBreakdown, XP, xpForAnswer } from '../lib/scoring';
 import { checkSubnetAnswer, generateSubnetProblem, SubnetProblem } from '../lib/subnet';
 import { AttemptRecord, Question, QuizMode, Topic, UserResponse } from '../lib/types';
@@ -27,7 +28,7 @@ const RIGHT = ['Correct!', 'Nice one!', 'Exactly right!', 'You know this!', 'Spo
 const WRONG = ['Not quite', 'Almost', 'Good try', 'Now you’ll remember it'];
 
 export default function QuizScreen() {
-  const params = useLocalSearchParams<{ mode: QuizMode; topic?: string; count?: string; ids?: string; ref?: string; resume?: string }>();
+  const params = useLocalSearchParams<{ mode: QuizMode; topic?: string; count?: string; ids?: string; ref?: string; resume?: string; level?: Level }>();
   const mode = (params.mode ?? 'mixed') as QuizMode;
   const db = useSQLiteContext();
   const { colors } = useTheme();
@@ -58,8 +59,8 @@ export default function QuizScreen() {
   const pauseRef = useRef<() => Promise<void>>(async () => {});
   const progressBefore = useRef({ xp: 0, streak: 0 });
   const examMode = hidesFeedback(mode);
-  const ref = mode === 'quick' ? (params.ref ?? null) : mode === 'section' ? (params.topic ?? null) : null;
-  const title = mode === 'quick' && params.ref ? topicById(params.ref)?.title ?? MODE_TITLES.quick : MODE_TITLES[mode];
+  const ref = mode === 'quick' || mode === 'exam' ? (params.ref ?? null) : mode === 'section' ? (params.topic ?? null) : null;
+  const title = mode === 'quick' && params.ref ? topicById(params.ref)?.title ?? MODE_TITLES.quick : quizTitle(mode, params.ref);
 
   // Ask before leaving mid-quiz (answers so far still count toward stats).
   const [leaving, setLeaving] = useState(false);
@@ -87,6 +88,7 @@ export default function QuizScreen() {
         count: params.count ? Number(params.count) : undefined,
         ids: params.ids ? params.ids.split(',') : undefined,
         ref: params.ref,
+        level: params.level,
       });
       setBookmarks(new Set(await getBookmarkIds(db)));
       setQuestions(qs);
@@ -104,7 +106,7 @@ export default function QuizScreen() {
       startedAt.current = Date.now() - (back ? paused!.elapsedMs : 0);
       questionStart.current = Date.now();
     })();
-  }, [db, mode, params.topic, params.count, params.ids, params.ref, params.resume]);
+  }, [db, mode, params.topic, params.count, params.ids, params.ref, params.level, params.resume]);
 
   // Saved after every answer and whenever the app goes to the background.
   const pause = useCallback(async () => {
