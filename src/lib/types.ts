@@ -90,6 +90,8 @@ export interface SessionResult {
   createdAt: number;
   /** Section number or topic id the quiz was for (section exams, quick checks). */
   ref: string | null;
+  /** Every question in order with what was picked (null = not answered). Missing on old results. */
+  review: { id: string; response: UserResponse | null }[] | null;
 }
 
 export type FlashDeck =

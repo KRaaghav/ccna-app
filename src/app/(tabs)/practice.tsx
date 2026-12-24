@@ -17,11 +17,12 @@ import {
   Txt,
 } from '../../components/ui';
 import { Departures } from '../../components/Departures';
+import { ResumeCard } from '../../components/ResumeCard';
 import { SignTile } from '../../components/SignTile';
 import { SECTIONS, topicsForSection } from '../../data/blueprint';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { aiConfigured } from '../../lib/ai';
-import { getBestByRef, getBookmarkIds, getMastery, getMistakeIds, getSessions, questionCounts } from '../../lib/db';
+import { getBestByRef, getBookmarkIds, getMastery, getMistakeIds, getPaused, getSessions, questionCounts } from '../../lib/db';
 import { EXAM, SECTION_EXAM } from '../../lib/quizSession';
 import { QuizMode } from '../../lib/types';
 import { enter, space, useTheme } from '../../theme';
@@ -32,16 +33,17 @@ export default function Study() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const [mixedCount, setMixedCount] = useState(10);
-  const { data } = useFocusLoad(async () => {
-    const [counts, mastery, mistakes, bookmarks, quick, mocks] = await Promise.all([
+  const { data, reload } = useFocusLoad(async () => {
+    const [counts, mastery, mistakes, bookmarks, quick, mocks, pausedExam] = await Promise.all([
       questionCounts(db),
       getMastery(db),
       getMistakeIds(db),
       getBookmarkIds(db),
       getBestByRef(db, 'quick'),
       getSessions(db, 'exam', 1),
+      getPaused(db, 'exam'),
     ]);
-    return { counts, mastery, mistakes: mistakes.length, bookmarks: bookmarks.length, quick, lastMock: mocks[0] };
+    return { counts, mastery, mistakes: mistakes.length, bookmarks: bookmarks.length, quick, lastMock: mocks[0], pausedExam };
   });
 
   if (!data) {
@@ -101,6 +103,7 @@ export default function Study() {
       </Animated.View>
 
       <SectionHeader title="Exam simulation" />
+      {data.pausedExam && <ResumeCard paused={data.pausedExam} onChange={reload} />}
       <Animated.View entering={enter(9)}>
         <Card style={{ backgroundColor: colors.hero, borderColor: colors.hero, gap: space.sm, padding: space.lg }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
@@ -120,7 +123,7 @@ export default function Study() {
           <Button
             title="Start mock exam"
             onPress={() =>
-              showAlert('Start the full mock exam?', `You’ll have ${EXAM.seconds / 60} minutes for ${EXAM.count} questions. Like the real exam, you can’t go back.`, [
+              showAlert('Start the full mock exam?', `${data.pausedExam ? 'This replaces your paused exam. ' : ''}You’ll have ${EXAM.seconds / 60} minutes for ${EXAM.count} questions. Like the real exam, you can’t go back. If you close Uplink, your place is saved.`, [
                 { text: 'Not now', style: 'cancel' },
                 { text: 'Start', onPress: () => start('exam') },
               ])

@@ -66,3 +66,6 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - Screens with a dark top use `LightStatusBar`, so the clock and battery stay readable.
 - Answer choices are mixed every time a question is shown. Never rely on their order in the JSON.
 - Flashcards you've never seen are "new", not "due". A session shows due reviews first, then a few new cards.
+- Results use the dark hero: a big score, a train on a line and the target. Below it, the sections weakest first, then the answer board.
+- Flashcards have a band in their deck's color. The grade buttons only show after the card is flipped.
+- Topic screens open with a band in the section's line color.

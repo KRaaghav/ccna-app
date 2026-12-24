@@ -6,7 +6,8 @@ import { topicById } from '../data/blueprint';
 import { getBookmarkIds, getMastery, getMistakeIds, getQuestions, getQuestionStats } from './db';
 import { buildDailyChallenge, buildWeakQuiz, buildWeightedQuiz, pickQuestions } from './quizBuilder';
 import { dayKey } from './streak';
-import { Question, QuizMode, Topic } from './types';
+import { PausedQuiz } from './paused';
+import { Question, QuizMode, Topic, TOPICS } from './types';
 
 export interface QuizParams {
   mode: QuizMode;
@@ -70,4 +71,11 @@ export async function loadQuiz(db: SQLiteDatabase, p: QuizParams): Promise<Quest
     case 'daily':
       return buildDailyChallenge(await getQuestions(db), dayKey());
   }
+}
+
+/** Name of a paused quiz, e.g. "IP Services exam". */
+export function pausedTitle(p: PausedQuiz): string {
+  if (p.params.mode === 'section' && p.params.topic) return `${TOPICS[Number(p.params.topic) as Topic].name} exam`;
+  if (p.params.mode === 'quick' && p.params.ref) return topicById(p.params.ref)?.title ?? MODE_TITLES.quick;
+  return MODE_TITLES[p.params.mode];
 }

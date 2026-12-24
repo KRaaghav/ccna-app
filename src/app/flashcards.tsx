@@ -1,4 +1,4 @@
-// Swipe review: right = "Know it", left = "Not yet", tap to flip.
+// Flip a card, then swipe: right = "Know it", left = "Not yet", tap to flip.
 // The buttons do the same and show when the card will come back (Anki-style).
 
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -8,16 +8,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PanResponder, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { Confetti } from '../components/Confetti';
+import { DECK_ICONS } from '../components/DeckStack';
 import { Mascot } from '../components/Mascot';
-import { Button, EmptyState, Pressy, ProgressBar, Screen, SkeletonScreen, Txt } from '../components/ui';
+import { Button, EmptyState, Icon, Pressy, ProgressBar, Screen, SkeletonScreen, Txt } from '../components/ui';
 import { DECKS } from '../data/decks';
 import flashcards from '../data/flashcards.json';
 import { useHaptics } from '../hooks/useHaptics';
-import { getCardStates, saveCardState } from '../lib/db';
+import { getCardStates, saveCardState, undoCardReview } from '../lib/db';
 import { XP } from '../lib/scoring';
 import { intervalLabel, newCardState, pickSession, QUALITY, review, SESSION } from '../lib/srs';
 import { CardState, Flashcard, FlashDeck } from '../lib/types';
-import { radius, space, useTheme } from '../theme';
+import { inkOn, radius, space, useTheme } from '../theme';
 
 const SWIPE = 110;
 
@@ -32,6 +33,10 @@ export default function FlashcardReview() {
   const [states, setStates] = useState<Map<string, CardState>>(new Map());
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(0);
+  /** The last grade, so a slip can be taken back. */
+  const [last, setLast] = useState<{ queue: Flashcard[]; done: number; card: Flashcard; before: CardState | undefined } | null>(null);
+  /** Cards missed at least once this session. */
+  const [tricky, setTricky] = useState<Flashcard[]>([]);
   const [total, setTotal] = useState(0);
   const tx = useSharedValue(0);
   const flip = useSharedValue(0);
@@ -51,6 +56,8 @@ export default function FlashcardReview() {
 
   const grade = async (know: boolean) => {
     if (!card || !queue || !prev) return;
+    setLast({ queue, done, card, before: states.get(card.id) });
+    if (!know) setTricky((t) => (t.some((c) => c.id === card.id) ? t : [...t, card]));
     const next = review(prev, know ? QUALITY.KNOW : QUALITY.AGAIN);
     setStates(new Map(states).set(card.id, next));
     await saveCardState(db, next, XP.flashcard);
@@ -61,6 +68,22 @@ export default function FlashcardReview() {
     setFlipped(false);
     flip.set(0);
     tx.set(0);
+  };
+
+  const undo = async () => {
+    if (!last || flying.current) return;
+    haptics.tap();
+    const { before, card: c } = last;
+    await undoCardReview(db, c.id, before, XP.flashcard);
+    const s = new Map(states);
+    if (before) s.set(c.id, before);
+    else s.delete(c.id);
+    setStates(s);
+    setQueue(last.queue);
+    setDone(last.done);
+    setLast(null);
+    setFlipped(false);
+    flip.set(0);
   };
 
   // Latest grade function for the gesture handlers, which are created once.
@@ -131,14 +154,27 @@ export default function FlashcardReview() {
       <Screen footer={total ? <Button title="Done" onPress={goBack} /> : undefined}>
         <Stack.Screen options={{ title }} />
         {total ? (
-          <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xxxl }}>
+          <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.lg }}>
             <Mascot size={150} mood="cheer" />
             <Txt variant="largeTitle" center accessibilityRole="header">
-              Deck cleared!
+              Session done!
             </Txt>
             <Txt variant="body" tone="secondary" center>
-              You learned {done} card{done === 1 ? '' : 's'}. They’ll come back when it’s time to see them again.
+              You knew {done} card{done === 1 ? '' : 's'}. They’ll come back when it’s time to see them again.
             </Txt>
+            {tricky.length > 0 && (
+              <View style={{ alignSelf: 'stretch', gap: space.xs, paddingTop: space.md }}>
+                <Txt variant="title3">These took more than one try</Txt>
+                {tricky.map((c) => (
+                  <View key={c.id} style={{ gap: 2, paddingVertical: space.sm, borderBottomWidth: 2, borderColor: colors.border }}>
+                    <Txt variant="headline">{c.front}</Txt>
+                    <Txt variant="callout" tone="secondary">
+                      {c.back}
+                    </Txt>
+                  </View>
+                ))}
+              </View>
+            )}
           </View>
         ) : (
           <EmptyState icon="checkCircle" title="Nothing due right now" body="Cards come back when they’re due. Nice job staying on top of it." actionLabel="Done" onAction={goBack} />
@@ -148,6 +184,9 @@ export default function FlashcardReview() {
     );
   }
 
+  const deckAt = DECKS.findIndex((d) => d.id === card.deck);
+  const deckTitle = DECKS[deckAt]?.title ?? 'Flashcards';
+  const deckColor = colors.topics[Math.max(0, deckAt) % 6];
   const againLabel = intervalLabel(review(prev, QUALITY.AGAIN));
   const knowLabel = intervalLabel(review(prev, QUALITY.KNOW));
   const face = {
@@ -158,6 +197,8 @@ export default function FlashcardReview() {
     bottom: 0,
     borderRadius: radius.xl,
     padding: space.xl,
+    paddingTop: space.xl + 52,
+    overflow: 'hidden' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     gap: space.sm,
@@ -171,17 +212,31 @@ export default function FlashcardReview() {
     <Screen
       scroll={false}
       footer={
+        !flipped ? (
+          <Button title="Show answer" onPress={toggleFlip} haptic="none" />
+        ) : (
         <View style={{ flexDirection: 'row', gap: space.xs }}>
           <Button title={`Not yet, ${againLabel}`} kind="secondary" onPress={() => flingRef.current(false)} style={{ flex: 1 }} haptic="none" />
           <Button title={`Know it, ${knowLabel}`} onPress={() => flingRef.current(true)} style={{ flex: 1 }} haptic="none" />
         </View>
+        )
       }
     >
       <Stack.Screen options={{ title }} />
       <View style={{ gap: 6 }}>
-        <Txt variant="footnote" tone="secondary" weight="600">
-          {done} of {total} learned, {queue.length} left
-        </Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
+          <Txt variant="footnote" tone="secondary" weight="600" style={{ flex: 1 }}>
+            {done} of {total} done
+          </Txt>
+          {last && (
+            <Pressy onPress={undo} haptic="none" hitSlop={8} accessibilityLabel="Undo last card" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36 }}>
+              <Icon name="undo" size={17} color={colors.accent} />
+              <Txt variant="subhead" weight="700" tone="accent">
+                Undo
+              </Txt>
+            </Pressy>
+          )}
+        </View>
         <ProgressBar value={total ? done / total : 0} height={6} label="Session progress" />
       </View>
       <View style={{ flex: 1, justifyContent: 'center' }}>
@@ -198,28 +253,27 @@ export default function FlashcardReview() {
             style={{ flex: 1 }}
           >
             <Animated.View style={[face, { backgroundColor: colors.surface }, frontStyle]}>
-              <Txt variant="footnote" tone="secondary" weight="600">
-                Tap to flip
-              </Txt>
+              <DeckStrip deck={card.deck} label={deckTitle} color={deckColor} />
               <Txt variant="title1" center>
                 {card.front}
               </Txt>
             </Animated.View>
-            <Animated.View style={[face, { backgroundColor: colors.accentSoft, borderColor: colors.accent }, backStyle]}>
-              <Txt variant="footnote" tone="accent" weight="600">
-                Answer
+            <Animated.View style={[face, { backgroundColor: colors.surface }, backStyle]}>
+              <DeckStrip deck={card.deck} label="Answer" color={deckColor} />
+              <Txt variant="footnote" tone="secondary" center>
+                {card.front}
               </Txt>
-              <Txt variant="title3" center>
+              <Txt variant="title2" center>
                 {card.back}
               </Txt>
             </Animated.View>
           </Pressy>
-          <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: space.md, left: space.md, backgroundColor: colors.successSoft, borderRadius: radius.sm, paddingHorizontal: space.xs, paddingVertical: 4 }, knowStyle]}>
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 68, left: space.md, backgroundColor: colors.successSoft, borderRadius: radius.sm, paddingHorizontal: space.xs, paddingVertical: 4 }, knowStyle]}>
             <Txt variant="headline" tone="success">
               Know it
             </Txt>
           </Animated.View>
-          <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: space.md, right: space.md, backgroundColor: colors.warningSoft, borderRadius: radius.sm, paddingHorizontal: space.xs, paddingVertical: 4 }, againStyle]}>
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 68, right: space.md, backgroundColor: colors.warningSoft, borderRadius: radius.sm, paddingHorizontal: space.xs, paddingVertical: 4 }, againStyle]}>
             <Txt variant="headline" tone="warning">
               Not yet
             </Txt>
@@ -227,5 +281,18 @@ export default function FlashcardReview() {
         </Animated.View>
       </View>
     </Screen>
+  );
+}
+
+/** The colored band across the top of a card, matching its deck. */
+function DeckStrip({ deck, label, color }: { deck: FlashDeck; label: string; color: string }) {
+  const ink = inkOn(color);
+  return (
+    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 54, backgroundColor: color, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md }}>
+      <Icon name={DECK_ICONS[deck]} solid size={24} color={ink} />
+      <Txt variant="headline" color={ink} numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ flex: 1 }}>
+        {label}
+      </Txt>
+    </View>
   );
 }

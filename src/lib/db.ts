@@ -6,13 +6,14 @@ import { BadgeStats, earnedBadgeIds } from './badges';
 import { DailyChallenge, dailyChallenges, subnetDifficultyForDay, SWEEP_BONUS_XP, topicOfTheDay } from './daily';
 import { QuestionStat, dateSeed } from './quizBuilder';
 import { GearId, LockerStats, unlockedIds } from './locker';
+import { parsePaused, PausedQuiz, PausedSlot, slotFor } from './paused';
 import { RIDE_XP } from './ride';
 import { levelInfo, topicMastery } from './scoring';
 import { currentStreak, dayKey, earnsFreeze, freezesToApply, longestStreak, MAX_FREEZES } from './streak';
 import { PASS_BONUS_XP, Punch, weeklyPunches, weekStart } from './weekly';
 import { AttemptRecord, CardState, Question, QuizMode, SessionResult, Topic, TOPIC_IDS, TopicScore } from './types';
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 /** Runs once when the database opens (via SQLiteProvider onInit). */
 export async function migrate(db: SQLiteDatabase): Promise<void> {
@@ -106,6 +107,10 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
   if (version < 4) {
     // v4: exhibits (CLI output shown with a question).
     await db.execAsync('ALTER TABLE questions ADD COLUMN exhibit TEXT');
+  }
+  if (version < 5) {
+    // v5: what was picked for each question, so finished quizzes can be reviewed.
+    await db.execAsync('ALTER TABLE sessions ADD COLUMN review TEXT');
   }
   await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   // Refresh the bundled questions only when they've changed, so the app opens fast.
@@ -279,10 +284,11 @@ export async function saveSession(
     topicScores: TopicScore[];
     missedIds: string[];
     ref?: string | null;
+    review?: SessionResult['review'];
   },
 ): Promise<number> {
   const res = await db.runAsync(
-    'INSERT INTO sessions (mode, correct, total, duration_ms, topic_scores, missed_ids, created_at, ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO sessions (mode, correct, total, duration_ms, topic_scores, missed_ids, created_at, ref, review) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
     s.mode,
     s.correct,
     s.total,
@@ -291,6 +297,7 @@ export async function saveSession(
     JSON.stringify(s.missedIds),
     Date.now(),
     s.ref ?? null,
+    s.review ? JSON.stringify(s.review) : null,
   );
   return res.lastInsertRowId;
 }
@@ -305,6 +312,7 @@ type SessionRow = {
   missed_ids: string;
   created_at: number;
   ref: string | null;
+  review: string | null;
 };
 
 const rowToSession = (r: SessionRow): SessionResult => ({
@@ -317,6 +325,7 @@ const rowToSession = (r: SessionRow): SessionResult => ({
   missedIds: JSON.parse(r.missed_ids),
   createdAt: r.created_at,
   ref: r.ref ?? null,
+  review: r.review ? JSON.parse(r.review) : null,
 });
 
 export async function getSession(db: SQLiteDatabase, id: number): Promise<SessionResult | null> {
@@ -329,6 +338,26 @@ export async function getSessions(db: SQLiteDatabase, mode?: QuizMode, limit = 5
     ? await db.getAllAsync<SessionRow>('SELECT * FROM sessions WHERE mode = ? ORDER BY id DESC LIMIT ?', mode, limit)
     : await db.getAllAsync<SessionRow>('SELECT * FROM sessions ORDER BY id DESC LIMIT ?', limit);
   return rows.map(rowToSession);
+}
+
+// ---------- Paused quizzes ----------
+
+export async function getPaused(db: SQLiteDatabase, slot: PausedSlot): Promise<PausedQuiz | null> {
+  const p = parsePaused(await getMeta(db, `paused:${slot}`));
+  // Yesterday's daily challenge can't be finished today.
+  return p?.params.mode === 'daily' && dayKey(new Date(p.savedAt)) !== dayKey() ? null : p;
+}
+
+export const savePaused = (db: SQLiteDatabase, p: PausedQuiz): Promise<void> => setMeta(db, `paused:${slotFor(p.params.mode)}`, JSON.stringify(p));
+
+export async function clearPaused(db: SQLiteDatabase, slot: PausedSlot): Promise<void> {
+  await db.runAsync('DELETE FROM meta WHERE key = ?', `paused:${slot}`);
+}
+
+/** Every paused quiz, most recent first. */
+export async function getAllPaused(db: SQLiteDatabase): Promise<PausedQuiz[]> {
+  const list = await Promise.all((['exam', 'section', 'quiz'] as const).map((s) => getPaused(db, s)));
+  return list.filter((p) => p !== null).sort((a, b) => b.savedAt - a.savedAt);
 }
 
 /** Mastery per topic from the latest 20 attempts in each. */
@@ -398,6 +427,16 @@ export async function saveCardState(db: SQLiteDatabase, s: CardState, xp: number
     s.due,
   );
   await logActivity(db, { xp, cardsReviewed: 1 });
+}
+
+/** Takes back the last grade: the card returns to how it was before. */
+export async function undoCardReview(db: SQLiteDatabase, cardId: string, before: CardState | undefined, xp: number): Promise<void> {
+  if (before) {
+    await db.runAsync('UPDATE card_state SET ease = ?, interval = ?, reps = ?, due = ? WHERE card_id = ?', before.ease, before.interval, before.reps, before.due, cardId);
+  } else {
+    await db.runAsync('DELETE FROM card_state WHERE card_id = ?', cardId);
+  }
+  await db.runAsync('UPDATE daily_log SET xp = MAX(0, xp - ?), cards_reviewed = MAX(0, cards_reviewed - 1) WHERE day = ?', xp, dayKey());
 }
 
 // ---------- Subnet trainer ----------

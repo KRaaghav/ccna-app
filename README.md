@@ -22,6 +22,9 @@ No ads, no paywall, no account.
 | **IOS simulator** | Router and switch CLI with abbreviations, `?` help, tab-complete, history and `show` commands. |
 | **Guided labs** | 11 labs with tappable topology diagrams and live auto-checks: VLANs and trunking, inter-VLAN routing, static and floating routes, OSPF, standard and extended ACLs, NAT/PAT, DHCP, port security, SSH and EtherChannel. |
 | **Toolbox** | Subnet calculator, binary/decimal/hex converter, wildcard calculator, port lookup, AD table and a searchable cheat sheet. |
+| **Search** | One box for every topic, command, port, flashcard and lab. |
+| **Pick up where you left off** | Quizzes and exams are saved after every answer, clock included, so closing the app never loses one. |
+| **Answer review** | After a quiz, a board shows every question. Tap one to see your answer, the right answer and why. |
 | **AI tutor** | "Explain this" on every question, a CCNA-only chat with an "explain like I'm 15" option, AI-generated questions for weak topics, and a lab coach that gives hints. Limited to about 20 requests per day. |
 | **Your data** | Export and import a backup file, and import your own question files. |
 
@@ -47,7 +50,7 @@ Expo Go has to support the same Expo SDK version as this project (SDK 58). If it
 ### Run the tests
 
 ```bash
-npm test            # 223 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
+npm test            # 233 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
 npx expo-doctor     # Expo project health check
 npm run typecheck   # TypeScript
 npx expo lint       # ESLint

@@ -9,6 +9,7 @@ import { DailyChallenges } from '../../components/DailyChallenges';
 import { Flame } from '../../components/Flame';
 import { LineMap } from '../../components/LineMap';
 import { Mascot } from '../../components/Mascot';
+import { ResumeCard } from '../../components/ResumeCard';
 import { Reward, RewardModal } from '../../components/RewardModal';
 import { WeeklyPass } from '../../components/WeeklyPass';
 import { StreakCard } from '../../components/StreakCard';
@@ -20,7 +21,7 @@ import { useFocusLoad } from '../../hooks/useLoad';
 import { useSettings } from '../../hooks/useSettings';
 import { BADGES } from '../../lib/badges';
 import { SWEEP_BONUS_XP } from '../../lib/daily';
-import { checkNewBadges, checkNewGear, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getMastery, getSummary, getWeeklyPass } from '../../lib/db';
+import { checkNewBadges, checkNewGear, getAllPaused, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getMastery, getSummary, getWeeklyPass } from '../../lib/db';
 import { weakestTopics } from '../../lib/quizBuilder';
 import { levelInfo } from '../../lib/scoring';
 import { sortCards } from '../../lib/srs';
@@ -47,7 +48,7 @@ export default function Home() {
     setTimeout(() => setClosing(false), 500);
   });
 
-  const { data } = useFocusLoad(async () => {
+  const { data, reload } = useFocusLoad(async () => {
     // Daily status first: finishing every challenge awards XP, which the summary should include.
     const daily = await getDailyStatus(db);
     const pass = await getWeeklyPass(db);
@@ -59,6 +60,7 @@ export default function Home() {
       getDailyLog(db),
       checkNewBadges(db),
     ]);
+    const paused = (await getAllPaused(db))[0];
     const gear = await checkNewGear(db);
     if (fresh.length || gear.length || daily.sweptNow || pass.filledNow)
       setReward({ badges: BADGES.filter((b) => fresh.includes(b.id)), gear, sweepXp: daily.sweptNow ? SWEEP_BONUS_XP : undefined, passFilled: pass.filledNow });
@@ -70,7 +72,7 @@ export default function Home() {
     const frozen = new Set(log.filter((d) => d.frozen).map((d) => d.day));
     // Covers sessions that don't end on the results screen (flashcards, subnets, labs).
     if (settings.onboarded) await check();
-    return { summary, dueCards, nextTopic, active, frozen, daily, quick, pass };
+    return { summary, dueCards, nextTopic, active, frozen, daily, quick, pass, paused };
   });
 
   if (!settings.onboarded) return <Redirect href="/onboarding" />;
@@ -92,7 +94,7 @@ export default function Home() {
   const today = dayKey();
 
   const next: NextStep = !dailyDone
-    ? { icon: 'bolt', title: 'Daily challenge', reason: '5 questions and a subnet problem, +50 XP', go: () => router.push({ pathname: '/quiz', params: { mode: 'daily' } }) }
+    ? { icon: 'bolt', title: 'Daily challenge', reason: '5 questions and a subnet problem, +50 XP', go: () => router.push({ pathname: '/quiz', params: { mode: 'daily', ...(data.paused?.params.mode === 'daily' ? { resume: '1' } : {}) } }) }
     : data.dueCards >= 10
       ? { icon: 'cards', title: `${data.dueCards} flashcards to review`, reason: 'Reviewing on time locks them into memory', go: () => router.push('/flashcards') }
       : data.nextTopic
@@ -120,6 +122,7 @@ export default function Home() {
             {s.streak}
           </Txt>
         </Pressy>
+        <IconButton icon="search" solid label="Search" color={colors.textSecondary} onPress={() => router.push('/search')} />
         <IconButton icon="cog" solid label="Settings" color={colors.textSecondary} onPress={() => router.push('/settings')} />
       </View>
 
@@ -153,6 +156,8 @@ export default function Home() {
           </Txt>
         </View>
       </View>
+
+      {data.paused && <ResumeCard paused={data.paused} onChange={reload} />}
 
       <Animated.View entering={enter(1)}>
         <DailyChallenges challenges={data.daily.challenges} swept={data.daily.swept} />

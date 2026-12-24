@@ -60,6 +60,7 @@ const TITLES: Record<string, string> = {
   'ride/[id]': 'Lesson',
   'port-rush': 'Port Rush',
   locker: 'Pip’s Locker',
+  search: 'Search',
 };
 
 function Shell() {

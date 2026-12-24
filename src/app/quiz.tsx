@@ -4,7 +4,7 @@ import { router, Stack, useLocalSearchParams, usePreventRemove } from 'expo-rout
 import { goBack } from '../lib/nav';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TextInput, View } from 'react-native';
+import { AppState, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TextInput, View } from 'react-native';
 import { showAlert } from '../lib/alert';
 import Animated, { FadeIn, FadeInDown, SlideInRight, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,7 +15,8 @@ import { initialResponse, isComplete, QuestionView } from '../components/quiz/Qu
 import { Button, EmptyState, formatClock, Icon, IconButton, SkeletonScreen, Txt } from '../components/ui';
 import { topicById } from '../data/blueprint';
 import { useHaptics } from '../hooks/useHaptics';
-import { getBookmarkIds, getSummary, logActivity, recordAttempt, recordSubnetRun, saveSession } from '../lib/db';
+import { clearPaused, getBookmarkIds, getPaused, getQuestions, getSummary, logActivity, recordAttempt, recordSubnetRun, savePaused, saveSession, toggleBookmark } from '../lib/db';
+import { restore, slotFor } from '../lib/paused';
 import { hidesFeedback, loadQuiz, MODE_TITLES, timeLimit } from '../lib/quizSession';
 import { isCorrect, topicBreakdown, XP, xpForAnswer } from '../lib/scoring';
 import { checkSubnetAnswer, generateSubnetProblem, SubnetProblem } from '../lib/subnet';
@@ -26,7 +27,7 @@ const RIGHT = ['Correct!', 'Nice one!', 'Exactly right!', 'You know this!', 'Spo
 const WRONG = ['Not quite', 'Almost', 'Good try', 'Now you’ll remember it'];
 
 export default function QuizScreen() {
-  const params = useLocalSearchParams<{ mode: QuizMode; topic?: string; count?: string; ids?: string; ref?: string }>();
+  const params = useLocalSearchParams<{ mode: QuizMode; topic?: string; count?: string; ids?: string; ref?: string; resume?: string }>();
   const mode = (params.mode ?? 'mixed') as QuizMode;
   const db = useSQLiteContext();
   const { colors } = useTheme();
@@ -53,6 +54,8 @@ export default function QuizScreen() {
   const startedAt = useRef(0);
   const questionStart = useRef(0);
   const finished = useRef(false);
+  const subnetSent = useRef(false);
+  const pauseRef = useRef<() => Promise<void>>(async () => {});
   const progressBefore = useRef({ xp: 0, streak: 0 });
   const examMode = hidesFeedback(mode);
   const ref = mode === 'quick' ? (params.ref ?? null) : mode === 'section' ? (params.topic ?? null) : null;
@@ -62,11 +65,12 @@ export default function QuizScreen() {
   const [leaving, setLeaving] = useState(false);
   const disablePrevention = usePreventRemove(!!questions?.length && !leaving, ({ repeat }) => {
     haptics.warn();
-    showAlert(mode === 'daily' ? 'Take a break from today’s quiz?' : 'Leave this quiz?', 'No worries, the answers you gave are saved and still count toward your stats. You can come back any time.', [
+    showAlert(mode === 'daily' ? 'Take a break from today’s quiz?' : 'Leave this quiz?', attempts.current.length ? 'Your place is saved. You can pick it up again from Home.' : 'You haven’t answered anything yet, so there’s nothing to lose.', [
       { text: 'Keep going', style: 'cancel' },
       {
         text: 'Leave',
-        onPress: () => {
+        onPress: async () => {
+          await pauseRef.current().catch(() => {});
           finished.current = true;
           setLeaving(true);
           repeat();
@@ -77,7 +81,8 @@ export default function QuizScreen() {
 
   useEffect(() => {
     (async () => {
-      const qs = await loadQuiz(db, {
+      const paused = params.resume ? await getPaused(db, slotFor(mode)) : null;
+      const qs = paused ? await getQuestions(db, { ids: paused.questionIds }) : await loadQuiz(db, {
         mode,
         topic: params.topic ? (Number(params.topic) as Topic) : undefined,
         count: params.count ? Number(params.count) : undefined,
@@ -86,14 +91,41 @@ export default function QuizScreen() {
       });
       setBookmarks(new Set(await getBookmarkIds(db)));
       setQuestions(qs);
-      if (qs[0]) setResponse(initialResponse(qs[0]));
+      const back = paused && qs.length ? restore(paused, qs) : null;
+      if (back) {
+        attempts.current = back.attempts;
+        setMarks(back.attempts.map((a) => a.correct));
+        setIndex(back.index);
+        setResponse(back.done ? back.attempts[back.index].response : initialResponse(qs[back.index]));
+        setRevealed(back.done);
+      } else if (qs[0]) setResponse(initialResponse(qs[0]));
       // Remember where XP and streak stood, so results can celebrate what changed.
       const before = await getSummary(db);
       progressBefore.current = { xp: before.xp, streak: before.streak };
-      startedAt.current = Date.now();
+      startedAt.current = Date.now() - (back ? paused!.elapsedMs : 0);
       questionStart.current = Date.now();
     })();
-  }, [db, mode, params.topic, params.count, params.ids, params.ref]);
+  }, [db, mode, params.topic, params.count, params.ids, params.ref, params.resume]);
+
+  // Saved after every answer and whenever the app goes to the background.
+  const pause = useCallback(async () => {
+    if (finished.current || !questions || !attempts.current.length) return;
+    await savePaused(db, {
+      v: 1,
+      params: { mode, topic: params.topic, ref: params.ref },
+      questionIds: questions.map((x) => x.id),
+      attempts: attempts.current,
+      elapsedMs: Date.now() - startedAt.current,
+      savedAt: Date.now(),
+    });
+  }, [db, mode, params.topic, params.ref, questions]);
+  useEffect(() => {
+    pauseRef.current = pause;
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') pause().catch(() => {});
+    });
+    return () => sub.remove();
+  }, [pause]);
 
   const q = questions?.[index];
   const onLast = questions ? index === questions.length - 1 : false;
@@ -101,6 +133,7 @@ export default function QuizScreen() {
   const finish = useCallback(async () => {
     if (finished.current || !questions) return;
     finished.current = true;
+    await clearPaused(db, slotFor(mode));
     const list = attempts.current;
     const answered = new Set(list.map((a) => a.questionId));
     // In timed exams, unanswered questions count as missed.
@@ -113,6 +146,7 @@ export default function QuizScreen() {
       topicScores: topicBreakdown(scored),
       missedIds: scored.filter((a) => !a.correct).map((a) => a.questionId),
       ref,
+      review: questions.map((x) => ({ id: x.id, response: list.find((a) => a.questionId === x.id)?.response ?? null })),
     });
     if (mode === 'exam') await logActivity(db, { xp: XP.examFinished });
     if (mode === 'section') await logActivity(db, { xp: XP.examFinished / 2 });
@@ -157,7 +191,8 @@ export default function QuizScreen() {
   };
 
   const submit = async () => {
-    if (!q) return;
+    // A fast double tap must not count the same answer twice.
+    if (!q || attempts.current.some((a) => a.questionId === q.id)) return;
     const ok = isCorrect(q, response);
     const attempt: AttemptRecord = {
       questionId: q.id,
@@ -169,6 +204,7 @@ export default function QuizScreen() {
     attempts.current.push(attempt);
     setMarks((m) => [...m, ok]);
     await recordAttempt(db, attempt, xpForAnswer(ok, q.difficulty));
+    await pause();
     if (examMode) {
       haptics.tap();
       next();
@@ -180,7 +216,8 @@ export default function QuizScreen() {
   };
 
   const submitSubnet = async () => {
-    if (!subnet) return;
+    if (!subnet || subnetSent.current) return;
+    subnetSent.current = true;
     const ok = checkSubnetAnswer(subnet, subnetInput);
     setSubnetResult(ok);
     if (ok) haptics.success();
@@ -202,7 +239,7 @@ export default function QuizScreen() {
         headerLeft: () => <IconButton icon="close" label="Exit quiz" color={colors.accent} onPress={goBack} />,
         headerRight: limit
           ? () => (
-              <View accessible accessibilityLabel={`Time left ${formatClock(secondsLeft)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <View accessible accessibilityLabel={`Time left ${formatClock(secondsLeft)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space.xs }}>
                 <Icon name="clock" size={18} color={secondsLeft < 300 ? colors.danger : colors.textSecondary} />
                 <Txt variant="headline" color={secondsLeft < 300 ? colors.danger : colors.text} style={{ fontVariant: ['tabular-nums'] }}>
                   {formatClock(secondsLeft)}
@@ -253,6 +290,23 @@ export default function QuizScreen() {
             <Txt variant="footnote" tone="secondary" weight="600" style={{ flex: 1 }}>
               {subnet ? 'Bonus subnet problem' : `Question ${index + 1} of ${questions.length}`}
             </Txt>
+            {examMode && q && (
+              <IconButton
+                icon="bookmark"
+                solid={bookmarks.has(q.id)}
+                color={colors.accent}
+                label={bookmarks.has(q.id) ? 'Remove bookmark' : 'Bookmark this question'}
+                onPress={async () => {
+                  const on = await toggleBookmark(db, q.id);
+                  setBookmarks((prev) => {
+                    const n = new Set(prev);
+                    if (on) n.add(q.id);
+                    else n.delete(q.id);
+                    return n;
+                  });
+                }}
+              />
+            )}
             {examMode && <Button size="md" full={false} kind="tertiary" title="Finish" onPress={confirmFinish} />}
           </View>
           <QuizLine total={questions.length} index={index} results={examMode ? marks.map(() => undefined) : marks} progress={progress} />

@@ -5,15 +5,15 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Button, ListGroup, ListRow, Screen, SectionHeader, Txt } from '../../components/ui';
-import { topicById } from '../../data/blueprint';
+import { Button, Icon, ListGroup, ListRow, Pressy, Screen, SectionHeader, Txt } from '../../components/ui';
+import { topicById, topicsForSection } from '../../data/blueprint';
 import { DECKS } from '../../data/decks';
 import { LABS } from '../../data/labs';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { getBestByRef, getRides } from '../../lib/db';
 import { QUICK_CHECK } from '../../lib/quizSession';
 import { splitPoint } from '../../lib/ride';
-import { enter, space, topicColor, useTheme } from '../../theme';
+import { enter, GUTTER, inkOn, radius, space, topicColor, useTheme } from '../../theme';
 
 export default function TopicScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,6 +24,9 @@ export default function TopicScreen() {
   const best = data?.best;
   if (!topic) return null;
   const color = topicColor(colors, topic.section);
+  const ink = inkOn(color);
+  const line = topicsForSection(topic.section);
+  const next = line[line.findIndex((t) => t.id === topic.id) + 1];
   const deck = topic.deck ? DECKS.find((d) => d.id === topic.deck) : undefined;
   const labs = LABS.filter((l) => topic.labs?.includes(l.id));
 
@@ -42,12 +45,20 @@ export default function TopicScreen() {
       }
     >
       <Stack.Screen options={{ title: topic.title }} />
-      <Txt variant="title2" accessibilityRole="header">
-        {topic.title}
-      </Txt>
-      <Txt variant="callout" tone="secondary" style={{ marginTop: -space.xs }}>
-        {topic.summary}
-      </Txt>
+      <View style={{ margin: -GUTTER, marginBottom: 0, padding: space.lg, paddingBottom: space.lg, backgroundColor: color, gap: space.sm }}>
+        <View style={{ gap: 4 }}>
+          <Txt variant="title1" color={ink} accessibilityRole="header">
+            {topic.title}
+          </Txt>
+          <Txt variant="callout" color={ink}>
+            {topic.summary}
+          </Txt>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+          <Done ok={!!data?.ridden} label={data?.ridden ? 'Lesson done' : 'Lesson not done yet'} ink={ink} />
+          <Done ok={(best ?? 0) >= 0.8} label={best === undefined ? 'Quick check not taken' : `Quick check ${Math.round(best * 100)}%`} ink={ink} />
+        </View>
+      </View>
 
       <SectionHeader title="Key points" />
       <View>
@@ -72,6 +83,25 @@ export default function TopicScreen() {
         })}
       </View>
 
+      {next && (
+        <Pressy
+          onPress={() => router.replace({ pathname: '/topic/[id]', params: { id: next.id } })}
+          haptic="light"
+          pressScale={0.99}
+          accessibilityLabel={`Next stop, ${next.title}`}
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, minHeight: 60, paddingHorizontal: space.md, borderRadius: radius.md + 2, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, backgroundColor: colors.surface }}
+        >
+          <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 5, borderColor: color, backgroundColor: colors.background }} />
+          <View style={{ flex: 1 }}>
+            <Txt variant="footnote" tone="secondary">
+              Next stop
+            </Txt>
+            <Txt variant="headline">{next.title}</Txt>
+          </View>
+          <Icon name="arrowRight" size={20} color={colors.accent} />
+        </Pressy>
+      )}
+
       {(deck || labs.length > 0) && (
         <>
           <SectionHeader title="Practice more" />
@@ -91,5 +121,16 @@ export default function TopicScreen() {
         </>
       )}
     </Screen>
+  );
+}
+
+function Done({ ok, label, ink }: { ok: boolean; label: string; ink: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 3, borderColor: ink, alignItems: 'center', justifyContent: 'center' }}>{ok && <Icon name="check" solid size={13} color={ink} />}</View>
+      <Txt variant="subhead" weight="700" color={ink}>
+        {label}
+      </Txt>
+    </View>
   );
 }

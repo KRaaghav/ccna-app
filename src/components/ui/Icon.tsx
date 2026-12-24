@@ -42,6 +42,7 @@ import InformationCircleO from 'react-native-heroicons/outline/InformationCircle
 import LightBulbO from 'react-native-heroicons/outline/LightBulbIcon';
 import ListBulletO from 'react-native-heroicons/outline/ListBulletIcon';
 import LockClosedO from 'react-native-heroicons/outline/LockClosedIcon';
+import MagnifyingGlassO from 'react-native-heroicons/outline/MagnifyingGlassIcon';
 import MapO from 'react-native-heroicons/outline/MapIcon';
 import MoonO from 'react-native-heroicons/outline/MoonIcon';
 import PaperAirplaneO from 'react-native-heroicons/outline/PaperAirplaneIcon';
@@ -102,6 +103,7 @@ import InformationCircleS from 'react-native-heroicons/solid/InformationCircleIc
 import LightBulbS from 'react-native-heroicons/solid/LightBulbIcon';
 import ListBulletS from 'react-native-heroicons/solid/ListBulletIcon';
 import LockClosedS from 'react-native-heroicons/solid/LockClosedIcon';
+import MagnifyingGlassS from 'react-native-heroicons/solid/MagnifyingGlassIcon';
 import MapS from 'react-native-heroicons/solid/MapIcon';
 import MoonS from 'react-native-heroicons/solid/MoonIcon';
 import PaperAirplaneS from 'react-native-heroicons/solid/PaperAirplaneIcon';
@@ -177,6 +179,7 @@ const ICONS = {
   cards: [RectangleStackO, RectangleStackS],
   server: [ServerStackO, ServerStackS],
   shield: [ShieldCheckO, ShieldCheckS],
+  search: [MagnifyingGlassO, MagnifyingGlassS],
   sparkles: [SparklesO, SparklesS],
   grid: [Squares2X2O, Squares2X2S],
   star: [StarO, StarS],
