@@ -207,6 +207,7 @@ describe('badges and plan', () => {
       subnetsSolved: 100,
       cardsLearned: 0,
       labsCompleted: 0,
+      ticketsFixed: 0,
       mastery: { ...zeroMastery, 3: 0.9 },
       dailyChallenges: 0,
       studyMinutes: 0,

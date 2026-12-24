@@ -21,8 +21,9 @@ import { useFocusLoad } from '../../hooks/useLoad';
 import { useSettings } from '../../hooks/useSettings';
 import { BADGES } from '../../lib/badges';
 import { SWEEP_BONUS_XP } from '../../lib/daily';
-import { checkNewBadges, checkNewGear, getAllPaused, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getMastery, getSummary, getWeeklyPass } from '../../lib/db';
+import { checkNewBadges, checkNewGear, getAllPaused, getAnswerHistory, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getMastery, getSummary, getWeeklyPass } from '../../lib/db';
 import { weakestTopics } from '../../lib/quizBuilder';
+import { dueReviews } from '../../lib/review';
 import { levelInfo } from '../../lib/scoring';
 import { sortCards } from '../../lib/srs';
 import { dayKey, daysBetween } from '../../lib/streak';
@@ -72,7 +73,7 @@ export default function Home() {
     const frozen = new Set(log.filter((d) => d.frozen).map((d) => d.day));
     // Covers sessions that don't end on the results screen (flashcards, subnets, labs).
     if (settings.onboarded) await check();
-    return { summary, dueCards, nextTopic, active, frozen, daily, quick, pass, paused };
+    return { summary, dueCards, nextTopic, active, frozen, daily, quick, pass, paused, dueQuestions: dueReviews(await getAnswerHistory(db)).length };
   });
 
   if (!settings.onboarded) return <Redirect href="/onboarding" />;
@@ -95,7 +96,9 @@ export default function Home() {
 
   const next: NextStep = !dailyDone
     ? { icon: 'bolt', title: 'Daily challenge', reason: '5 questions and a subnet problem, +50 XP', go: () => router.push({ pathname: '/quiz', params: { mode: 'daily', ...(data.paused?.params.mode === 'daily' ? { resume: '1' } : {}) } }) }
-    : data.dueCards >= 10
+    : data.dueQuestions >= 5
+      ? { icon: 'refresh', title: 'Smart Review', reason: `${data.dueQuestions} questions you missed are ready to try again`, go: () => router.push({ pathname: '/quiz', params: { mode: 'smart' } }) }
+      : data.dueCards >= 10
       ? { icon: 'cards', title: `${data.dueCards} flashcards to review`, reason: 'Reviewing on time locks them into memory', go: () => router.push('/flashcards') }
       : data.nextTopic
         ? {
@@ -104,7 +107,7 @@ export default function Home() {
             reason: `Next stop, ${SECTIONS.find((x) => x.id === data.nextTopic!.section)?.title} line`,
             go: () => router.push({ pathname: '/topic/[id]', params: { id: data.nextTopic!.id } }),
           }
-        : { icon: 'bolt', title: 'Weak-spot quiz', reason: 'Built from your most-missed questions', go: () => router.push({ pathname: '/quiz', params: { mode: 'weak' } }) };
+        : { icon: 'bolt', title: 'Smart Review', reason: 'Questions picked to raise your score', go: () => router.push({ pathname: '/quiz', params: { mode: 'smart' } }) };
 
   const goalLeft = Math.max(0, settings.dailyGoal - todayQs);
 

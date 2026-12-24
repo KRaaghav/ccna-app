@@ -3,6 +3,7 @@
 import { TOPICS_MAP } from '../data/blueprint';
 import cards from '../data/flashcards.json';
 import { LABS } from '../data/labs';
+import { TICKETS } from '../data/tickets';
 import { CHEATSHEET, PORTS } from '../data/reference';
 
 export type HitKind = 'topic' | 'command' | 'port' | 'card' | 'lab';
@@ -28,6 +29,7 @@ const entry = (h: Hit, extra = ''): Entry => ({ ...h, t: norm(h.title), b: norm(
 const INDEX: Entry[] = [
   ...TOPICS_MAP.map((t) => entry({ kind: 'topic', id: t.id, title: t.title, body: t.summary, section: t.section }, t.keyPoints.join(' '))),
   ...LABS.map((l) => entry({ kind: 'lab', id: l.id, title: l.title, body: l.summary })),
+  ...TICKETS.map((t) => entry({ kind: 'lab', id: t.id, title: t.title, body: t.summary }, t.ticket.says)),
   ...CHEATSHEET.map((c, i) => entry({ kind: 'command', id: `cmd${i}`, title: c.cmd, body: c.what }, c.topic)),
   ...PORTS.map((p) => entry({ kind: 'port', id: `port${p.port}`, title: p.name, body: `${p.transport} ${p.port}. ${p.use}` })),
   ...cards.map((c) => entry({ kind: 'card', id: c.id, title: c.front, body: c.back })),

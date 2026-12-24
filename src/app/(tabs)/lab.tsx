@@ -10,6 +10,7 @@ import Animated from 'react-native-reanimated';
 import { Cursor, LabUnits, Rack, Unit } from '../../components/Rack';
 import { Button, Icon, Pressy, Screen, Txt } from '../../components/ui';
 import { LABS } from '../../data/labs';
+import { TICKETS } from '../../data/tickets';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { getLabsDone, getRushBest, getSubnetStats } from '../../lib/db';
 import { enter, space, useTheme } from '../../theme';
@@ -21,7 +22,8 @@ export default function Labs() {
   const { colors } = useTheme();
   const { data } = useFocusLoad(async () => ({ subnet: await getSubnetStats(db), labs: await getLabsDone(db), rush: await getRushBest(db) }));
   const go = (kind: string) => router.push({ pathname: '/subnet', params: { kind } });
-  const labsDone = data?.labs.size ?? 0;
+  const labsDone = LABS.filter((l) => data?.labs.has(l.id)).length;
+  const fixed = TICKETS.filter((t) => data?.labs.has(t.id)).length;
   const nextId = data ? LABS.find((l) => !data.labs.has(l.id))?.id : undefined;
 
   return (
@@ -52,6 +54,31 @@ export default function Labs() {
                     best
                   </Txt>
                 ) : null}
+              </View>
+            </View>
+          </Unit>
+        </Pressy>
+        <Pressy onPress={() => router.push('/tickets')} haptic="medium" pressScale={0.985} sink={2} accessibilityLabel={`Repair tickets. Broken networks to fix. ${fixed} of ${TICKETS.length} fixed.`}>
+          <Unit color="#C40026">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm }}>
+              <Icon name="wrench" solid size={32} color="#FFFFFF" />
+              <View style={{ flex: 1 }}>
+                <Txt variant="title3" color="#FFFFFF">
+                  Repair tickets
+                </Txt>
+                <Txt variant="footnote" color="#FFE3E7">
+                  Broken networks. Find out why.
+                </Txt>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Txt variant="title3" color="#FFFFFF" style={{ fontVariant: ['tabular-nums'] }}>
+                  {TICKETS.length - fixed || 'Done'}
+                </Txt>
+                {fixed < TICKETS.length && (
+                  <Txt variant="footnote" color="#FFE3E7">
+                    open
+                  </Txt>
+                )}
               </View>
             </View>
           </Unit>

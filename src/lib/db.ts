@@ -1,12 +1,15 @@
 // All SQLite access lives here so screens never write SQL directly.
 
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { LABS } from '../data/labs';
 import { BUNDLED_QUESTIONS } from '../data/questions';
+import { TICKETS } from '../data/tickets';
 import { BadgeStats, earnedBadgeIds } from './badges';
 import { DailyChallenge, dailyChallenges, subnetDifficultyForDay, SWEEP_BONUS_XP, topicOfTheDay } from './daily';
 import { QuestionStat, dateSeed } from './quizBuilder';
 import { GearId, LockerStats, unlockedIds } from './locker';
 import { parsePaused, PausedQuiz, PausedSlot, slotFor } from './paused';
+import { PastAnswer } from './review';
 import { RIDE_XP } from './ride';
 import { levelInfo, topicMastery } from './scoring';
 import { currentStreak, dayKey, earnsFreeze, freezesToApply, longestStreak, MAX_FREEZES } from './streak';
@@ -259,6 +262,15 @@ export async function getQuestionStats(db: SQLiteDatabase): Promise<QuestionStat
     `SELECT question_id AS questionId, SUM(correct = 0) AS wrong, SUM(correct = 1) AS right
      FROM attempts GROUP BY question_id`,
   );
+}
+
+/** Every answer ever given, oldest first, with the study topic it belongs to. */
+export async function getAnswerHistory(db: SQLiteDatabase): Promise<(PastAnswer & { topic: number; subtopic: string })[]> {
+  const rows = await db.getAllAsync<{ questionId: string; correct: number; at: number; topic: number; subtopic: string }>(
+    `SELECT a.question_id AS questionId, a.correct, a.created_at AS at, q.topic, q.subtopic
+     FROM attempts a JOIN questions q ON q.id = a.question_id WHERE q.reported = 0 ORDER BY a.id`,
+  );
+  return rows.map((r) => ({ ...r, correct: r.correct === 1 }));
 }
 
 /** Records one answered question and its XP immediately (so quitting mid-quiz still counts). */
@@ -708,6 +720,7 @@ export async function resetProgress(db: SQLiteDatabase): Promise<void> {
 export async function getBadgeStats(db: SQLiteDatabase): Promise<BadgeStats> {
   const summary = await getSummary(db);
   const exams = await getSessions(db, 'exam', 500);
+  const benches = await getLabsDone(db);
   const log = await getDailyLog(db);
   const cards = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM card_state WHERE reps >= 2');
   return {
@@ -717,7 +730,8 @@ export async function getBadgeStats(db: SQLiteDatabase): Promise<BadgeStats> {
     longestStreak: summary.longest,
     subnetsSolved: (await getSubnetStats(db)).solved,
     cardsLearned: cards?.n ?? 0,
-    labsCompleted: (await getLabsDone(db)).size,
+    labsCompleted: LABS.filter((l) => benches.has(l.id)).length,
+    ticketsFixed: TICKETS.filter((t) => benches.has(t.id)).length,
     mastery: await getMastery(db),
     dailyChallenges: log.filter((d) => d.daily_done).length,
     studyMinutes: log.reduce((s, d) => s + d.study_minutes, 0),

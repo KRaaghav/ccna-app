@@ -2,6 +2,7 @@
 
 import type { IconName } from '../components/ui/Icon';
 import { LABS } from '../data/labs';
+import { TICKETS } from '../data/tickets';
 import { MASTERED } from './scoring';
 import { Topic, TOPIC_IDS, TOPICS } from './types';
 
@@ -13,6 +14,8 @@ export interface BadgeStats {
   subnetsSolved: number;
   cardsLearned: number;
   labsCompleted: number;
+  /** Repair tickets closed. */
+  ticketsFixed: number;
   mastery: Record<Topic, number>;
   dailyChallenges: number;
   studyMinutes: number;
@@ -48,6 +51,8 @@ export const BADGES: Badge[] = [
   { id: 'cards-200', title: 'Photographic', description: 'Learn 200 flashcards', icon: 'book', tier: 'silver', earned: (s) => s.cardsLearned >= 200 },
   { id: 'lab-1', title: 'Hands On', description: 'Complete a guided lab', icon: 'terminal', tier: 'bronze', earned: (s) => s.labsCompleted >= 1 },
   { id: 'lab-all', title: 'Lab Rat', description: 'Complete every guided lab', icon: 'wrench', tier: 'gold', earned: (s) => s.labsCompleted >= LABS.length },
+  { id: 'fix-1', title: 'First Responder', description: 'Close a repair ticket', icon: 'flag', tier: 'bronze', earned: (s) => s.ticketsFixed >= 1 },
+  { id: 'fix-all', title: 'Root Cause', description: 'Close every repair ticket', icon: 'shield', tier: 'gold', earned: (s) => s.ticketsFixed >= TICKETS.length },
   { id: 'daily-7', title: 'Daily Driver', description: 'Finish 7 daily quizzes', icon: 'calendar', tier: 'silver', earned: (s) => s.dailyChallenges >= 7 },
   { id: 'daily-sweep', title: 'Clean Sweep', description: 'Finish all 4 daily challenges in one day', icon: 'checkCircle', tier: 'gold', earned: (s) => s.dailySweeps >= 1 },
   { id: 'focus-300', title: 'Deep Focus', description: 'Log 5 hours of focus time', icon: 'clock', tier: 'silver', earned: (s) => s.studyMinutes >= 300 },

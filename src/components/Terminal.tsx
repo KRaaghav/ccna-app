@@ -4,13 +4,11 @@ import React, { useRef, useState } from 'react';
 import { ScrollView, ScrollViewInstance, Text, TextInput, TextInputInstance, View } from 'react-native';
 import { useHaptics } from '../hooks/useHaptics';
 import { IosSession } from '../lib/ios/cli';
+import { TermLine, termBlocks } from '../lib/termBlocks';
 import { fontFamilyMono, radius, space, useTheme } from '../theme';
 import { Pressy } from './ui';
 
-export interface TermLine {
-  text: string;
-  kind: 'input' | 'output';
-}
+export type { TermLine };
 
 function Key({ label, onPress, a11y }: { label: string; onPress: () => void; a11y: string }) {
   return (
@@ -90,21 +88,30 @@ export function Terminal({
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
         accessibilityLabel="Terminal output"
       >
-        {lines.map((l, i) => (
-          <Text
-            key={i}
-            selectable
-            maxFontSizeMultiplier={1.4}
-            style={{
-              fontFamily: fontFamilyMono,
-              fontSize: 13,
-              lineHeight: 18,
-              color: l.kind === 'input' ? colors.terminalInput : l.text.startsWith('%') ? colors.terminalError : colors.terminalText,
-            }}
-          >
-            {l.text || ' '}
-          </Text>
-        ))}
+        {termBlocks(lines).map((b, i) => {
+          const text = b.lines.map((l, j) => (
+            <Text
+              key={j}
+              selectable
+              maxFontSizeMultiplier={1.4}
+              style={{
+                fontFamily: fontFamilyMono,
+                fontSize: 13,
+                lineHeight: 18,
+                color: l.kind === 'input' ? colors.terminalInput : l.text.startsWith('%') ? colors.terminalError : colors.terminalText,
+              }}
+            >
+              {l.text || ' '}
+            </Text>
+          ));
+          return b.wide ? (
+            <ScrollView key={i} horizontal indicatorStyle="white" keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ flexDirection: 'column', paddingBottom: space.xs, paddingRight: space.md }}>
+              {text}
+            </ScrollView>
+          ) : (
+            <View key={i}>{text}</View>
+          );
+        })}
         <Pressy onPress={() => inputRef.current?.focus()} pressScale={1} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 32 }} accessibilityLabel="Focus command input">
           <Text numberOfLines={1} style={{ flexShrink: 0, fontFamily: fontFamilyMono, fontSize: 13, color: colors.terminalInput }}>{session.prompt()}</Text>
           <TextInput

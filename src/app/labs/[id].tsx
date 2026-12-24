@@ -10,10 +10,12 @@ import { Confetti } from '../../components/Confetti';
 import { LightStatusBar } from '../../components/LightStatusBar';
 import { Mascot } from '../../components/Mascot';
 import { DeviceTabs, Rack, Unit } from '../../components/Rack';
+import { TicketTop } from '../../components/TicketTop';
 import { TermLine, Terminal } from '../../components/Terminal';
 import { Topology } from '../../components/Topology';
 import { Button, Icon, Screen, Txt } from '../../components/ui';
 import { LABS } from '../../data/labs';
+import { benchById, isTicket, TICKETS } from '../../data/tickets';
 import { useHaptics } from '../../hooks/useHaptics';
 import { useSettings } from '../../hooks/useSettings';
 import { aiConfigured, aiErrorMessage, labHint } from '../../lib/ai';
@@ -26,7 +28,7 @@ import { XP } from '../../lib/scoring';
 import { font, space, useTheme } from '../../theme';
 
 function boot(labId: string): Record<string, IosSession> {
-  const lab = LABS.find((l) => l.id === labId)!;
+  const lab = benchById(labId)!;
   const out: Record<string, IosSession> = {};
   for (const dev of lab.devices) {
     const s = new IosSession({ kind: dev.kind, hostname: dev.name, connected: dev.connected });
@@ -45,7 +47,8 @@ export default function LabScreen() {
 }
 
 function LabBench({ id }: { id: string }) {
-  const lab = LABS.find((l) => l.id === id);
+  const lab = benchById(id);
+  const ticket = lab && isTicket(lab) ? lab.ticket : undefined;
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const { settings } = useSettings();
@@ -111,13 +114,21 @@ function LabBench({ id }: { id: string }) {
   const welcome: TermLine[] = [{ text: `Connected to ${active}. Type "enable" to begin.`, kind: 'output' }];
 
   const nextTask = results.indexOf(false);
-  const nextLab = LABS.find((l) => l.id !== lab.id && !finished.has(l.id));
+  const nextLab = (ticket ? TICKETS : LABS).find((l) => l.id !== lab.id && !finished.has(l.id));
 
   return (
     <Screen keyboard background={colors.rack}>
       <LightStatusBar />
       <Stack.Screen options={{ title: lab.title, headerStyle: { backgroundColor: colors.rack }, headerTintColor: colors.onRack, headerTitleStyle: { color: colors.onRack, fontFamily: font.black } }} />
       <Topology topology={lab.topology} up={allDone} devices={deviceNames} active={active} onPick={setActive} />
+      {ticket && (
+        <View style={{ borderRadius: 6, overflow: 'hidden', backgroundColor: colors.plate }}>
+          <TicketTop n={TICKETS.findIndex((t) => t.id === lab.id) + 1} from={ticket.from} closed={allDone} />
+          <Txt variant="headline" color={colors.plateInk} style={{ padding: space.md }}>
+            “{ticket.says}”
+          </Txt>
+        </View>
+      )}
       <Txt variant="body" color={colors.onRack}>
         {lab.scenario}
       </Txt>
@@ -127,7 +138,7 @@ function LabBench({ id }: { id: string }) {
           <View style={{ paddingVertical: space.sm, gap: space.xs }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Txt variant="title3" color={colors.plateInk} accessibilityRole="header" style={{ flex: 1 }}>
-                Tasks
+                {ticket ? 'Is it fixed?' : 'Tasks'}
               </Txt>
               <Txt variant="headline" color={colors.plateInk} style={{ fontVariant: ['tabular-nums'] }}>
                 {doneCount} of {lab.tasks.length}
@@ -160,7 +171,7 @@ function LabBench({ id }: { id: string }) {
             <Animated.View key={doneCount} entering={doneCount ? FadeInDown.duration(260) : undefined} accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <Icon name={allDone ? 'checkCircle' : 'flag'} solid size={22} color={allDone ? '#4FE09B' : colors.cta} />
               <Txt variant="callout" weight="700" color="#FFFFFF" style={{ flex: 1 }}>
-                {allDone ? 'All tasks done' : lab.tasks[nextTask]?.text}
+                {allDone ? (ticket ? 'Fixed' : 'All tasks done') : ticket ? 'Look around with show commands, then fix it' : lab.tasks[nextTask]?.text}
               </Txt>
             </Animated.View>
             <View style={{ marginHorizontal: -10 }}>
@@ -215,7 +226,7 @@ function LabBench({ id }: { id: string }) {
           size="md"
           kind="secondary"
           icon="refresh"
-          title="Reset lab"
+          title={ticket ? 'Start over' : 'Reset lab'}
           onPress={() => {
             setResetKey((k) => k + 1);
             setLines({});
@@ -232,8 +243,18 @@ function LabBench({ id }: { id: string }) {
             <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg }}>
               <Mascot size={130} mood="cheer" />
               <Txt variant="largeTitle" color={colors.onRack} center accessibilityRole="header">
-                {onlineLine(deviceNames)}
+                {ticket ? 'Ticket closed' : onlineLine(deviceNames)}
               </Txt>
+              {ticket && (
+                <View style={{ alignSelf: 'stretch', borderRadius: 6, padding: space.md, gap: 4, backgroundColor: colors.plate }}>
+                  <Txt variant="headline" color={colors.plateInk}>
+                    What was wrong
+                  </Txt>
+                  <Txt variant="callout" color={colors.plateInk}>
+                    {ticket.cause}
+                  </Txt>
+                </View>
+              )}
               <View style={{ alignSelf: 'stretch' }}>
                 <Topology topology={lab.topology} up />
               </View>
@@ -251,7 +272,7 @@ function LabBench({ id }: { id: string }) {
                   }}
                 />
               )}
-              <Button kind={nextLab ? 'secondary' : 'primary'} title="Look at what I built" onPress={() => setWon(null)} />
+              <Button kind={nextLab ? 'secondary' : 'primary'} title={ticket ? 'Look at the fix' : 'Look at what I built'} onPress={() => setWon(null)} />
             </View>
           </SafeAreaView>
           <Confetti />

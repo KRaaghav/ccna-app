@@ -61,6 +61,7 @@ const TITLES: Record<string, string> = {
   'port-rush': 'Port Rush',
   locker: 'Pip’s Locker',
   search: 'Search',
+  tickets: 'Repair tickets',
 };
 
 function Shell() {

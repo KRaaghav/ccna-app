@@ -54,6 +54,7 @@ export type QuizMode =
   | 'mistakes'
   | 'bookmarks'
   | 'weak'
+  | 'smart'
   | 'daily'
   | 'placement';
 

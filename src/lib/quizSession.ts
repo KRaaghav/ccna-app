@@ -3,8 +3,9 @@
 
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { topicById } from '../data/blueprint';
-import { getBookmarkIds, getMastery, getMistakeIds, getQuestions, getQuestionStats } from './db';
+import { getAnswerHistory, getBookmarkIds, getMastery, getMistakeIds, getQuestions, getQuestionStats } from './db';
 import { buildDailyChallenge, buildWeakQuiz, buildWeightedQuiz, pickQuestions } from './quizBuilder';
+import { buildSmartReview, dueReviews, topicStrengths } from './review';
 import { dayKey } from './streak';
 import { PausedQuiz } from './paused';
 import { Question, QuizMode, Topic, TOPICS } from './types';
@@ -33,6 +34,7 @@ export const MODE_TITLES: Record<QuizMode, string> = {
   mistakes: 'Review Mistakes',
   bookmarks: 'Bookmarked',
   weak: 'Weak Spots',
+  smart: 'Smart Review',
   daily: 'Daily Challenge',
   placement: 'Placement Quiz',
 };
@@ -68,6 +70,10 @@ export async function loadQuiz(db: SQLiteDatabase, p: QuizParams): Promise<Quest
       return getQuestions(db, { ids: await getBookmarkIds(db) });
     case 'weak':
       return buildWeakQuiz(await getQuestions(db), await getQuestionStats(db), await getMastery(db), count);
+    case 'smart': {
+      const history = await getAnswerHistory(db);
+      return buildSmartReview(await getQuestions(db), dueReviews(history), topicStrengths(history), new Set(history.map((h) => h.questionId)));
+    }
     case 'daily':
       return buildDailyChallenge(await getQuestions(db), dayKey());
   }

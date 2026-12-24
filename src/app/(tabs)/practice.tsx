@@ -17,15 +17,17 @@ import {
   Txt,
 } from '../../components/ui';
 import { Departures } from '../../components/Departures';
+import { Mascot } from '../../components/Mascot';
 import { ResumeCard } from '../../components/ResumeCard';
 import { SignTile } from '../../components/SignTile';
 import { SECTIONS, topicsForSection } from '../../data/blueprint';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { aiConfigured } from '../../lib/ai';
-import { getBestByRef, getBookmarkIds, getMastery, getMistakeIds, getPaused, getSessions, questionCounts } from '../../lib/db';
+import { getAnswerHistory, getBestByRef, getBookmarkIds, getMastery, getMistakeIds, getPaused, getSessions, questionCounts } from '../../lib/db';
 import { EXAM, SECTION_EXAM } from '../../lib/quizSession';
+import { dueReviews, SMART } from '../../lib/review';
 import { QuizMode } from '../../lib/types';
-import { enter, space, useTheme } from '../../theme';
+import { enter, GUTTER, space, useTheme } from '../../theme';
 
 const start = (mode: QuizMode, extra: Record<string, string> = {}) => router.push({ pathname: '/quiz', params: { mode, ...extra } });
 
@@ -34,7 +36,7 @@ export default function Study() {
   const { colors } = useTheme();
   const [mixedCount, setMixedCount] = useState(10);
   const { data, reload } = useFocusLoad(async () => {
-    const [counts, mastery, mistakes, bookmarks, quick, mocks, pausedExam] = await Promise.all([
+    const [counts, mastery, mistakes, bookmarks, quick, mocks, pausedExam, history] = await Promise.all([
       questionCounts(db),
       getMastery(db),
       getMistakeIds(db),
@@ -42,8 +44,9 @@ export default function Study() {
       getBestByRef(db, 'quick'),
       getSessions(db, 'exam', 1),
       getPaused(db, 'exam'),
+      getAnswerHistory(db),
     ]);
-    return { counts, mastery, mistakes: mistakes.length, bookmarks: bookmarks.length, quick, lastMock: mocks[0], pausedExam };
+    return { counts, mastery, mistakes: mistakes.length, bookmarks: bookmarks.length, quick, lastMock: mocks[0], pausedExam, due: dueReviews(history).length };
   });
 
   if (!data) {
@@ -75,6 +78,23 @@ export default function Study() {
           };
         })}
       />
+
+      <Animated.View entering={enter(1)} style={{ marginHorizontal: -GUTTER, backgroundColor: colors.cta, padding: space.lg, gap: space.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="title1" color={colors.onCta}>
+              Smart Review
+            </Txt>
+            <Txt variant="callout" color={colors.onCta}>
+              {data.due
+                ? `${Math.min(data.due, SMART.maxReviews)} you missed before, then your weakest topics.`
+                : `${SMART.size} questions from the topics that would raise your score most.`}
+            </Txt>
+          </View>
+          <Mascot size={84} mood="thinking" />
+        </View>
+        <Button kind="secondary" title="Start Smart Review" icon="play" onPress={() => start('smart')} />
+      </Animated.View>
 
       <SectionHeader title="Mixed quiz" />
       <Animated.View entering={enter(1)} style={{ gap: space.sm }}>

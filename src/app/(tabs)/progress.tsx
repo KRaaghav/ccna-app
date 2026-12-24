@@ -18,13 +18,15 @@ import {
   Txt,
 } from '../../components/ui';
 import { MasteryLines, NumbersLog, ReadinessLine, StudyCalendar } from '../../components/ProgressParts';
+import { StrengthMap } from '../../components/StrengthMap';
 import { SECTIONS } from '../../data/blueprint';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { calendarWeeks } from '../../lib/calendar';
 import { dayKey } from '../../lib/streak';
 import { BADGES } from '../../lib/badges';
-import { getAccuracyByDay, getBadgeStats, getDailyLog, getMastery, getMeta, getSessions, getSummary, getTopicAccuracy } from '../../lib/db';
+import { getAccuracyByDay, getAnswerHistory, getBadgeStats, getDailyLog, getMastery, getMeta, getSessions, getSummary, getTopicAccuracy } from '../../lib/db';
 import { MODE_TITLES } from '../../lib/quizSession';
+import { topicStrengths } from '../../lib/review';
 import { PASS_PERCENT, readinessScore } from '../../lib/scoring';
 import { enter, GUTTER, space, topicColor, useTheme } from '../../theme';
 
@@ -32,7 +34,7 @@ export default function Progress() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const { data } = useFocusLoad(async () => {
-    const [mastery, summary, accuracy, byDay, exams, recent, badgeStats, badges, log] = await Promise.all([
+    const [mastery, summary, accuracy, byDay, exams, recent, badgeStats, badges, log, history] = await Promise.all([
       getMastery(db),
       getSummary(db),
       getTopicAccuracy(db),
@@ -42,8 +44,9 @@ export default function Progress() {
       getBadgeStats(db),
       getMeta(db, 'badges'),
       getDailyLog(db),
+      getAnswerHistory(db),
     ]);
-    return { mastery, summary, accuracy, byDay, exams, recent, badgeStats, calendar: calendarWeeks(dayKey(), log, 15), badgeIds: JSON.parse(badges ?? '[]') as string[] };
+    return { mastery, summary, accuracy, byDay, exams, recent, badgeStats, strengths: topicStrengths(history), calendar: calendarWeeks(dayKey(), log, 15), badgeIds: JSON.parse(badges ?? '[]') as string[] };
   });
 
   if (!data) {
@@ -87,6 +90,9 @@ export default function Progress() {
           rows={weakest.map((s) => ({ id: s.id, title: s.title, mastery: Math.round(data.mastery[s.id] * 100), color: topicColor(colors, s.id) }))}
         />
       </Animated.View>
+
+      <SectionHeader title="Topic by topic" />
+      <StrengthMap strengths={data.strengths} />
 
       <SectionHeader title="Your numbers" />
       <NumbersLog

@@ -44,10 +44,13 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - **Lesson ride** (`ride/[id]`): key points one at a time in the dark, with bank questions at the stations. Finishing a ride earns XP; only the quick check marks a stop as passed.
 - **Labs:** the rack, with Port Rush mounted on top.
 - **A lab** (`labs/[id]`): a blueprint of the network over a rack holding the task list and the console. The next task sits right above the prompt. Tap a device on the blueprint to open its console. When every task passes, the links turn green, traffic flows and the devices come online.
+- **Repair tickets** (`tickets`): complaints on paper tickets with a red strip, green once fixed. A ticket describes symptoms only. The bench never hints at the cause until you ask, and it explains the fault once it's closed.
+- **Terminal:** wide tables scroll sideways. Never wrap a table, because the columns stop lining up.
+- **Smart Review:** a yellow band on Study. Home suggests it when five or more missed questions are due.
 - **Subnet trainer:** its own keypad, the address split into network and host bits (only when asked), and a picture of the block after each answer. VLSM answers show the range carved up to scale.
 - **Intro:** the map draws itself, you plug SSH into its port, then light your flame. The steps are stops on a line.
 - **Cards:** decks are stacks of cards, taller when more are due.
-- **Progress:** readiness as a train heading for the pass mark, and a study calendar in flame colors.
+- **Progress:** readiness as a train heading for the pass mark, and a study calendar in flame colors. The strength map has one bar per topic, and tapping a bar names it.
 - **Pip's locker:** gear is unlocked only by studying. Nothing can be bought.
 
 ## Motion and feedback
