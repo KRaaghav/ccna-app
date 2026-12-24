@@ -18,6 +18,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LightStatusBar } from '../components/LightStatusBar';
 import { MascotSays } from '../components/Mascot';
 import { Button, IconButton, Segmented, Txt } from '../components/ui';
 import { useHaptics } from '../hooks/useHaptics';
@@ -204,6 +205,7 @@ export default function Zen() {
     <View style={{ flex: 1, backgroundColor: NIGHT }}>
       <Stack.Screen options={{ headerShown: false }} />
       <SafeAreaView style={{ flex: 1 }}>
+        <LightStatusBar />
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm }}>
           <IconButton icon="close" label="Close zen break" color={MIST} onPress={goBack} />
           <Txt variant="headline" color={MIST} center style={{ flex: 1 }}>

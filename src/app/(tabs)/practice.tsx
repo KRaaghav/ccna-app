@@ -20,6 +20,7 @@ import { Departures } from '../../components/Departures';
 import { SignTile } from '../../components/SignTile';
 import { SECTIONS, topicsForSection } from '../../data/blueprint';
 import { useFocusLoad } from '../../hooks/useLoad';
+import { aiConfigured } from '../../lib/ai';
 import { getBestByRef, getBookmarkIds, getMastery, getMistakeIds, getSessions, questionCounts } from '../../lib/db';
 import { EXAM, SECTION_EXAM } from '../../lib/quizSession';
 import { QuizMode } from '../../lib/types';
@@ -92,7 +93,11 @@ export default function Study() {
         <SignTile icon="bolt" title="Weak spots" body="Lowest topics first" color={colors.topics[3]} onPress={() => start('weak')} />
         <SignTile icon="refresh" title="Mistakes" body={data.mistakes ? 'To get right' : 'Nothing to review'} count={data.mistakes} color={colors.topics[1]} onPress={() => start('mistakes', { count: '25' })} />
         <SignTile icon="bookmark" title="Bookmarks" body={data.bookmarks ? 'Saved by you' : 'None saved yet'} count={data.bookmarks} color={colors.topics[0]} onPress={() => start('bookmarks')} />
-        <SignTile icon="sparkles" title="AI practice" body="Fresh questions" color={colors.topics[4]} onPress={() => router.push('/ai-practice')} />
+        {aiConfigured() ? (
+          <SignTile icon="sparkles" title="AI practice" body="Fresh questions" color={colors.topics[4]} onPress={() => router.push('/ai-practice')} />
+        ) : (
+          <SignTile icon="chat" title="Quiz with Pip" body="One at a time, in chat" color={colors.topics[4]} onPress={() => router.push({ pathname: '/tutor', params: { q: 'Quiz me' } })} />
+        )}
       </Animated.View>
 
       <SectionHeader title="Exam simulation" />

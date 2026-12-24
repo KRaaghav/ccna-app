@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TextInput, View } from 'react-native';
 import { showAlert } from '../lib/alert';
 import Animated, { FadeIn, FadeInDown, SlideInRight, ZoomIn } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Mascot } from '../components/Mascot';
 import { AnswerFeedback } from '../components/quiz/AnswerFeedback';
 import { QuizLine } from '../components/quiz/QuizLine';
@@ -31,6 +31,7 @@ export default function QuizScreen() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const haptics = useHaptics();
+  const insets = useSafeAreaInsets();
 
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -246,7 +247,7 @@ export default function QuizScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom']}>
       {header}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={100}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
         <View style={{ paddingHorizontal: GUTTER, paddingTop: space.xs, gap: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Txt variant="footnote" tone="secondary" weight="600" style={{ flex: 1 }}>

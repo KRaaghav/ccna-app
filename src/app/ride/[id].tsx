@@ -8,6 +8,7 @@ import { ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp, SlideInRight, useAnimatedStyle, useSharedValue, withSpring, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Confetti } from '../../components/Confetti';
+import { LightStatusBar } from '../../components/LightStatusBar';
 import { Mascot } from '../../components/Mascot';
 import { QuestionView } from '../../components/quiz/QuestionView';
 import { Button, IconButton, SkeletonScreen, Txt } from '../../components/ui';
@@ -133,6 +134,7 @@ export default function Ride() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: page }}>
+      {page === colors.hero && <LightStatusBar />}
       <Stack.Screen options={{ headerShown: false, title: topic.title }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingLeft: space.xs, paddingRight: GUTTER, paddingTop: space.xs }}>
         <IconButton icon="close" solid label="Leave the lesson" color={ink} onPress={goBack} />

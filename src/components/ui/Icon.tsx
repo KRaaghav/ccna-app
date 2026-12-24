@@ -5,6 +5,7 @@ import React from 'react';
 import AcademicCapO from 'react-native-heroicons/outline/AcademicCapIcon';
 import ArrowDownTrayO from 'react-native-heroicons/outline/ArrowDownTrayIcon';
 import ArrowPathO from 'react-native-heroicons/outline/ArrowPathIcon';
+import BackspaceO from 'react-native-heroicons/outline/BackspaceIcon';
 import ArrowRightO from 'react-native-heroicons/outline/ArrowRightIcon';
 import ArrowsRightLeftO from 'react-native-heroicons/outline/ArrowsRightLeftIcon';
 import ArrowUpTrayO from 'react-native-heroicons/outline/ArrowUpTrayIcon';
@@ -64,6 +65,7 @@ import XMarkO from 'react-native-heroicons/outline/XMarkIcon';
 import AcademicCapS from 'react-native-heroicons/solid/AcademicCapIcon';
 import ArrowDownTrayS from 'react-native-heroicons/solid/ArrowDownTrayIcon';
 import ArrowPathS from 'react-native-heroicons/solid/ArrowPathIcon';
+import BackspaceS from 'react-native-heroicons/solid/BackspaceIcon';
 import ArrowRightS from 'react-native-heroicons/solid/ArrowRightIcon';
 import ArrowsRightLeftS from 'react-native-heroicons/solid/ArrowsRightLeftIcon';
 import ArrowUpTrayS from 'react-native-heroicons/solid/ArrowUpTrayIcon';
@@ -128,6 +130,7 @@ const ICONS = {
   academic: [AcademicCapO, AcademicCapS],
   download: [ArrowDownTrayO, ArrowDownTrayS],
   refresh: [ArrowPathO, ArrowPathS],
+  backspace: [BackspaceO, BackspaceS],
   arrowRight: [ArrowRightO, ArrowRightS],
   swap: [ArrowsRightLeftO, ArrowsRightLeftS],
   upload: [ArrowUpTrayO, ArrowUpTrayS],

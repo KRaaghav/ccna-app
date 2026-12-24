@@ -106,7 +106,7 @@ export function Terminal({
           </Text>
         ))}
         <Pressy onPress={() => inputRef.current?.focus()} pressScale={1} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 32 }} accessibilityLabel="Focus command input">
-          <Text style={{ fontFamily: fontFamilyMono, fontSize: 13, color: colors.terminalInput }}>{session.prompt()}</Text>
+          <Text numberOfLines={1} style={{ flexShrink: 0, fontFamily: fontFamilyMono, fontSize: 13, color: colors.terminalInput }}>{session.prompt()}</Text>
           <TextInput
             ref={inputRef}
             value={input}
@@ -125,7 +125,7 @@ export function Terminal({
             returnKeyType="send"
             keyboardAppearance="dark"
             accessibilityLabel={`Command input. Prompt ${session.prompt()}`}
-            style={{ flex: 1, fontFamily: fontFamilyMono, fontSize: 13, color: colors.terminalInput, padding: 0, margin: 0, minHeight: 28 }}
+            style={{ flex: 1, minWidth: 0, fontFamily: fontFamilyMono, fontSize: 13, color: colors.terminalInput, padding: 0, margin: 0, minHeight: 28 }}
           />
         </Pressy>
       </ScrollView>

@@ -1,4 +1,4 @@
-// Swipe review: right = "Know it", left = "Still learning", tap to flip.
+// Swipe review: right = "Know it", left = "Not yet", tap to flip.
 // The buttons do the same and show when the card will come back (Anki-style).
 
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -14,13 +14,11 @@ import { DECKS } from '../data/decks';
 import flashcards from '../data/flashcards.json';
 import { useHaptics } from '../hooks/useHaptics';
 import { getCardStates, saveCardState } from '../lib/db';
-import { shuffle } from '../lib/random';
 import { XP } from '../lib/scoring';
-import { intervalLabel, isDue, newCardState, QUALITY, review } from '../lib/srs';
+import { intervalLabel, newCardState, pickSession, QUALITY, review, SESSION } from '../lib/srs';
 import { CardState, Flashcard, FlashDeck } from '../lib/types';
 import { radius, space, useTheme } from '../theme';
 
-const SESSION_MAX = 30;
 const SWIPE = 110;
 
 export default function FlashcardReview() {
@@ -41,8 +39,8 @@ export default function FlashcardReview() {
   useEffect(() => {
     getCardStates(db).then((s) => {
       setStates(s);
-      const due = (flashcards as Flashcard[]).filter((c) => (!deck || c.deck === deck) && isDue(s.get(c.id)));
-      const q = shuffle(due).slice(0, SESSION_MAX);
+      const cards = (flashcards as Flashcard[]).filter((c) => !deck || c.deck === deck);
+      const q = pickSession(cards, s, deck ? SESSION.freshInDeck : SESSION.fresh);
       setQueue(q);
       setTotal(q.length);
     });
@@ -76,12 +74,18 @@ export default function FlashcardReview() {
   }, [width]);
   // Slides the card off-screen, then grades it. Kept in a ref for the gesture handlers.
   const flingRef = useRef<(know: boolean) => void>(() => {});
+  const flying = useRef(false); // a fast double tap must not grade the next card too
   useEffect(() => {
     flingRef.current = (know: boolean) => {
+      if (flying.current) return;
+      flying.current = true;
       if (know) haptics.success();
       else haptics.tap();
       tx.set(withTiming((know ? 1 : -1) * widthRef.current * 1.3, { duration: 200 }));
-      setTimeout(() => gradeRef.current(know), 200);
+      setTimeout(() => {
+        flying.current = false;
+        gradeRef.current(know);
+      }, 200);
     };
   }, [haptics, tx]);
 
@@ -112,7 +116,7 @@ export default function FlashcardReview() {
   const knowStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, tx.get() / SWIPE)) }));
   const againStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, -tx.get() / SWIPE)) }));
 
-  const title = deck ? (DECKS.find((d) => d.id === deck)?.title ?? 'Flashcards') : 'Due cards';
+  const title = deck ? (DECKS.find((d) => d.id === deck)?.title ?? 'Flashcards') : 'Flashcards';
 
   if (!queue) {
     return (
@@ -168,7 +172,7 @@ export default function FlashcardReview() {
       scroll={false}
       footer={
         <View style={{ flexDirection: 'row', gap: space.xs }}>
-          <Button title={`Still learning, ${againLabel}`} kind="secondary" onPress={() => flingRef.current(false)} style={{ flex: 1 }} haptic="none" />
+          <Button title={`Not yet, ${againLabel}`} kind="secondary" onPress={() => flingRef.current(false)} style={{ flex: 1 }} haptic="none" />
           <Button title={`Know it, ${knowLabel}`} onPress={() => flingRef.current(true)} style={{ flex: 1 }} haptic="none" />
         </View>
       }
@@ -217,7 +221,7 @@ export default function FlashcardReview() {
           </Animated.View>
           <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: space.md, right: space.md, backgroundColor: colors.warningSoft, borderRadius: radius.sm, paddingHorizontal: space.xs, paddingVertical: 4 }, againStyle]}>
             <Txt variant="headline" tone="warning">
-              Still learning
+              Not yet
             </Txt>
           </Animated.View>
         </Animated.View>

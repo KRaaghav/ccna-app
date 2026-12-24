@@ -2,8 +2,8 @@
 // for tab screens (same position on every tab).
 
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GUTTER, space, useTheme } from '../../theme';
 import { Txt } from './Text';
 
@@ -18,6 +18,7 @@ export function Screen({
   keyboard = false,
   background,
   ink,
+  scrollRef,
 }: {
   children: React.ReactNode;
   /** Large title (tab screens). Stack screens use the navigation header instead. */
@@ -34,8 +35,10 @@ export function Screen({
   background?: string;
   /** Title color to go with it. */
   ink?: string;
+  scrollRef?: React.Ref<ScrollViewInstance>;
 }) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const header = title ? (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.xs, marginTop: space.xs }}>
       <View style={{ flex: 1 }}>
@@ -53,7 +56,7 @@ export function Screen({
   ) : null;
   const content = { padding: GUTTER, paddingBottom: space.xxxl * 2, gap: space.md };
   const body = scroll ? (
-    <ScrollView contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+    <ScrollView ref={scrollRef} contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
       {header}
       {children}
     </ScrollView>
@@ -74,7 +77,7 @@ export function Screen({
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: background ?? colors.background }} edges={tab ? ['top'] : ['bottom']}>
       {keyboard ? (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={tab ? 0 : 100}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={tab ? 0 : insets.top + 44}>
           {inner}
         </KeyboardAvoidingView>
       ) : (

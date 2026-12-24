@@ -26,22 +26,22 @@ export const DECK_ICONS: Record<FlashDeck, IconName> = {
 };
 
 /** A deck: a taller pile the more cards are due. */
-export function DeckTile({ id, title, due, learned, total, color, onPress }: { id: FlashDeck; title: string; due: number; learned: number; total: number; color: string; onPress: () => void }) {
+export function DeckTile({ id, title, due, fresh, learned, total, color, onPress }: { id: FlashDeck; title: string; due: number; fresh: number; learned: number; total: number; color: string; onPress: () => void }) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const layers = due === 0 ? 0 : due < 8 ? 1 : 2;
+  const layers = due + fresh === 0 ? 0 : due + fresh < 8 ? 1 : 2;
   const ink = inkOn(color);
   return (
-    <Pressy onPress={onPress} haptic="light" sink={3} accessibilityLabel={`${title}. ${due} due. ${learned} of ${total} learned.`} style={{ flexBasis: '46%', flexGrow: 1, maxWidth: '49%', paddingTop: 12, justifyContent: 'flex-start' }}>
+    <Pressy onPress={onPress} haptic="light" sink={3} accessibilityLabel={`${title}. ${due} due, ${fresh} new. ${learned} of ${total} learned.`} style={{ flexBasis: '46%', flexGrow: 1, maxWidth: '49%', paddingTop: 12, justifyContent: 'flex-start' }}>
       {Array.from({ length: layers }, (_, i) => (
         <View key={i} style={{ position: 'absolute', top: 12 - (i + 1) * 6, left: (i + 1) * 7, right: (i + 1) * 7, height: 40, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, zIndex: -i - 1 }} />
       ))}
       <View style={{ flex: 1, borderRadius: radius.md + 2, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border }}>
         <View style={{ height: 62, backgroundColor: color, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.sm }}>
           <Icon name={DECK_ICONS[id]} solid size={30} color={ink} />
-          {due > 0 ? (
+          {due + fresh > 0 ? (
             <Txt variant="headline" weight="800" color={ink} maxFontSizeMultiplier={1.2} style={{ fontVariant: ['tabular-nums'] }}>
-              {due} due
+              {due ? `${due} due` : `${fresh} new`}
             </Txt>
           ) : (
             <Icon name="check" solid size={24} color={ink} />

@@ -32,6 +32,8 @@ export const pathOf = (pts: Pt[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${p.x} $
 
 const lengths = (pts: Pt[]) => pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y));
 
+export const lineLength = (section: Topic) => lengths(LINES[section].points).reduce((a, b) => a + b, 0);
+
 /** The point a given distance along a polyline (clamped to its ends). */
 export function pointAt(pts: Pt[], distance: number): Pt {
   let left = Math.max(0, distance);

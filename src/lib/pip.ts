@@ -18,7 +18,8 @@ import flashcards from '../data/flashcards.json';
 import { BUNDLED_QUESTIONS } from '../data/questions';
 import { CHEATSHEET, PORTS } from '../data/reference';
 import { typoDistance } from './fuzzy';
-import { Rng, shuffle } from './random';
+import { dateSeed, mixChoices } from './quizBuilder';
+import { Rng, seeded, shuffle } from './random';
 import { Question } from './types';
 
 type Kind = 'point' | 'card' | 'explain' | 'command' | 'port';
@@ -216,11 +217,11 @@ export function newPipMemory(): PipMemory {
 
 const P = {
   intro: [
-    'Ooh, good one! 🌟',
-    'Beep boop, found it! 🤖',
+    'Ooh, good one!',
+    'Beep boop, found it!',
     'Okay, here’s the scoop:',
     'Love this question.',
-    'Let me light this up for you 💡',
+    'Let me light this up for you',
     'Got you!',
     'Here’s the short version:',
     'Ah, a classic!',
@@ -230,58 +231,58 @@ const P = {
   topicIntro: [
     'Here’s the gist of {t}:',
     'Okay, {t} in a nutshell:',
-    '{t}, coming right up! 🚀',
+    '{t}, coming right up!',
     'Let’s untangle {t} together:',
     'The key bits of {t}:',
   ],
   outro: [
-    'Want the full topic? Tap below. 📘',
+    'Want the full topic? Tap below.',
     'Tap below to open the topic and try its quick check.',
     'Say “more” for extra details, or “quiz me” to test yourself!',
-    'You’ve got this! 💪',
+    'You’ve got this!',
     'Try “simpler” if that was a lot.',
     '',
   ],
-  more: ['Ooh, curious! Here’s more:', 'Digging deeper… ⛏️', 'More goodies:', 'Here’s the next layer:'],
-  noMore: ['That’s everything I have on that one! Try the full topic for the deep dive. 📘', 'I’m all out of notes on that! Want me to quiz you instead?'],
-  simpler: ['Okay, super simple version:', 'In one breath:', 'Tiny version 🐣:', 'Simply put:'],
+  more: ['Ooh, curious! Here’s more:', 'Digging deeper… ⛏', 'More goodies:', 'Here’s the next layer:'],
+  noMore: ['That’s everything I have on that one! Try the full topic for the deep dive.', 'I’m all out of notes on that! Want me to quiz you instead?'],
+  simpler: ['Okay, super simple version:', 'In one breath:', 'Tiny version:', 'Simply put:'],
   fixes: ['(I read that as “{f}”, hope that’s right!)', '(Psst, I think you meant “{f}”.)', '(Fixed a typo for you: “{f}”.)'],
   hi: [
-    'Hi hi! 👋 I’m Pip. Ask me any CCNA thing, like “what is a VLAN?”',
-    'Hey there! 🤖 Ready to learn something cool? Ask me about a topic, a command or a port.',
-    'Hello, friend! What are we studying today? 📚',
+    'Hi hi! I’m Pip. Ask me any CCNA thing, like “what is a VLAN?”',
+    'Hey there! Ready to learn something cool? Ask me about a topic, a command or a port.',
+    'Hello, friend! What are we studying today?',
     '*happy beeps* Hi! Try “quiz me” or ask a question.',
   ],
-  howAreYou: ['Fully charged and happy to help! 🔋 What are we learning?', 'Beeping along nicely, thanks! How’s studying going?', 'I’m great! Even better when we learn stuff together. 🌟'],
-  thanks: ['Anytime! 💛', 'Happy to help! Keep going, you’re doing great. 💪', 'Yay! *happy beeps* 🤖', 'You’re welcome! Ask me anything else.'],
-  bye: ['Bye for now! Great work today. 👋', 'See you soon! Don’t forget your flashcards. 🃏', 'Catch you later, network wizard! 🧙'],
+  howAreYou: ['Fully charged and happy to help! What are we learning?', 'Beeping along nicely, thanks! How’s studying going?', 'I’m great! Even better when we learn stuff together.'],
+  thanks: ['Anytime!', 'Happy to help! Keep going, you’re doing great.', 'Yay! *happy beeps*', 'You’re welcome! Ask me anything else.'],
+  bye: ['Bye for now! Great work today.', 'See you soon! Don’t forget your flashcards. 🃏', 'Catch you later, network wizard!'],
   who: [
-    'I’m Pip, your little study robot! 🤖 I know everything in Uplink’s notes: topics, commands, ports and more. I can explain things, keep it simple, or quiz you.',
+    'I’m Pip, your little study robot! I know everything in Uplink’s notes: topics, commands, ports and more. I can explain things, keep it simple, or quiz you.',
   ],
   help: [
     'Here’s what I can do:\n• Explain a topic: “what is OSPF?”\n• Compare things: “TCP vs UDP”\n• Ports and commands: “what port is SSH?”\n• Quiz you: “quiz me on VLANs”\n• Follow-ups: “more” or “simpler”\nTypos are fine, I’ll figure it out!',
   ],
   stressed: [
-    'Hey, it’s okay. 💛 Studying is hard, and you’re already doing the work. Want to take a slow breath with me first?',
-    'Totally normal to feel that way. You don’t have to learn it all today. A tiny break can really help. 🌙',
-    'Deep breath. 🫧 One topic at a time is plenty. Want a calm break, then we’ll do one small thing together?',
+    'Hey, it’s okay. Studying is hard, and you’re already doing the work. Want to take a slow breath with me first?',
+    'Totally normal to feel that way. You don’t have to learn it all today. A tiny break can really help.',
+    'Deep breath. One topic at a time is plenty. Want a calm break, then we’ll do one small thing together?',
   ],
   joke: [
-    'Why did the router break up with the switch? It needed more space… address space. 😄',
-    'I’d tell you a UDP joke, but you might not get it. 📦',
-    'Why do network engineers love nature? Because of all the trees. Spanning trees. 🌳',
-    'There are 10 kinds of people: those who understand binary and those who don’t. 🤓',
-    'A TCP packet walks into a bar: “I’d like a beer.” Bartender: “You’d like a beer?” “Yes, a beer.” 🍺',
+    'Why did the router break up with the switch? It needed more space… address space.',
+    'I’d tell you a UDP joke, but you might not get it.',
+    'Why do network engineers love nature? Because of all the trees. Spanning trees.',
+    'There are 10 kinds of people: those who understand binary and those who don’t.',
+    'A TCP packet walks into a bar: “I’d like a beer.” Bartender: “You’d like a beer?” “Yes, a beer.”',
   ],
   unsure: [
-    'Hmm, my circuits are stumped on that one. 🤔',
+    'Hmm, my circuits are stumped on that one.',
     'Ooh, that one’s not in my notes!',
     '*confused beep* I’m not sure about that.',
     'I don’t want to guess on that one.',
   ],
-  right: ['Yes! 🎉 That’s right!', 'Nailed it! ⭐', 'Correct! *happy beeps* 🤖', 'You got it! 💪', 'Woohoo, right answer! 🥳'],
-  wrong: ['Not quite, but good try! 💛', 'Close! Let’s look at it together.', 'Oops, not this time. That’s how we learn! 🌱', 'Almost! Here’s the trick:'],
-  quizIntro: ['Pop quiz! 🎯', 'Quiz time! 🧠', 'Here’s one for you:', 'Let’s see what you know! ✨'],
+  right: ['Yes! That’s right!', 'Nailed it!', 'Correct! *happy beeps*', 'You got it!', 'Woohoo, right answer!'],
+  wrong: ['Not quite, but good try!', 'Close! Let’s look at it together.', 'Oops, not this time. That’s how we learn!', 'Almost! Here’s the trick:'],
+  quizIntro: ['Pop quiz!', 'Quiz time!', 'Here’s one for you:', 'Let’s see what you know!'],
 };
 
 /** Picks a phrase, avoiding ones used recently in this chat. */
@@ -320,10 +321,16 @@ function topicMatching(words: string[]): StudyTopic | undefined {
   return id ? TOPICS_MAP.find((t) => t.id === id) : undefined;
 }
 
+/** A question with its choices mixed the same way every time, so asking and grading agree. */
+export function quizQuestion(id?: string): Question | undefined {
+  const q = BUNDLED_QUESTIONS.find((x) => x.id === id);
+  return q && mixChoices(q, seeded(dateSeed(q.id)));
+}
+
 function askQuiz(words: string[], mem: PipMemory, rng: Rng): PipReply {
   const topic = words.length ? topicMatching(words) : mem.lastTopicId ? TOPICS_MAP.find((t) => t.id === mem.lastTopicId) : undefined;
   const pool = BUNDLED_QUESTIONS.filter((q) => q.type === 'single' && !q.exhibit && (!topic || (q.topic === topic.section && q.subtopic === topic.title)));
-  const q = shuffle(pool.length ? pool : BUNDLED_QUESTIONS.filter((x) => x.type === 'single' && !x.exhibit), rng)[0];
+  const q = quizQuestion(shuffle(pool.length ? pool : BUNDLED_QUESTIONS.filter((x) => x.type === 'single' && !x.exhibit), rng)[0].id)!;
   mem.quiz = { id: q.id, topicId: topic?.id };
   const letters = q.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join('\n');
   return {
@@ -352,7 +359,7 @@ function quizChoice(raw: string, q: Question): number | null {
 }
 
 function gradeQuiz(raw: string, mem: PipMemory, rng: Rng): PipReply | null {
-  const q = BUNDLED_QUESTIONS.find((x) => x.id === mem.quiz?.id);
+  const q = quizQuestion(mem.quiz?.id);
   if (!q) return null;
   const choice = quizChoice(raw, q);
   if (choice === null || choice >= q.options.length) return null;
@@ -360,7 +367,7 @@ function gradeQuiz(raw: string, mem: PipMemory, rng: Rng): PipReply | null {
   mem.quiz = undefined;
   const right = choice === q.answer;
   if (right) mem.quizRight += 1;
-  const streak = right && mem.quizRight >= 2 ? ` That’s ${mem.quizRight} in a row! 🔥` : '';
+  const streak = right && mem.quizRight >= 2 ? ` That’s ${mem.quizRight} in a row!` : '';
   if (!right) mem.quizRight = 0;
   return {
     text: `${pick(right ? P.right : P.wrong, mem, rng)}${streak}${right ? '' : `\n\nThe answer is ${String.fromCharCode(65 + (q.answer as number))}) ${q.options[q.answer as number]}.`}\n\n${q.explanation}`,
@@ -406,9 +413,9 @@ export function pipAnswer(question: string, mem: PipMemory = newPipMemory(), rng
     const graded = gradeQuiz(raw, mem, rng);
     if (graded) return graded;
     if (/^(skip|idk|i don'?t know|pass|no idea|give up)\b/.test(raw)) {
-      const q = BUNDLED_QUESTIONS.find((x) => x.id === mem.quiz?.id);
+      const q = quizQuestion(mem.quiz?.id);
       mem.quiz = undefined;
-      if (q) return { text: `No worries! 💛 It’s ${String.fromCharCode(65 + (q.answer as number))}) ${q.options[q.answer as number]}.\n\n${q.explanation}`, chips: ['Another one!'], mood: 'calm' };
+      if (q) return { text: `No worries! It’s ${String.fromCharCode(65 + (q.answer as number))}) ${q.options[q.answer as number]}.\n\n${q.explanation}`, chips: ['Another one!'], mood: 'calm' };
     }
     mem.quiz = undefined;
   }
@@ -437,7 +444,7 @@ export function pipAnswer(question: string, mem: PipMemory = newPipMemory(), rng
 
   // Follow-ups reuse what we were just talking about.
   if ((RE.more.test(raw) && short) || /^explain more/.test(raw)) {
-    if (!mem.lastWords) return { text: 'More about what? Ask me a topic first! 😊', mood: 'thinking' };
+    if (!mem.lastWords) return { text: 'More about what? Ask me a topic first!', mood: 'thinking' };
     const facts = freshFacts(rank(mem.lastWords, 20), mem, 3);
     if (!facts.length) return { text: pick(P.noMore, mem, rng), topicId: mem.lastTopicId, chips: ['Quiz me'], mood: 'calm' };
     return { text: `${pick(P.more, mem, rng)}\n\n${facts.map((f) => `• ${f}`).join('\n')}`, topicId: mem.lastTopicId, chips: ['More', 'Quiz me on this'], mood: 'happy' };

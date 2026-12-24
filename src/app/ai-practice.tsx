@@ -67,7 +67,7 @@ export default function AiPractice() {
       <SectionHeader title="Section" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
         {TOPIC_IDS.map((t) => (
-          <Chip key={t} label={`${TOPICS[t].short}${weak.includes(t) ? ' · weak' : ''}`} icon={weak.includes(t) ? 'bolt' : undefined} selected={topic === t} onPress={() => setTopic(t)} />
+          <Chip key={t} label={`${TOPICS[t].short}${weak.includes(t) ? ' (weak)' : ''}`} icon={weak.includes(t) ? 'bolt' : undefined} selected={topic === t} onPress={() => setTopic(t)} />
         ))}
       </View>
       {error && (

@@ -1,6 +1,7 @@
 // Labs tab: a rack of gear. Guided labs are devices to bring online; the
 // simulator, subnet trainer and toolbox are mounted below them.
 
+import { LightStatusBar } from '../../components/LightStatusBar';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
@@ -25,6 +26,7 @@ export default function Labs() {
 
   return (
     <Screen tab background={colors.rack} ink={colors.onRack} title="Labs" headerRight={<Txt variant="headline" color={colors.onRack}>{labsDone} of {LABS.length} online</Txt>}>
+      <LightStatusBar />
       <Txt variant="callout" color={colors.onRack} style={{ marginTop: -space.xs }}>
         Configure each device to bring it online. Every task checks itself as you type.
       </Txt>

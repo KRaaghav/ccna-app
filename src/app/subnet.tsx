@@ -4,14 +4,18 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { ScrollViewInstance, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Button, Card, ProgressBar, formatDuration, Icon, Screen, Segmented, StatTile, Txt } from '../components/ui';
+import { Keypad } from '../components/Keypad';
+import { Mascot } from '../components/Mascot';
+import { BitBoard, BlockRuler, VlsmBar } from '../components/SubnetPictures';
+import { Button, Card, ProgressBar, formatDuration, Icon, IconName, Screen, Segmented, Txt } from '../components/ui';
 import { useHaptics } from '../hooks/useHaptics';
 import { getBestTimes, getDailyStatus, recordSubnetRun } from '../lib/db';
 import { goBack } from '../lib/nav';
 import { XP } from '../lib/scoring';
 import {
+  ASK_LABELS,
   checkSubnetAnswer,
   checkV6Answer,
   Difficulty,
@@ -22,7 +26,7 @@ import {
   V6Problem,
   VlsmProblem,
 } from '../lib/subnet';
-import { radius, space, type, useTheme } from '../theme';
+import { GUTTER, radius, space, type, useTheme } from '../theme';
 
 type Kind = 'ipv4' | 'vlsm' | 'ipv6';
 type Problem = { kind: 'ipv4'; p: SubnetProblem } | { kind: 'vlsm'; p: VlsmProblem } | { kind: 'ipv6'; p: V6Problem };
@@ -35,23 +39,37 @@ function make(kind: Kind, d: Difficulty): Problem {
   return { kind, p: generateSubnetProblem(d) };
 }
 
-function Field({ value, onChange, editable, label, placeholder, state }: { value: string; onChange: (t: string) => void; editable: boolean; label: string; placeholder?: string; state?: boolean }) {
+function Field({ value, onChange, onFocus, active, editable, label, placeholder, state }: { value: string; onChange: (t: string) => void; onFocus: () => void; active: boolean; editable: boolean; label: string; placeholder?: string; state?: boolean }) {
   const { colors } = useTheme();
-  const border = state === undefined ? colors.border : state ? colors.success : colors.danger;
+  const border = state === undefined ? (active ? colors.accent : colors.border) : state ? colors.success : colors.danger;
   return (
     <TextInput
       value={value}
       onChangeText={onChange}
+      onFocus={onFocus}
       editable={editable}
+      // The keypad below does the typing; a connected keyboard still works.
+      showSoftInputOnFocus={false}
       autoCapitalize="none"
       autoCorrect={false}
       spellCheck={false}
-      keyboardType="numbers-and-punctuation"
       placeholder={placeholder ?? 'Your answer'}
       placeholderTextColor={colors.textTertiary}
       accessibilityLabel={label}
-      style={[type.mono, { fontSize: 17, borderWidth: 1.5, borderColor: border, borderRadius: radius.md, padding: space.sm, minHeight: 48, color: colors.text, backgroundColor: colors.background }]}
+      style={[type.mono, { fontSize: 20, lineHeight: 26, borderWidth: 3, borderColor: border, borderRadius: radius.md, paddingHorizontal: space.sm, minHeight: 54, color: colors.text, backgroundColor: colors.surface }]}
     />
+  );
+}
+
+/** Time, best and run on one line. */
+function Meter({ icon, color, value, label }: { icon: IconName; color: string; value: string | number; label: string }) {
+  return (
+    <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+      <Icon name={icon} solid size={22} color={color} />
+      <Txt variant="headline" weight="800" style={{ fontVariant: ['tabular-nums'] }}>
+        {value}
+      </Txt>
+    </View>
   );
 }
 
@@ -66,7 +84,20 @@ export default function SubnetTrainer() {
   const [difficulty, setDifficulty] = useState<Difficulty>(startDifficulty);
   const [problem, setProblem] = useState<Problem>(() => make(kind, startDifficulty));
   const [inputs, setInputs] = useState<string[]>(() => (problem.kind === 'vlsm' ? problem.p.solution.map(() => '') : ['']));
+  const [field, setField] = useState(0); // which box the keypad types into
+  const { width } = useWindowDimensions();
+  const big = Math.min(38, (width - GUTTER * 2) / 9.6); // the longest address still fits with its prefix
+  const scroll = useRef<ScrollViewInstance>(null);
+  const listY = useRef(0);
+  const rowY = useRef<number[]>([]);
+  // The system keyboard isn't used, so bring the next box into view ourselves.
+  const goTo = (i: number) => {
+    setField(i);
+    scroll.current?.scrollTo({ y: listY.current + (rowY.current[i] ?? 0) - space.md, animated: true });
+  };
+  const [bits, setBits] = useState(false);
   const [result, setResult] = useState<boolean[] | null>(null);
+  const setInput = (i: number, t: string) => setInputs((prev) => prev.map((v, j) => (j === i ? t : v)));
   const [elapsed, setElapsed] = useState(0);
   const [best, setBest] = useState<Record<string, number>>({});
   const [streak, setStreak] = useState(0);
@@ -84,6 +115,8 @@ export default function SubnetTrainer() {
       const p = make(kind, d);
       setProblem(p);
       setInputs(p.kind === 'vlsm' ? p.p.solution.map(() => '') : ['']);
+      setField(0);
+      setBits(false);
       setResult(null);
       started.current = Date.now();
       setElapsed(0);
@@ -127,7 +160,21 @@ export default function SubnetTrainer() {
   return (
     <Screen
       keyboard
-      footer={result ? <Button title="Next problem" iconRight="arrowRight" onPress={() => fresh(difficulty)} /> : <Button title="Check" onPress={check} disabled={inputs.some((v) => !v.trim())} haptic="none" />}
+      scrollRef={scroll}
+      footer={
+        result ? (
+          <Button title="Next problem" iconRight="arrowRight" onPress={() => fresh(difficulty)} />
+        ) : (
+          <View style={{ gap: space.xs }}>
+            <Keypad kind={kind === 'ipv6' ? 'ipv6' : kind === 'vlsm' ? 'cidr' : 'ipv4'} value={inputs[field] ?? ''} onChange={(v) => setInput(field, v)} />
+            {kind === 'vlsm' && field < inputs.length - 1 ? (
+              <Button title="Next subnet" iconRight="arrowRight" disabled={!inputs[field]?.trim()} onPress={() => goTo(field + 1)} />
+            ) : (
+              <Button title="Check" onPress={check} disabled={inputs.some((v) => !v.trim())} haptic="none" />
+            )}
+          </View>
+        )
+      }
     >
       <Stack.Screen options={{ title: isDaily ? 'Daily Subnet Sprint' : TITLES[kind] }} />
       {sprint && (
@@ -163,61 +210,76 @@ export default function SubnetTrainer() {
           { value: 'hard', label: 'Hard' },
         ]}
       />
-      <View style={{ flexDirection: 'row', gap: space.xs }}>
-        <StatTile label="Time" value={formatDuration(elapsed)} icon="clock" />
-        <StatTile label="Best" value={bestTime ? formatDuration(bestTime) : '—'} icon="trophy" color={colors.warning} />
-        <StatTile label="In a row" value={streak} icon="fire" color={colors.streak} />
+      <View style={{ flexDirection: 'row' }}>
+        <Meter icon="clock" color={colors.topics[0]} label="Time" value={formatDuration(elapsed)} />
+        <Meter icon="trophy" color={colors.topics[3]} label="Best" value={bestTime ? formatDuration(bestTime) : 'None yet'} />
+        <Meter icon="fire" color={streak ? colors.streak : colors.textTertiary} label="In a row" value={streak} />
       </View>
 
-      <Card style={{ gap: space.sm }}>
-        {problem.kind === 'vlsm' ? (
-          <>
-            <Txt variant="title3" accessibilityRole="header">
-              Split {problem.p.base}/{problem.p.basePrefix} with VLSM
-            </Txt>
-            <Txt variant="footnote" tone="secondary">
-              Largest subnet first, starting at the beginning of the range. Enter each as network/prefix.
-            </Txt>
-            {problem.p.solution.map((s, i) => (
-              <View key={s.name} style={{ gap: 6 }}>
-                <Txt variant="subhead" weight="600">
-                  {s.name} · {s.hosts} hosts
+      {problem.kind === 'vlsm' ? (
+        <View onLayout={(e) => { listY.current = e.nativeEvent.layout.y; }} style={{ gap: space.sm }}>
+          <Txt variant="title2" accessibilityRole="header">
+            Split {problem.p.base}/{problem.p.basePrefix} with VLSM
+          </Txt>
+          <Txt variant="footnote" tone="secondary">
+            Largest subnet first, starting at the beginning of the range. Enter each as network/prefix.
+          </Txt>
+          {problem.p.solution.map((s, i) => (
+            <View key={s.name} onLayout={(e) => { rowY.current[i] = e.nativeEvent.layout.y; }} style={{ gap: 6 }}>
+              <Txt variant="headline">
+                {s.name}, {s.hosts} hosts
+              </Txt>
+              <Field
+                value={inputs[i]}
+                onChange={(t) => setInput(i, t)}
+                onFocus={() => setField(i)}
+                active={field === i}
+                editable={!result}
+                label={`${s.name} subnet`}
+                placeholder="e.g. 192.168.1.0/26"
+                state={result ? result[i] : undefined}
+              />
+              {result && !result[i] && (
+                <Txt variant="footnote" tone="danger" weight="600">
+                  Answer: {s.network}/{s.prefix}
                 </Txt>
-                <Field
-                  value={inputs[i]}
-                  onChange={(t) => setInputs((prev) => prev.map((v, j) => (j === i ? t : v)))}
-                  editable={!result}
-                  label={`${s.name} subnet`}
-                  placeholder="e.g. 192.168.1.0/26"
-                  state={result ? result[i] : undefined}
-                />
-                {result && !result[i] && (
-                  <Txt variant="footnote" tone="danger" weight="600">
-                    Answer: {s.network}/{s.prefix}
-                  </Txt>
-                )}
-              </View>
-            ))}
-          </>
-        ) : (
-          <>
+              )}
+            </View>
+          ))}
+        </View>
+      ) : (
+        <View style={{ gap: space.sm }}>
+          {problem.kind === 'ipv4' ? (
+            <View accessible accessibilityRole="header" accessibilityLabel={problem.p.prompt}>
+              <Txt variant="headline" tone="secondary">
+                Find the {ASK_LABELS[problem.p.ask]}
+              </Txt>
+              <Txt variant="largeTitle" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: big, lineHeight: big * 1.25 }}>
+                {problem.p.ip}
+                <Txt variant="largeTitle" color={colors.topicsInk[0]} style={{ fontSize: big, lineHeight: big * 1.25 }}>
+                  /{problem.p.prefix}
+                </Txt>
+              </Txt>
+            </View>
+          ) : (
             <Txt variant="title3" selectable accessibilityRole="header">
               {problem.p.prompt}
             </Txt>
-            <Field value={inputs[0]} onChange={(t) => setInputs([t])} editable={!result} label="Answer" state={result ? result[0] : undefined} />
-          </>
-        )}
-      </Card>
+          )}
+          <Field value={inputs[0]} onChange={(t) => setInput(0, t)} onFocus={() => setField(0)} active editable={!result} label="Answer" state={result ? result[0] : undefined} />
+          {problem.kind === 'ipv4' && !result && (bits ? <BitBoard ip={problem.p.ip} prefix={problem.p.prefix} /> : <Button size="md" kind="secondary" icon="bulb" title="Show me the bits" onPress={() => setBits(true)} />)}
+        </View>
+      )}
 
       {result && (
         <Animated.View
           entering={FadeInDown}
           accessibilityLiveRegion="polite"
-          style={{ backgroundColor: allRight ? colors.successSoft : colors.dangerSoft, borderRadius: radius.lg, padding: space.md, gap: space.xs }}
+          style={{ backgroundColor: allRight ? colors.successSoft : colors.dangerSoft, borderRadius: radius.lg, padding: space.md, gap: space.sm }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-            <Icon name={allRight ? 'checkCircle' : 'xCircle'} solid color={allRight ? colors.success : colors.danger} />
-            <Txt variant="title3" tone={allRight ? 'success' : 'danger'}>
+            <Mascot size={52} mood={allRight ? 'cheer' : 'oops'} />
+            <Txt variant="title2" tone={allRight ? 'success' : 'danger'} style={{ flex: 1 }}>
               {allRight ? `Correct in ${formatDuration(elapsed)}` : 'Here’s how to solve it'}
             </Txt>
           </View>
@@ -226,6 +288,8 @@ export default function SubnetTrainer() {
               Answer: {problem.p.answer}
             </Txt>
           )}
+          {problem.kind === 'ipv4' && <BlockRuler ip={problem.p.ip} prefix={problem.p.prefix} />}
+          {problem.kind === 'vlsm' && <VlsmBar problem={problem.p} />}
           {!allRight &&
             problem.p.steps.map((s, i) => (
               <Txt key={i} variant="callout">

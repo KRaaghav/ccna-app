@@ -6,9 +6,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Mascot, MascotSays } from '../components/Mascot';
-import { Button, Chip, IconButton, Toggle, Txt } from '../components/ui';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Mascot } from '../components/Mascot';
+import { Button, Chip, Icon, IconButton, Pressy, Toggle, Txt } from '../components/ui';
 import { topicById } from '../data/blueprint';
 import { useHaptics } from '../hooks/useHaptics';
 import { useSettings } from '../hooks/useSettings';
@@ -17,7 +17,7 @@ import { newPipMemory, pipAnswer, PipMood, PipReply } from '../lib/pip';
 import { GUTTER, radius, space, type, useTheme } from '../theme';
 import { fontFamilyMono } from '../theme/typography';
 
-const STARTERS = ['What can you do?', 'Quiz me', 'wats a vlan?', 'TCP vs UDP', 'What port does SSH use?', 'Tell me a joke'];
+const STARTERS = ['Quiz me', 'What is a VLAN?', 'TCP vs UDP', 'What port does SSH use?', 'What can you do?', 'Tell me a joke'];
 
 interface Msg {
   role: 'user' | 'assistant';
@@ -68,6 +68,7 @@ export default function Tutor() {
   const { q } = useLocalSearchParams<{ q?: string }>();
   const { colors } = useTheme();
   const haptics = useHaptics();
+  const insets = useSafeAreaInsets();
   const { settings, update } = useSettings();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -91,7 +92,7 @@ export default function Tutor() {
       } catch {
         // AI is offline, busy or over today's limit: Pip still answers from the study material.
         const r = pipAnswer(content, memory.current);
-        reply = { role: 'assistant', content: `(My big brain is napping 😴, so here’s my offline answer.)\n\n${r.text}`, topicId: r.topicId, mood: r.mood, chips: r.chips, action: r.action };
+        reply = { role: 'assistant', content: `(I can’t reach the internet right now, so this is from my offline notes.)\n\n${r.text}`, topicId: r.topicId, mood: r.mood, chips: r.chips, action: r.action };
       }
     } else {
       // A tiny pause so Pip feels like it's thinking rather than instant.
@@ -116,7 +117,7 @@ export default function Tutor() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom']}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
         {aiConfigured() && (
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: GUTTER, minHeight: 52, gap: space.xs }}>
             <Txt variant="subhead" style={{ flex: 1 }}>
@@ -128,21 +129,47 @@ export default function Tutor() {
         <ScrollView
           ref={scroll}
           contentContainerStyle={{ padding: GUTTER, gap: space.sm }}
-          onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
+          onContentSizeChange={() => {
+            if (messages.length) scroll.current?.scrollToEnd({ animated: true });
+          }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
         >
           {messages.length === 0 && (
-            <Animated.View entering={FadeInDown} style={{ gap: space.md, paddingTop: space.md }}>
-              <MascotSays size={64} text="Hi, I’m Pip! Ask me anything CCNA: a topic, a command, a port. I can keep it simple, quiz you, or just cheer you on. Typos are totally fine!" />
+            <Animated.View entering={FadeInDown} style={{ gap: space.md }}>
+              <View style={{ marginHorizontal: -GUTTER, marginTop: -GUTTER, backgroundColor: colors.cta, padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                <Mascot size={104} mood="happy" />
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Txt variant="title1" color={colors.onCta} accessibilityRole="header">
+                    Hi, I’m Pip
+                  </Txt>
+                  <Txt variant="callout" color={colors.onCta}>
+                    Ask me about any topic, command or port. Typos are fine.
+                  </Txt>
+                </View>
+              </View>
+              <Txt variant="title3">Try one of these</Txt>
+              <View style={{ gap: space.xs }}>
+                {STARTERS.map((s) => (
+                  <Pressy
+                    key={s}
+                    onPress={() => send(s)}
+                    haptic="light"
+                    sink={3}
+                    pressScale={0.985}
+                    accessibilityLabel={s}
+                    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', minHeight: 52, paddingHorizontal: space.md, borderRadius: radius.md + 2, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, backgroundColor: colors.surface }}
+                  >
+                    <Txt variant="headline" style={{ flex: 1 }}>
+                      {s}
+                    </Txt>
+                    <Icon name="arrowRight" size={18} color={colors.accent} />
+                  </Pressy>
+                ))}
+              </View>
               <Txt variant="footnote" tone="secondary" center>
                 {aiConfigured() ? 'Pip uses AI, so double-check important facts.' : 'Pip answers from Uplink’s study notes, so it works offline.'}
               </Txt>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, justifyContent: 'center' }}>
-                {STARTERS.map((s) => (
-                  <Chip key={s} label={s} onPress={() => send(s)} />
-                ))}
-              </View>
             </Animated.View>
           )}
           {messages.map((m, i) => {
@@ -159,6 +186,8 @@ export default function Tutor() {
                     flexShrink: 1,
                     gap: space.xs,
                     backgroundColor: mine ? colors.accent : colors.surface,
+                    borderWidth: 2,
+                    borderColor: mine ? colors.accent : colors.border,
                     borderRadius: radius.xl,
                     borderBottomRightRadius: mine ? radius.sm : radius.xl,
                     borderBottomLeftRadius: mine ? radius.xl : radius.sm,
@@ -208,7 +237,7 @@ export default function Tutor() {
             onChangeText={setInput}
             onSubmitEditing={() => send()}
             submitBehavior="submit"
-            placeholder="Ask Pip anything (typos are okay!)"
+            placeholder="Ask Pip anything"
             placeholderTextColor={colors.textTertiary}
             maxLength={1500}
             returnKeyType="send"

@@ -2,9 +2,12 @@ import { SECTIONS, TOPICS_MAP } from '../src/data/blueprint';
 import flashcards from '../src/data/flashcards.json';
 import { LABS } from '../src/data/labs';
 import { BUNDLED_QUESTIONS as bundled } from '../src/data/questions';
+import { quizQuestion } from '../src/lib/pip';
+import { choiceOrder, mixChoices } from '../src/lib/quizBuilder';
+import { seeded } from '../src/lib/random';
 import { parseQuestionFile, validateQuestion } from '../src/lib/questionImport';
 import { weightedCounts } from '../src/lib/scoring';
-import { compressIPv6, subnetInfo, wildcardFromPrefix } from '../src/lib/subnet';
+import { compressIPv6, eui64InterfaceId, subnetInfo, wildcardFromPrefix } from '../src/lib/subnet';
 import { Question, Topic } from '../src/lib/types';
 
 const byId = (id: string) => bundled.find((q) => q.id === id) as Question;
@@ -52,6 +55,15 @@ describe('question bank', () => {
     }
   });
 
+  it('every answer is explained in a full sentence or more', () => {
+    expect(bundled.filter((q) => q.explanation.trim().length < 40).map((q) => q.id)).toEqual([]);
+  });
+
+  it('no two questions share the same text and exhibit', () => {
+    const seen = bundled.map((q) => `${q.question}|${q.exhibit ?? ''}`.toLowerCase());
+    expect(new Set(seen).size).toBe(seen.length);
+  });
+
   it('every topic links to a flashcard deck that has cards', () => {
     for (const t of TOPICS_MAP) {
       const n = flashcards.filter((c) => c.deck === t.deck).length;
@@ -83,6 +95,25 @@ describe('computed answers are correct', () => {
     expect(subnetInfo('10.1.1.200', 25).network).not.toBe(subnetInfo('10.1.1.1', 25).network);
     // t2-046: displayed priority = configured + VLAN id
     expect(Number(correctText('t2-046')) + 10).toBe(24586);
+  });
+  it('newer subnetting questions', () => {
+    const find = (part: string) => {
+      const q = bundled.find((x) => x.question.includes(part))!;
+      return correctText(q.id);
+    };
+    expect(find('172.16.77.200/20')).toBe(subnetInfo('172.16.77.200', 20).network);
+    expect(find('10.0.5.64/28')).toBe(subnetInfo('10.0.5.64', 28).lastHost);
+    const sum = subnetInfo('10.1.8.0', 21);
+    expect(find('10.1.8.0/24 through')).toBe(`${sum.network}/21`);
+    expect(sum.broadcast).toBe('10.1.15.255');
+    const mask = subnetInfo('192.168.50.0', 27);
+    expect(find('at least 6 subnets')).toBe(mask.mask);
+    expect(mask.hosts).toBeGreaterThanOrEqual(25);
+    expect(find('172.16.40.0/22')).toContain(subnetInfo('172.16.40.0', 22).mask);
+    expect(find('0050.56AB.CDEF').toLowerCase()).toBe(eui64InterfaceId('0050.56AB.CDEF'));
+    // 192.168.23.9 is inside the /20 but not the /21
+    expect(subnetInfo('192.168.23.9', 20).network).toBe('192.168.16.0');
+    expect(subnetInfo('192.168.23.9', 21).network).not.toBe('192.168.24.0');
   });
   it('IPv6 shortening', () => {
     expect(correctText('t1-024')).toBe(compressIPv6('2001:0db8:0000:0000:0000:0000:0a00:0001'));
@@ -119,5 +150,27 @@ describe('import', () => {
   it('rejects duplicate ids within a file', () => {
     const one = bundled[0];
     expect(parseQuestionFile(JSON.stringify([one, one])).errors[0]).toMatch(/duplicate/);
+  });
+});
+
+describe('choices are mixed', () => {
+  const singles = bundled.filter((q) => q.type === 'single');
+  it('the right answer lands evenly on A, B, C and D', () => {
+    const rng = seeded(11);
+    const four = singles.filter((q) => q.options.length === 4);
+    const hits = [0, 0, 0, 0];
+    for (let round = 0; round < 10; round++) for (const q of four) hits[choiceOrder(q, rng).indexOf(q.answer as number)]++;
+    for (const h of hits) expect(h / (four.length * 10)).toBeCloseTo(0.25, 1);
+  });
+  it('mixing keeps the same right answer', () => {
+    const rng = seeded(3);
+    for (const q of singles) {
+      const m = mixChoices(q, rng);
+      expect(m.options[m.answer as number]).toBe(q.options[q.answer as number]);
+      expect([...m.options].sort()).toEqual([...q.options].sort());
+    }
+  });
+  it('Pip asks and grades with the same order', () => {
+    for (const q of singles) expect(quizQuestion(q.id)).toEqual(quizQuestion(q.id));
   });
 });

@@ -1,7 +1,8 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { TextInput, View } from 'react-native';
-import { Card, EmptyState, Icon, ListGroup, ListRow, Screen, Segmented, Txt } from '../../components/ui';
+import { BitBoard, BlockRuler } from '../../components/SubnetPictures';
+import { Card, EmptyState, Icon, ListGroup, ListRow, Pressy, Screen, Segmented, Txt } from '../../components/ui';
 import { ADMIN_DISTANCES, CHEATSHEET, PORTS, TOOLS } from '../../data/reference';
 import { Base, binaryToIp, convertNumber, ipToBases, wildcardRange } from '../../lib/convert';
 import { maskToPrefix, parseCidr, prefixToMask, subnetInfo, wildcardFromPrefix } from '../../lib/subnet';
@@ -22,7 +23,7 @@ function Field({ value, onChange, placeholder, label, mono = true }: { value: st
       accessibilityLabel={label}
       style={[
         mono ? type.mono : type.body,
-        { fontSize: 17, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: space.sm, minHeight: 48, color: colors.text },
+        { fontSize: 17, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, borderRadius: radius.md, padding: space.sm, minHeight: 48, color: colors.text },
       ]}
     />
   );
@@ -55,6 +56,9 @@ function SubnetCalc() {
     <>
       <Field value={input} onChange={setInput} placeholder="10.1.2.3/20 or 10.1.2.3 255.255.240.0" label="Address and prefix" />
       {info ? (
+        <>
+        <BitBoard ip={info.ip} prefix={info.prefix} />
+        <BlockRuler ip={info.ip} prefix={info.prefix} />
         <Card>
           <KV k="Network" v={`${info.network}/${info.prefix}`} />
           <KV k="Broadcast" v={info.broadcast} />
@@ -65,12 +69,52 @@ function SubnetCalc() {
           <KV k="Wildcard" v={info.wildcard} />
           <KV k="Block size" v={info.blockSize.toLocaleString()} />
         </Card>
+        </>
       ) : (
         <Txt variant="callout" tone="secondary">
           {error}
         </Txt>
       )}
     </>
+  );
+}
+
+/** One octet as eight switches. Tap a bit to flip it. */
+function OctetSwitches({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ gap: space.xs }}>
+      <Txt variant="headline">One octet, bit by bit</Txt>
+      <View style={{ flexDirection: 'row', gap: 4 }}>
+        {[128, 64, 32, 16, 8, 4, 2, 1].map((bit) => {
+          const on = (value & bit) !== 0;
+          return (
+            <View key={bit} style={{ flex: 1, gap: 4 }}>
+              <Txt variant="caption" tone="secondary" center maxFontSizeMultiplier={1.1}>
+                {bit}
+              </Txt>
+              <Pressy
+                haptic="selection"
+                sink={2}
+                hitSlop={2}
+                onPress={() => onChange(value ^ bit)}
+                accessibilityRole="switch"
+                accessibilityLabel={`Bit worth ${bit}`}
+                accessibilityState={{ checked: on }}
+                style={{ height: 52, alignItems: 'center', borderRadius: 9, borderWidth: 2, borderBottomWidth: 4, borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accent : colors.surface }}
+              >
+                <Txt variant="title3" color={on ? colors.onAccent : colors.text} maxFontSizeMultiplier={1.1}>
+                  {on ? 1 : 0}
+                </Txt>
+              </Pressy>
+            </View>
+          );
+        })}
+      </View>
+      <Txt variant="footnote" tone="secondary">
+        Tap a bit to flip it. The bits that are on add up to {value}.
+      </Txt>
+    </View>
   );
 }
 
@@ -114,11 +158,15 @@ function Converter() {
           </Txt>
         )}
       </Card>
-      <Card muted>
-        <Txt variant="footnote" tone="secondary">
-          Bit values in an octet: 128 · 64 · 32 · 16 · 8 · 4 · 2 · 1
-        </Txt>
-      </Card>
+      {num && Number(num.dec) <= 255 && (
+        <OctetSwitches
+          value={Number(num.dec)}
+          onChange={(v) => {
+            const n = convertNumber(String(v), 'dec');
+            if (n && mode !== 'ip') setInput(n[mode]);
+          }}
+        />
+      )}
     </>
   );
 }
@@ -224,7 +272,7 @@ export default function Tool() {
           render={(c, i) => (
             <Card key={i} style={{ gap: 4 }}>
               <Txt variant="caption" tone="accent" weight="700">
-                {c.topic.toUpperCase()}
+                {c.topic}
               </Txt>
               <Txt variant="mono" selectable>
                 {c.cmd}

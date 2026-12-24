@@ -11,7 +11,7 @@ import {
   weightedCounts,
   xpForAnswer,
 } from '../src/lib/scoring';
-import { DAY_MS, intervalLabel, isDue, isLearned, newCardState, QUALITY, review } from '../src/lib/srs';
+import { DAY_MS, intervalLabel, isDue, isLearned, newCardState, pickSession, QUALITY, review, SESSION, sortCards } from '../src/lib/srs';
 import { addDays, currentStreak, daysBetween, earnsFreeze, freezesToApply, longestStreak } from '../src/lib/streak';
 import { buildStudyPlan } from '../src/lib/studyPlan';
 import { dailyChallenges, subnetDifficultyForDay, topicOfTheDay } from '../src/lib/daily';
@@ -283,5 +283,31 @@ describe('typed answers forgive small typos', () => {
   it('still needs numbers and big mistakes to be right', () => {
     expect(isCorrect(num, ['255.255.255.129'])).toBe(false);
     expect(isCorrect(cmd, ['show ip route'])).toBe(false);
+  });
+});
+
+describe('flashcard sessions', () => {
+  const now = 1_000_000_000;
+  const cards = Array.from({ length: 100 }, (_, i) => ({ id: `c${i}` }));
+  const states = new Map(cards.slice(0, 12).map((c, i) => [c.id, { ...newCardState(c.id, now), reps: 1, due: now - (i + 1) * DAY_MS }]));
+  states.set('c20', { ...newCardState('c20', now), reps: 1, due: now + DAY_MS });
+
+  it('shows every due review before any new card', () => {
+    const s = pickSession(cards, states, SESSION.fresh, now);
+    expect(s).toHaveLength(22);
+    expect(s.slice(0, 12).every((c) => states.has(c.id))).toBe(true);
+    expect(s.slice(12).every((c) => !states.has(c.id))).toBe(true);
+    expect(s.map((c) => c.id)).not.toContain('c20');
+  });
+  it('keeps the most overdue when there are too many reviews', () => {
+    const many = new Map(cards.map((c, i) => [c.id, { ...newCardState(c.id, now), reps: 1, due: now - i * DAY_MS }]));
+    const s = pickSession(cards, many, SESSION.fresh, now);
+    expect(s).toHaveLength(SESSION.max);
+    expect(s.map((c) => c.id)).toContain('c99');
+    expect(s.map((c) => c.id)).not.toContain('c0');
+  });
+  it('counts unseen cards as new, not due', () => {
+    const r = sortCards(cards, new Map(), now);
+    expect([r.review.length, r.fresh.length]).toEqual([0, 100]);
   });
 });

@@ -4,7 +4,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { BUNDLED_QUESTIONS } from '../data/questions';
 import { BadgeStats, earnedBadgeIds } from './badges';
 import { DailyChallenge, dailyChallenges, subnetDifficultyForDay, SWEEP_BONUS_XP, topicOfTheDay } from './daily';
-import { QuestionStat } from './quizBuilder';
+import { QuestionStat, dateSeed } from './quizBuilder';
 import { GearId, LockerStats, unlockedIds } from './locker';
 import { RIDE_XP } from './ride';
 import { levelInfo, topicMastery } from './scoring';
@@ -108,8 +108,12 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
     await db.execAsync('ALTER TABLE questions ADD COLUMN exhibit TEXT');
   }
   await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
-  // Bundled questions are refreshed on every launch so edits to the JSON show up.
-  await upsertQuestions(db, BUNDLED_QUESTIONS);
+  // Refresh the bundled questions only when they've changed, so the app opens fast.
+  const bank = String(dateSeed(JSON.stringify(BUNDLED_QUESTIONS)));
+  if ((await getMeta(db, 'bank')) !== bank) {
+    await upsertQuestions(db, BUNDLED_QUESTIONS);
+    await setMeta(db, 'bank', bank);
+  }
 }
 
 // ---------- Questions ----------
@@ -647,6 +651,8 @@ export async function importProgress(db: SQLiteDatabase, backup: any): Promise<v
       }
     }
   });
+  // The backup may come from a phone with different questions: check them again next launch.
+  await db.runAsync("DELETE FROM meta WHERE key = 'bank'");
   if (Array.isArray(backup.data.aiQuestions)) await upsertQuestions(db, backup.data.aiQuestions);
 }
 

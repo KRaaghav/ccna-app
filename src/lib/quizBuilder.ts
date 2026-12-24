@@ -30,6 +30,19 @@ export function buildWeightedQuiz(pool: Question[], count: number, rng: Rng = Ma
   return shuffle(chosen, rng);
 }
 
+/**
+ * The order to show a question's choices in. The bank often lists the right
+ * answer first, so choices are always mixed before anyone sees them.
+ */
+export const choiceOrder = (q: Pick<Question, 'options'>, rng: Rng = Math.random): number[] => shuffle(q.options.map((_, i) => i), rng);
+
+/** The same question with its choices mixed and its answer moved to match. */
+export function mixChoices(q: Question, rng: Rng = Math.random): Question {
+  if (q.type !== 'single') return q;
+  const order = choiceOrder(q, rng);
+  return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer as number) };
+}
+
 export interface QuestionStat {
   questionId: string;
   wrong: number;

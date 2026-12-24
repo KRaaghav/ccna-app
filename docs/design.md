@@ -43,6 +43,9 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - **Study:** a departures board. Each section shows its next stop.
 - **Lesson ride** (`ride/[id]`): key points one at a time in the dark, with bank questions at the stations. Finishing a ride earns XP; only the quick check marks a stop as passed.
 - **Labs:** the rack, with Port Rush mounted on top.
+- **A lab** (`labs/[id]`): a blueprint of the network over a rack holding the task list and the console. The next task sits right above the prompt. Tap a device on the blueprint to open its console. When every task passes, the links turn green, traffic flows and the devices come online.
+- **Subnet trainer:** its own keypad, the address split into network and host bits (only when asked), and a picture of the block after each answer. VLSM answers show the range carved up to scale.
+- **Intro:** the map draws itself, you plug SSH into its port, then light your flame. The steps are stops on a line.
 - **Cards:** decks are stacks of cards, taller when more are due.
 - **Progress:** readiness as a train heading for the pass mark, and a study calendar in flame colors.
 - **Pip's locker:** gear is unlocked only by studying. Nothing can be bought.
@@ -55,3 +58,11 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - **Quiz line:** each answer stamps a stop; two or more right in a row shows a combo.
 - **Haptics:** light for choices, medium for main buttons, success/error for results. A Settings switch turns them off.
 - **Reduce Motion** turns off looping animation, confetti and count-ups.
+
+## Study plan, focus timer, chat and toolbox
+
+- The study plan is a line: each week is a stop, and the last stop is exam day.
+- The focus timer is a loop line. The train goes round once per block.
+- Screens with a dark top use `LightStatusBar`, so the clock and battery stay readable.
+- Answer choices are mixed every time a question is shown. Never rely on their order in the JSON.
+- Flashcards you've never seen are "new", not "due". A session shows due reviews first, then a few new cards.

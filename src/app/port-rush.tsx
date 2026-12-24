@@ -6,11 +6,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path, Rect } from 'react-native-svg';
 import { Confetti } from '../components/Confetti';
+import { Jack } from '../components/Jack';
+import { LightStatusBar } from '../components/LightStatusBar';
 import { Mascot } from '../components/Mascot';
 import { Rack, Unit } from '../components/Rack';
-import { Button, CountUp, IconButton, Pressy, Txt } from '../components/ui';
+import { Button, CountUp, IconButton, Txt } from '../components/ui';
 import { PORTS } from '../data/reference';
 import { useHaptics } from '../hooks/useHaptics';
 import { getRushBest, saveRush } from '../lib/db';
@@ -19,37 +20,6 @@ import { multiplier, nextRound, RUSH_PENALTY, RUSH_SECONDS, rushPoints, RushRoun
 import { GUTTER, space, useTheme } from '../theme';
 
 type Phase = 'ready' | 'playing' | 'over';
-
-/** One jack on the switch. `plug` shows a cable in it. */
-function Jack({ label, plug, mark, onPress, disabled }: { label: string; plug: boolean; mark?: 'right' | 'wrong'; onPress: () => void; disabled: boolean }) {
-  const { colors } = useTheme();
-  const light = mark === 'right' ? '#0FA958' : mark === 'wrong' ? '#E4002B' : '#A9A89D';
-  return (
-    <Pressy onPress={onPress} disabled={disabled} haptic="none" pressScale={0.95} accessibilityLabel={`Port ${label}`} style={{ flexBasis: '46%', flexGrow: 1, alignItems: 'center', gap: 6, paddingVertical: space.xs }}>
-      <View style={{ width: 104, height: 92 }}>
-        <Svg width={104} height={92} viewBox="0 0 104 92">
-          <Rect width={104} height={92} rx={9} fill={mark === 'right' ? '#BFE6CF' : mark === 'wrong' ? '#F2B9C1' : '#B4B3A8'} />
-          <Path d="M14 14h76v52H72v14H32V66H14z" fill="#1A2223" />
-          <Path d="M26 14v10M36 14v10M46 14v10M58 14v10M68 14v10M78 14v10" stroke="#D9A93A" strokeWidth={4} />
-          <Rect x={6} y={78} width={12} height={8} rx={2} fill={light} />
-          <Rect x={86} y={78} width={12} height={8} rx={2} fill={light} />
-        </Svg>
-        {plug && (
-          <Animated.View entering={FadeInDown.duration(130)} style={{ position: 'absolute', left: 27, top: 22 }}>
-            <Svg width={50} height={70} viewBox="0 0 50 70">
-              <Rect width={50} height={56} rx={6} fill={mark === 'wrong' ? '#E4002B' : '#3E8BFF'} />
-              <Rect x={14} width={22} height={26} fill="rgba(255,255,255,0.45)" />
-              <Rect x={18} y={54} width={14} height={16} fill={mark === 'wrong' ? '#A80020' : '#2C67C4'} />
-            </Svg>
-          </Animated.View>
-        )}
-      </View>
-      <Txt variant="title3" color={colors.plateInk} center maxFontSizeMultiplier={1.2} style={{ fontVariant: ['tabular-nums'] }}>
-        {label}
-      </Txt>
-    </Pressy>
-  );
-}
 
 export default function PortRush() {
   const db = useSQLiteContext();
@@ -150,6 +120,7 @@ export default function PortRush() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.rack }}>
+      <LightStatusBar />
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: space.xs, paddingRight: GUTTER, paddingTop: space.xs, gap: space.xs }}>
         <IconButton icon="close" solid label="Leave Port Rush" color={colors.onRack} onPress={goBack} />

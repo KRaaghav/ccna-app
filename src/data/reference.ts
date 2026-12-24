@@ -5,7 +5,7 @@ export const TOOLS = [
   { id: 'convert', icon: '🔢', title: 'Binary / decimal / hex', body: 'Convert numbers and IP addresses' },
   { id: 'wildcard', icon: '🃏', title: 'Wildcard mask', body: 'Mask ↔ wildcard, and what an ACL entry matches' },
   { id: 'ports', icon: '🔌', title: 'Ports & protocols', body: 'Search well-known ports' },
-  { id: 'ad', icon: '🛣️', title: 'Administrative distance', body: 'Default AD table' },
+  { id: 'ad', icon: '🛣️', title: 'Admin distance', body: 'Which route source wins' },
   { id: 'cheatsheet', icon: '📋', title: 'Cheat sheet', body: 'Searchable IOS commands' },
 ] as const;
 

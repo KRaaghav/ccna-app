@@ -22,6 +22,7 @@ import Animated, {
   ZoomIn,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LightStatusBar } from '../components/LightStatusBar';
 import { MascotSays } from '../components/Mascot';
 import { Button, IconButton, Txt } from '../components/ui';
 import { ZEN_PAIRS, ZenPair } from '../data/zenPairs';
@@ -268,6 +269,7 @@ export default function Lanterns() {
     <View style={{ flex: 1, backgroundColor: NIGHT }}>
       <Stack.Screen options={{ headerShown: false }} />
       <SafeAreaView style={{ flex: 1 }}>
+        <LightStatusBar />
         <View
           style={{
             flexDirection: 'row',
@@ -357,7 +359,7 @@ export default function Lanterns() {
             <>
               <BreathCue />
               <Txt variant="caption" color={MIST} center style={{ opacity: 0.5 }}>
-                Sky {round + 1} of {ROUNDS} · no timer, no score
+                Sky {round + 1} of {ROUNDS}. No timer, no score
               </Txt>
             </>
           )}

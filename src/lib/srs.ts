@@ -1,6 +1,7 @@
 // SM-2 spaced repetition (the algorithm behind Anki/SuperMemo), simplified to
 // the two buttons the flashcard screen shows.
 
+import { Rng, shuffle } from './random';
 import { CardState } from './types';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -31,6 +32,26 @@ export function review(state: CardState, quality: number, now = Date.now()): Car
 
 export function isDue(state: CardState | undefined, now = Date.now()): boolean {
   return !state || state.due <= now;
+}
+
+type States = Map<string, CardState>;
+
+/** Most cards in one sitting, and how many of them can be ones you've never seen. */
+export const SESSION = { max: 30, fresh: 10, freshInDeck: 20 };
+
+/** Splits cards into reviews that are due (most overdue first) and ones never seen. */
+export function sortCards<T extends { id: string }>(cards: T[], states: States, now = Date.now()): { review: T[]; fresh: T[] } {
+  return {
+    review: cards.filter((c) => states.has(c.id) && isDue(states.get(c.id), now)).sort((a, b) => states.get(a.id)!.due - states.get(b.id)!.due),
+    fresh: cards.filter((c) => !states.has(c.id)),
+  };
+}
+
+/** Due reviews always come first; new cards only fill what's left, a few at a time. */
+export function pickSession<T extends { id: string }>(cards: T[], states: States, freshLimit = SESSION.fresh, now = Date.now(), rng: Rng = Math.random): T[] {
+  const { review: due, fresh } = sortCards(cards, states, now);
+  const reviews = due.slice(0, SESSION.max);
+  return [...shuffle(reviews, rng), ...shuffle(fresh, rng).slice(0, Math.min(freshLimit, SESSION.max - reviews.length))];
 }
 
 /** A card counts as "learned" once it has survived a few reviews in a row. */

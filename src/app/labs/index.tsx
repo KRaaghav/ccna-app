@@ -3,7 +3,8 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { CardButton, Icon, IconBadge, Screen, SkeletonScreen, Tag, Txt } from '../../components/ui';
+import { CardButton, Icon, Screen, SkeletonScreen, Txt } from '../../components/ui';
+import { Topology } from '../../components/Topology';
 import { LABS } from '../../data/labs';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { getLabsDone } from '../../lib/db';
@@ -31,19 +32,20 @@ export default function LabList() {
                 onPress={() => router.push({ pathname: '/labs/[id]', params: { id: lab.id } })}
                 accessibilityLabel={`${lab.title}. ${lab.summary}. ${LEVEL[lab.difficulty]}. ${lab.tasks.length} tasks. ${complete ? 'Completed.' : ''}`}
               >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                  <IconBadge name={complete ? 'checkCircle' : 'terminal'} color={complete ? colors.success : colors.accent} />
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <Txt variant="headline">{lab.title}</Txt>
-                    <Txt variant="footnote" tone="secondary">
-                      {lab.summary}
+                <Topology topology={lab.topology} height={118} bare up={complete} />
+                <View style={{ gap: 3 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+                    <Txt variant="title3" style={{ flex: 1 }}>
+                      {lab.title}
                     </Txt>
-                    <View style={{ flexDirection: 'row', gap: space.xs }}>
-                      <Tag label={LEVEL[lab.difficulty]} color={[colors.success, colors.warning, colors.danger][lab.difficulty - 1]} />
-                      <Tag label={`${lab.tasks.length} tasks`} color={colors.textSecondary} />
-                    </View>
+                    {complete && <Icon name="checkCircle" solid size={24} color={colors.success} />}
                   </View>
-                  <Icon name="chevronRight" size={18} color={colors.textTertiary} />
+                  <Txt variant="callout" tone="secondary">
+                    {lab.summary}
+                  </Txt>
+                  <Txt variant="footnote" weight="700">
+                    {LEVEL[lab.difficulty]}, {lab.tasks.length} tasks
+                  </Txt>
                 </View>
               </CardButton>
             </Animated.View>

@@ -1,10 +1,13 @@
 // Draws a lab's network diagram from node positions (0-100 grid).
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Ellipse, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import type { Lab, NodeKind } from '../data/labs';
-import { SVG_FONT, useTheme } from '../theme';
+import { nodeFor } from '../lib/labView';
+import { SVG_FONT } from '../theme';
+import { Pressy } from './ui';
 
 /** Device drawings, centered on 0,0. */
 function Device({ kind, x, y }: { kind: NodeKind; x: number; y: number }) {
@@ -48,57 +51,155 @@ function Device({ kind, x, y }: { kind: NodeKind; x: number; y: number }) {
   );
 }
 
-export function Topology({ topology, height = 260 }: { topology: Lab['topology']; height?: number }) {
-  const { colors } = useTheme();
+const PAPER = '#0C2B4B';
+const INK = '#FFFFFF';
+const FAINT = '#BCD3EA';
+const DOWN = '#FFCC1F';
+const UP = '#4FE09B';
+
+/** A packet shuttling along a working link. */
+function Packet({ a, b, delay }: { a: { x: number; y: number }; b: { x: number; y: number }; delay: number }) {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    t.set(withDelay(delay, withRepeat(withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.quad) }), -1, true)));
+    return () => cancelAnimation(t);
+  }, [delay, t]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: a.x + (b.x - a.x) * t.get() - 6 }, { translateY: a.y + (b.y - a.y) * t.get() - 6 }] }));
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: 12, height: 12, borderRadius: 4, backgroundColor: '#FFFFFF', borderWidth: 3, borderColor: '#0FA958' }, style]} />;
+}
+
+export function Topology({
+  topology,
+  height: fixed,
+  up = false,
+  bare = false,
+  devices = [],
+  active,
+  onPick,
+}: {
+  topology: Lab['topology'];
+  height?: number;
+  /** Every task done: links go green and traffic flows. */
+  up?: boolean;
+  /** Thumbnail: no text, no motion. */
+  bare?: boolean;
+  /** Devices with a console, which can be tapped. */
+  devices?: string[];
+  active?: string;
+  onPick?: (device: string) => void;
+}) {
+  const reduce = useReducedMotion();
   const [width, setWidth] = useState(0);
+  // Stretch the layout to fill the frame; one row of devices sits in the middle.
+  const spread = (axis: 'x' | 'y', v: number) => {
+    const all = topology.nodes.map((n) => n[axis]);
+    const [lo, hi] = [Math.min(...all), Math.max(...all)];
+    return hi === lo ? 0.5 : (v - lo) / (hi - lo);
+  };
+  const oneRow = topology.nodes.every((n) => n.y === topology.nodes[0].y);
+  const height = fixed ?? (oneRow ? 160 : 290);
   const pos = (id: string) => {
     const n = topology.nodes.find((x) => x.id === id)!;
-    return { x: (n.x / 100) * (width - 80) + 40, y: (n.y / 100) * (height - 60) + 26 };
+    const [side, top, bottom] = bare ? [34, 22, 22] : [50, oneRow ? 60 : 36, oneRow ? 60 : 72];
+    return { x: side + spread('x', n.x) * (width - side * 2), y: top + spread('y', n.y) * (height - top - bottom) };
   };
   const desc = `Network diagram: ${topology.links
     .map((l) => `${topology.nodes.find((n) => n.id === l.a)?.label} to ${topology.nodes.find((n) => n.id === l.b)?.label}${l.label ? ` (${l.label})` : ''}`)
-    .join('; ')}`;
+    .join('; ')}${up ? '. All links are up.' : ''}`;
+  const line = up ? UP : DOWN;
+  const size = bare ? 0.62 : 1;
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessible accessibilityLabel={desc} style={{ height }}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height, backgroundColor: PAPER, borderRadius: bare ? 10 : 14, overflow: 'hidden' }}>
       {width > 0 && (
-        <Svg width={width} height={height}>
-          {topology.links.map((l, i) => {
-            const [a, b] = [pos(l.a), pos(l.b)];
-            return <Line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={colors.accent} strokeWidth={4} />;
-          })}
-          {topology.nodes.map((n, i) => {
-            const p = pos(n.id);
-            // Four across is tight: every other note drops a line so they don't run together.
-            const crowded = topology.nodes.filter((o) => o.y === n.y).length > 3;
-            const drop = crowded && i % 2 ? 14 : 0;
-            return (
-              <React.Fragment key={n.id}>
-                <Rect x={p.x - 28} y={p.y - 22} width={56} height={44} fill={colors.surface} />
-                <Device kind={n.kind} x={p.x} y={p.y} />
-                <SvgText x={p.x} y={p.y + 34} fontSize={12} fill={colors.text} textAnchor="middle" fontFamily={SVG_FONT}>
-                  {n.label}
-                </SvgText>
-                {n.note && (
-                  <SvgText x={p.x} y={p.y + 48 + drop} fontSize={11} fill={colors.textSecondary} textAnchor="middle" fontFamily={SVG_FONT}>
-                    {n.note}
-                  </SvgText>
-                )}
-              </React.Fragment>
-            );
-          })}
-          {/* Link labels go on last: beside upright links, above flat ones so the devices don't cover them. */}
-          {topology.links.map((l, i) => {
-            const [a, b] = [pos(l.a), pos(l.b)];
-            const upright = Math.abs(b.x - a.x) < Math.abs(b.y - a.y);
-            const flat = a.y === b.y;
-            const crowded = topology.nodes.length > 3;
-            return l.label ? (
-              <SvgText key={i} x={(a.x + b.x) / 2 + (upright ? 34 : 0)} y={(a.y + b.y) / 2 + (upright ? 4 : flat ? -30 - (crowded && i % 2 ? 15 : 0) : -8)} fontSize={11} fill={colors.textSecondary} textAnchor={upright ? 'start' : 'middle'} fontFamily={SVG_FONT}>
-                {l.label}
-              </SvgText>
-            ) : null;
-          })}
-        </Svg>
+        <>
+          <View accessible accessibilityRole="image" accessibilityLabel={desc}>
+            <Svg width={width} height={height}>
+              {/* Blueprint grid */}
+              {Array.from({ length: Math.ceil(width / 22) }, (_, i) => (
+                <Line key={`v${i}`} x1={i * 22} y1={0} x2={i * 22} y2={height} stroke={INK} strokeOpacity={0.07} />
+              ))}
+              {Array.from({ length: Math.ceil(height / 22) }, (_, i) => (
+                <Line key={`h${i}`} x1={0} y1={i * 22} x2={width} y2={i * 22} stroke={INK} strokeOpacity={0.07} />
+              ))}
+              {topology.links.map((l, i) => {
+                const [a, b] = [pos(l.a), pos(l.b)];
+                return <Line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={line} strokeWidth={bare ? 3 : 4} strokeDasharray={up ? undefined : '7 6'} />;
+              })}
+            </Svg>
+          </View>
+          {up && !reduce && !bare && topology.links.map((l, i) => <Packet key={i} a={pos(l.a)} b={pos(l.b)} delay={i * 260} />)}
+          <View pointerEvents="none" style={{ position: 'absolute' }}>
+            <Svg width={width} height={height}>
+              {topology.nodes.map((n, i) => {
+                const p = pos(n.id);
+                // Four across is tight: every other note drops a line so they don't run together.
+                const crowded = topology.nodes.filter((o) => o.y === n.y).length > 3;
+                const drop = crowded && i % 2 ? 14 : 0;
+                const isActive = !!active && nodeFor(topology, active)?.id === n.id;
+                return (
+                  <React.Fragment key={n.id}>
+                    <Rect x={p.x - 29 * size} y={p.y - 23 * size} width={58 * size} height={46 * size} rx={8} fill={PAPER} stroke={isActive ? DOWN : 'none'} strokeWidth={3} />
+                    <G transform={`translate(${p.x} ${p.y}) scale(${size})`}>
+                      <Device kind={n.kind} x={0} y={0} />
+                    </G>
+                    {!bare && <Rect x={p.x - 30} y={p.y + 25} width={60} height={18} rx={4} fill={PAPER} />}
+                    {!bare && n.note && <Rect x={p.x - 40} y={p.y + 43 + drop} width={80} height={14} rx={4} fill={PAPER} />}
+                    {!bare && (
+                      <SvgText x={p.x} y={p.y + 38} fontSize={13} fill={INK} textAnchor="middle" fontFamily={SVG_FONT}>
+                        {n.label}
+                      </SvgText>
+                    )}
+                    {!bare && n.note && (
+                      <SvgText x={p.x} y={p.y + 53 + drop} fontSize={11} fill={FAINT} textAnchor="middle" fontFamily={SVG_FONT}>
+                        {n.note}
+                      </SvgText>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+              {/* Link labels go on last: beside upright links, above flat ones so the devices don't cover them. */}
+              {!bare &&
+                topology.links.map((l, i) => {
+                  const [a, b] = [pos(l.a), pos(l.b)];
+                  const steep = Math.abs(b.x - a.x) < Math.abs(b.y - a.y);
+                  // Long labels don't fit beside a steep link unless it's straight up.
+                  const upright = steep && (a.x === b.x || (l.label?.length ?? 0) < 9);
+                  const flat = a.y === b.y;
+                  const crowded = topology.nodes.length > 3;
+                  // Slanted links: the label sits on the outer side, clear of both devices.
+                  const lean = Math.sign(b.x - a.x) || 0;
+                  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+                  const at = flat
+                    ? { x: mid.x, y: mid.y - 32 - (crowded && i % 2 ? 15 : 0), anchor: 'middle' as const }
+                    : upright
+                      ? { x: mid.x + (lean < 0 ? -12 : lean > 0 ? 12 : 36), y: mid.y + 4, anchor: lean < 0 ? ('end' as const) : ('start' as const) }
+                      : { x: mid.x - 10, y: mid.y + (b.y > a.y ? 26 : -8), anchor: 'end' as const };
+                  return l.label ? (
+                    <SvgText key={i} x={at.x} y={at.y} fontSize={11} fill={FAINT} textAnchor={at.anchor} fontFamily={SVG_FONT}>
+                      {l.label}
+                    </SvgText>
+                  ) : null;
+                })}
+            </Svg>
+          </View>
+          {onPick &&
+            devices.map((d) => {
+              const n = nodeFor(topology, d);
+              if (!n) return null;
+              const p = pos(n.id);
+              return (
+                <Pressy
+                  key={d}
+                  onPress={() => onPick(d)}
+                  haptic="selection"
+                  hitSlop={4}
+                  accessibilityLabel={`Open the ${d} console`}
+                  accessibilityState={{ selected: d === active }}
+                  style={{ position: 'absolute', left: p.x - 32, top: p.y - 26, width: 64, height: 68 }}
+                />
+              );
+            })}
+        </>
       )}
     </View>
   );

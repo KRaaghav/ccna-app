@@ -23,7 +23,7 @@ import { SWEEP_BONUS_XP } from '../../lib/daily';
 import { checkNewBadges, checkNewGear, getBestByRef, getCardStates, getDailyLog, getDailyStatus, getMastery, getSummary, getWeeklyPass } from '../../lib/db';
 import { weakestTopics } from '../../lib/quizBuilder';
 import { levelInfo } from '../../lib/scoring';
-import { isDue } from '../../lib/srs';
+import { sortCards } from '../../lib/srs';
 import { dayKey, daysBetween } from '../../lib/streak';
 import { daysLeftInWeek } from '../../lib/weekly';
 import { enter, GUTTER, space, useTheme } from '../../theme';
@@ -62,7 +62,7 @@ export default function Home() {
     const gear = await checkNewGear(db);
     if (fresh.length || gear.length || daily.sweptNow || pass.filledNow)
       setReward({ badges: BADGES.filter((b) => fresh.includes(b.id)), gear, sweepXp: daily.sweptNow ? SWEEP_BONUS_XP : undefined, passFilled: pass.filledNow });
-    const dueCards = flashcards.filter((c) => isDue(states.get(c.id))).length;
+    const dueCards = sortCards(flashcards, states).review.length;
     // Next topic to study: in the weakest section, the first topic without a passing quick check.
     const order = weakestTopics(mastery, 6);
     const nextTopic = order.flatMap((s) => TOPICS_MAP.filter((t) => t.section === s)).find((t) => (quick[t.id] ?? 0) < 0.8);
@@ -94,7 +94,7 @@ export default function Home() {
   const next: NextStep = !dailyDone
     ? { icon: 'bolt', title: 'Daily challenge', reason: '5 questions and a subnet problem, +50 XP', go: () => router.push({ pathname: '/quiz', params: { mode: 'daily' } }) }
     : data.dueCards >= 10
-      ? { icon: 'cards', title: `${data.dueCards} flashcards due`, reason: 'Reviewing on time locks them into memory', go: () => router.push('/flashcards') }
+      ? { icon: 'cards', title: `${data.dueCards} flashcards to review`, reason: 'Reviewing on time locks them into memory', go: () => router.push('/flashcards') }
       : data.nextTopic
         ? {
             icon: 'book',

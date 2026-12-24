@@ -1,8 +1,9 @@
 // Renders any question type and collects the user's response.
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { choiceOrder } from '../../lib/quizBuilder';
 import { shuffle } from '../../lib/random';
 import { Question, TOPICS, UserResponse } from '../../lib/types';
 import { layout, radius, space, topicColor, type, useTheme } from '../../theme';
@@ -69,7 +70,7 @@ export function QuestionView({ question: q, response, onChange, revealed }: Prop
       <Txt variant="footnote" tone="secondary">
         {TYPE_HINT[q.type]}
       </Txt>
-      {(q.type === 'single' || q.type === 'multi') && <Choices q={q} response={response} onChange={onChange} revealed={revealed} />}
+      {(q.type === 'single' || q.type === 'multi') && <Choices key={q.id} q={q} response={response} onChange={onChange} revealed={revealed} />}
       {q.type === 'order' && <OrderList q={q} response={response as number[]} onChange={onChange} revealed={revealed} />}
       {q.type === 'match' && <MatchList q={q} response={response as number[]} onChange={onChange} revealed={revealed} />}
       {q.type === 'fill' && (
@@ -106,11 +107,14 @@ export function QuestionView({ question: q, response, onChange, revealed }: Prop
 function Choices({ q, response, onChange, revealed }: Omit<Props, 'question'> & { q: Question }) {
   const { colors } = useTheme();
   const multi = q.type === 'multi';
+  // Mixed once per question, so the right answer isn't always in the same place.
+  const [order] = useState(() => choiceOrder(q));
   const selected = new Set(multi ? ((response as number[]) ?? []) : response === null ? [] : [response as number]);
   const correct = new Set(multi ? (q.answer as number[]) : [q.answer as number]);
   return (
     <View style={{ gap: space.xs }}>
-      {q.options.map((opt, i) => {
+      {order.map((i, place) => {
+        const opt = q.options[i];
         const isSel = selected.has(i);
         const isRight = correct.has(i);
         let border = isSel ? colors.accent : colors.border;
@@ -140,7 +144,7 @@ function Choices({ q, response, onChange, revealed }: Omit<Props, 'question'> & 
             sink={3}
             accessibilityRole={multi ? 'checkbox' : 'radio'}
             accessibilityState={{ checked: isSel, disabled: revealed }}
-            accessibilityLabel={`${String.fromCharCode(65 + i)}. ${opt}${state}`}
+            accessibilityLabel={`${String.fromCharCode(65 + place)}. ${opt}${state}`}
             onPress={() => {
               if (multi) {
                 const next = new Set(selected);
@@ -177,7 +181,7 @@ function Choices({ q, response, onChange, revealed }: Omit<Props, 'question'> & 
                 <Icon name={isRight ? 'check' : 'close'} size={18} color={badgeFg} />
               ) : (
                 <Txt variant="subhead" weight="700" color={badgeFg} maxFontSizeMultiplier={1.4}>
-                  {String.fromCharCode(65 + i)}
+                  {String.fromCharCode(65 + place)}
                 </Txt>
               )}
             </View>

@@ -13,14 +13,14 @@ No ads, no paywall, no account.
 
 | Area | What's included |
 |---|---|
-| **Study** | All 6 exam sections are split into 38 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 186 original questions in total. |
+| **Study** | All 6 exam sections are split into 38 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 452 original questions in total. |
 | **Practice** | A 100-question/120-minute mock exam weighted like the real exam, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
-| **Subnet trainer** | Random IPv4 problems (network, broadcast, first/last host, host count, mask, wildcard), plus VLSM and IPv6 drills (shortening, expanding, EUI-64). Three difficulty levels, a timer, best times, and a step-by-step worked solution when you miss. |
+| **Subnet trainer** | Random IPv4 problems (network, broadcast, first/last host, host count, mask, wildcard), plus VLSM and IPv6 drills (shortening, expanding, EUI-64). Three difficulty levels, an address keypad, a view of the network and host bits, a timer, best times, and a step-by-step worked solution when you miss. |
 | **Flashcards** | SM-2 spaced repetition. Decks: ports, OSI/TCP-IP, show commands, acronyms, administrative distance and key terms. Swipe right if you know it, left if you're still learning. |
 | **Progress** | Mastery rings per topic, an accuracy chart, a readiness score, stats and badges. |
 | **Habits** | Daily goal, XP and levels, streaks with streak freezes, badges, a study plan built from your exam date, a Pomodoro timer and a daily reminder. |
 | **IOS simulator** | Router and switch CLI with abbreviations, `?` help, tab-complete, history and `show` commands. |
-| **Guided labs** | 11 labs with topology diagrams and live auto-checks: VLANs and trunking, inter-VLAN routing, static and floating routes, OSPF, standard and extended ACLs, NAT/PAT, DHCP, port security, SSH and EtherChannel. |
+| **Guided labs** | 11 labs with tappable topology diagrams and live auto-checks: VLANs and trunking, inter-VLAN routing, static and floating routes, OSPF, standard and extended ACLs, NAT/PAT, DHCP, port security, SSH and EtherChannel. |
 | **Toolbox** | Subnet calculator, binary/decimal/hex converter, wildcard calculator, port lookup, AD table and a searchable cheat sheet. |
 | **AI tutor** | "Explain this" on every question, a CCNA-only chat with an "explain like I'm 15" option, AI-generated questions for weak topics, and a lab coach that gives hints. Limited to about 20 requests per day. |
 | **Your data** | Export and import a backup file, and import your own question files. |
@@ -47,7 +47,7 @@ Expo Go has to support the same Expo SDK version as this project (SDK 58). If it
 ### Run the tests
 
 ```bash
-npm test            # 209 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
+npm test            # 223 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
 npx expo-doctor     # Expo project health check
 npm run typecheck   # TypeScript
 npx expo lint       # ESLint
@@ -90,7 +90,7 @@ The design rules (type scale, touch targets, contrast and haptics) are in [`docs
 
 There are two ways to add questions:
 
-- **Bundle them with the app:** add them to `src/data/questions/custom.json`. The app copies the question files into its database on every launch, so changes show up after a reload.
+- **Bundle them with the app:** add them to `src/data/questions/custom.json`. The app copies the question files into its database whenever they change, so edits show up after a reload.
 - **Import a file on the phone:** go to **Settings → Import questions (JSON)** and pick a `.json` file. Invalid questions are skipped, and the app tells you why.
 
 A file can be a plain list `[ ... ]` or `{ "questions": [ ... ] }`. Run `npm test` after editing. The tests check every bundled question. To include a question in a topic’s quick check, set `subtopic` to that topic’s exact title from `src/data/blueprint.ts` (for example `"OSPFv2"`).

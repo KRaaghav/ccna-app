@@ -72,7 +72,7 @@ export function buildStudyPlan(
       'Review every missed question from those exams',
       'Weak-spot quiz every other day',
       'Flashcards: clear all due cards daily',
-      'Light review the day before — rest up!',
+      'Light review the day before, then rest',
     ],
   });
   return { weeksLeft, weeks, topicHours };
@@ -81,7 +81,7 @@ export function buildStudyPlan(
 function tasksFor(focus: Topic[], hours: number): string[] {
   const qs = Math.max(20, Math.round(hours * 15));
   const tasks = [
-    `${qs} practice questions on ${focus.map((t) => TOPICS[t].short).join(' + ')}`,
+    `${qs} practice questions on ${focus.map((t) => TOPICS[t].short).join(' and ')}`,
     'Flashcards: clear due cards daily',
     'Daily challenge every day',
   ];

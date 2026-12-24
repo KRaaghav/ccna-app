@@ -1,9 +1,14 @@
 // Free-play terminal with a router and a switch.
 
+import { Stack } from 'expo-router';
 import React, { useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { DeviceTabs, Rack, Unit } from '../components/Rack';
+import { LightStatusBar } from '../components/LightStatusBar';
 import { TermLine, Terminal } from '../components/Terminal';
-import { Button, Card, Screen, Segmented, Txt } from '../components/ui';
+import { Button, Screen, Txt } from '../components/ui';
 import { IosSession } from '../lib/ios/cli';
+import { font, space, useTheme } from '../theme';
 
 const WELCOME: TermLine[] = [
   { text: 'Uplink IOS simulator. Type "?" for help, or tap the word hints.', kind: 'output' },
@@ -12,6 +17,7 @@ const WELCOME: TermLine[] = [
 ];
 
 export default function Simulator() {
+  const { colors } = useTheme();
   const [which, setWhich] = useState<'router' | 'switch'>('router');
   const [version, setVersion] = useState(0);
   const sessions = useMemo(
@@ -23,31 +29,32 @@ export default function Simulator() {
   const [lines, setLines] = useState<Record<string, TermLine[]>>({ router: WELCOME, switch: WELCOME });
 
   return (
-    <Screen keyboard>
-      <Segmented
-        label="Device"
-        value={which}
-        onChange={setWhich}
-        options={[
-          { value: 'router', label: 'Router R1' },
-          { value: 'switch', label: 'Switch SW1' },
-        ]}
-      />
-      <Terminal
-        key={`${which}-${version}`}
-        session={sessions[which]}
-        lines={lines[which]}
-        setLines={(l) => setLines((prev) => ({ ...prev, [which]: l }))}
-        height={380}
-      />
-      <Card muted>
-        <Txt variant="footnote" tone="secondary">
-          Abbreviations work (“sh ip int br”), “?” lists options, ⇥ completes a word and ↑ recalls history. This practice
-          simulator covers common CCNA commands, not every IOS feature.
-        </Txt>
-      </Card>
+    <Screen keyboard background={colors.rack}>
+      <LightStatusBar />
+      <Stack.Screen options={{ headerStyle: { backgroundColor: colors.rack }, headerTintColor: colors.onRack, headerTitleStyle: { color: colors.onRack, fontFamily: font.black } }} />
+      <Rack>
+        <Unit color="#34434F">
+          <View style={{ paddingVertical: space.sm, gap: space.sm }}>
+            <DeviceTabs names={['Router R1', 'Switch SW1']} active={which === 'router' ? 'Router R1' : 'Switch SW1'} onChange={(n) => setWhich(n === 'Router R1' ? 'router' : 'switch')} />
+            <View style={{ marginHorizontal: -10 }}>
+              <Terminal
+                key={`${which}-${version}`}
+                session={sessions[which]}
+                lines={lines[which]}
+                setLines={(l) => setLines((prev) => ({ ...prev, [which]: l }))}
+                height={380}
+              />
+            </View>
+          </View>
+        </Unit>
+      </Rack>
+      <Txt variant="callout" color={colors.onRack}>
+        Abbreviations work (“sh ip int br”), “?” lists options, ⇥ completes a word and ↑ recalls history. This practice
+        simulator covers common CCNA commands, not every IOS feature.
+      </Txt>
       <Button
-        kind="tertiary"
+        size="md"
+        kind="secondary"
         icon="refresh"
         title="Reset devices"
         onPress={() => {
