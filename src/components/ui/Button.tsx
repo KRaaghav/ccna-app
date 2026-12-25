@@ -84,7 +84,8 @@ export function Button({
           style={[
             {
               minHeight: size === 'lg' ? 50 : 42,
-              paddingHorizontal: size === 'lg' ? space.xl : space.md,
+              // A short label in a narrow button needs its room for the word.
+              paddingHorizontal: size === 'lg' ? space.xl : !icon && !iconRight && title.length < 6 ? space.xs : space.md,
               paddingVertical: space.xs,
               borderRadius: radius.md,
               borderWidth: outlined ? 1 : 0,

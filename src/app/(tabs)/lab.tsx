@@ -123,9 +123,9 @@ export default function Labs() {
                 Pick one to start. IPv4: find the network, hosts and mask. VLSM: split a network into right-sized pieces. IPv6: shorten and expand addresses.
               </Txt>
               <View style={{ flexDirection: 'row', gap: space.xs }}>
-                <Button size="md" kind="secondary" title="IPv4" accessibilityHint="Network, broadcast, hosts, masks and wildcards" onPress={() => go('ipv4')} style={{ flex: 1, paddingHorizontal: space.xxs }} />
-                <Button size="md" kind="secondary" title="VLSM" accessibilityHint="Split a /24 into right-sized subnets" onPress={() => go('vlsm')} style={{ flex: 1, paddingHorizontal: space.xxs }} />
-                <Button size="md" kind="secondary" title="IPv6" accessibilityHint="Shorten, expand and EUI-64" onPress={() => go('ipv6')} style={{ flex: 1, paddingHorizontal: space.xxs }} />
+                <Button size="md" kind="secondary" title="IPv4" accessibilityHint="Network, broadcast, hosts, masks and wildcards" onPress={() => go('ipv4')} style={{ flex: 1 }} />
+                <Button size="md" kind="secondary" title="VLSM" accessibilityHint="Split a /24 into right-sized subnets" onPress={() => go('vlsm')} style={{ flex: 1 }} />
+                <Button size="md" kind="secondary" title="IPv6" accessibilityHint="Shorten, expand and EUI-64" onPress={() => go('ipv6')} style={{ flex: 1 }} />
               </View>
             </View>
           </Unit>
