@@ -1,5 +1,7 @@
 // Reference tables for the toolbox. Written from scratch for this app.
 
+import type { IconName } from '../components/ui/Icon';
+
 export const TOOLS = [
   { id: 'subnet', icon: '🧮', title: 'Subnet calculator', body: 'Network, broadcast, hosts and masks for any IPv4/prefix' },
   { id: 'convert', icon: '🔢', title: 'Binary / decimal / hex', body: 'Convert numbers and IP addresses' },
@@ -8,6 +10,15 @@ export const TOOLS = [
   { id: 'ad', icon: '🛣️', title: 'Admin distance', body: 'Which route source wins' },
   { id: 'cheatsheet', icon: '📋', title: 'Cheat sheet', body: 'Searchable IOS commands' },
 ] as const;
+
+export const TOOL_ICONS: Record<string, IconName> = {
+  subnet: 'calculator',
+  convert: 'code',
+  wildcard: 'puzzle',
+  ports: 'server',
+  ad: 'map',
+  cheatsheet: 'document',
+};
 
 export interface PortInfo {
   port: string;

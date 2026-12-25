@@ -22,16 +22,17 @@ interface Stop {
 const MAIN: Stop[] = [
   { href: '/', title: 'Home', icon: 'home', under: [] },
   { href: '/practice', title: 'Study', icon: 'academic', under: ['/section', '/topic', '/quiz', '/results', '/ride', '/ai-practice'] },
-  { href: '/lab', title: 'Labs', icon: 'terminal', under: ['/labs', '/tickets', '/simulator', '/subnet', '/toolbox', '/port-rush'] },
+  { href: '/lab', title: 'Labs', icon: 'terminal', under: ['/labs', '/tickets', '/simulator', '/subnet', '/port-rush'] },
   { href: '/cards', title: 'Cards', icon: 'cards', under: ['/flashcards'] },
   { href: '/progress', title: 'Progress', icon: 'chart', under: ['/badges'] },
 ];
 const MORE: Stop[] = [
-  { href: '/quiet', title: 'Quiet car', icon: 'moon', under: [] },
-  { href: '/locker', title: 'Pip’s locker', icon: 'star', under: [] },
   { href: '/tutor', title: 'Ask Pip', icon: 'chat', under: [] },
   { href: '/plan', title: 'Study plan', icon: 'map', under: [] },
   { href: '/pomodoro', title: 'Focus timer', icon: 'clock', under: [] },
+  { href: '/toolbox', title: 'Calculators', icon: 'wrench', under: [] },
+  { href: '/quiet', title: 'Quiet car', icon: 'moon', under: [] },
+  { href: '/locker', title: 'Pip’s locker', icon: 'star', under: [] },
   { href: '/search', title: 'Search', icon: 'search', under: [] },
   { href: '/settings', title: 'Settings', icon: 'cog', under: ['/about', '/account'] },
 ];

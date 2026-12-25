@@ -5,36 +5,40 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import {
   Card,
-  CardButton,
+  Columns,
   EmptyState,
-  Icon,
   LineChart,
   ListGroup,
   ListRow,
-  ProgressBar,
   Screen,
   SectionHeader,
+  Segmented,
   SkeletonScreen,
   Txt,
 } from '../../components/ui';
 import { MasteryLines, NumbersLog, ReadinessLine, StudyCalendar } from '../../components/ProgressParts';
 import { HowItWorks } from '../../components/HowItWorks';
+import { StreakCard } from '../../components/StreakCard';
+import { WeeklyPass } from '../../components/WeeklyPass';
 import { StrengthMap } from '../../components/StrengthMap';
 import { SECTIONS } from '../../data/blueprint';
+import { daysLeftInWeek } from '../../lib/weekly';
+import { useView } from '../../hooks/useView';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { calendarWeeks } from '../../lib/calendar';
 import { dayKey } from '../../lib/streak';
 import { BADGES } from '../../lib/badges';
-import { getAccuracyByDay, getAnswerHistory, getBadgeStats, getDailyLog, getMastery, getMeta, getSessions, getSummary, getTopicAccuracy } from '../../lib/db';
+import { getAccuracyByDay, getAnswerHistory, getBadgeStats, getDailyLog, getMastery, getMeta, getSessions, getSummary, getTopicAccuracy, getWeeklyPass } from '../../lib/db';
 import { countsForReadiness, LEVELS, parseExamRef } from '../../lib/mockExam';
 import { quizTitle } from '../../lib/quizSession';
 import { topicStrengths } from '../../lib/review';
-import { PASS_PERCENT, readinessScore } from '../../lib/scoring';
-import { enter, GUTTER, space, topicColor, useTheme } from '../../theme';
+import { levelInfo, PASS_PERCENT, readinessScore } from '../../lib/scoring';
+import { enter, radius, space, topicColor, useTheme } from '../../theme';
 
 export default function Progress() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
+  const [view, setView] = useView(['overview', 'topics', 'rewards'] as const);
   const { data } = useFocusLoad(async () => {
     const [mastery, summary, accuracy, byDay, allExams, recent, badgeStats, badges, log, history] = await Promise.all([
       getMastery(db),
@@ -48,13 +52,14 @@ export default function Progress() {
       getDailyLog(db),
       getAnswerHistory(db),
     ]);
+    const pass = await getWeeklyPass(db);
     const exams = allExams.filter((e) => countsForReadiness(e.ref)).slice(0, 3);
-    return { mastery, summary, accuracy, byDay, exams, recent, badgeStats, strengths: topicStrengths(history), calendar: calendarWeeks(dayKey(), log, 15), badgeIds: JSON.parse(badges ?? '[]') as string[] };
+    return { pass, active: new Set(log.filter((d) => d.xp > 0).map((d) => d.day)), frozen: new Set(log.filter((d) => d.frozen).map((d) => d.day)), mastery, summary, accuracy, byDay, exams, recent, badgeStats, strengths: topicStrengths(history), calendar: calendarWeeks(dayKey(), log, 15), badgeIds: JSON.parse(badges ?? '[]') as string[] };
   });
 
   if (!data) {
     return (
-      <Screen tab title="Progress">
+      <Screen tab wide title="Progress">
         <SkeletonScreen rows={4} />
       </Screen>
     );
@@ -66,9 +71,23 @@ export default function Progress() {
   const overall = answered ? Math.round((data.accuracy.reduce((s, a) => s + a.correct, 0) / answered) * 100) : 0;
   const weakest = [...SECTIONS].sort((a, b) => data.mastery[a.id] - data.mastery[b.id]);
 
+  const lvl = levelInfo(data.summary.xp);
+
   return (
-    <Screen tab title="Progress">
-      <View style={{ marginHorizontal: -GUTTER, backgroundColor: colors.hero, padding: space.lg }}>
+    <Screen tab wide title="Progress">
+      <Segmented
+        label="Part of Progress"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'overview', label: 'Overview' },
+          { value: 'topics', label: 'Topics' },
+          { value: 'rewards', label: 'Rewards' },
+        ]}
+      />
+      {view === 'overview' && (
+        <Columns left={<>
+      <View style={{ borderRadius: radius.lg, backgroundColor: colors.hero, padding: space.lg }}>
         <ReadinessLine
           readiness={readiness}
           title={readiness >= PASS_PERCENT ? 'Looking exam-ready' : readiness >= 60 ? 'Getting close' : 'Building up'}
@@ -89,23 +108,6 @@ export default function Progress() {
         />
       </View>
 
-      <SectionHeader title="Days you studied" body="Brighter means you did more that day." />
-      <StudyCalendar weeks={data.calendar} />
-
-      <SectionHeader title="How well you know each section" />
-      <Animated.View entering={enter(1)} style={{ gap: space.xs }}>
-        <Txt variant="footnote" tone="secondary" style={{ marginTop: -space.xs }}>
-          The share of your last 20 answers you got right, lowest first. It starts low, because it takes 20 answers in a section to reach 100%.
-        </Txt>
-        <MasteryLines
-          onOpen={(id) => router.push({ pathname: '/section/[id]', params: { id: String(id) } })}
-          rows={weakest.map((s) => ({ id: s.id, title: s.title, mastery: Math.round(data.mastery[s.id] * 100), color: topicColor(colors, s.id) }))}
-        />
-      </Animated.View>
-
-      <SectionHeader title="Topic by topic" />
-      <StrengthMap strengths={data.strengths} />
-
       <SectionHeader title="Your numbers" />
       <NumbersLog
         entries={[
@@ -120,6 +122,7 @@ export default function Progress() {
         ]}
       />
 
+      </>} right={<>
       <SectionHeader title="Accuracy, last 30 days" />
       <Animated.View entering={enter(3)}>
         <Card>
@@ -130,20 +133,6 @@ export default function Progress() {
           )}
         </Card>
       </Animated.View>
-
-      <SectionHeader title="Badges" />
-      <CardButton onPress={() => router.push('/badges')} accessibilityLabel={`Badges: ${data.badgeIds.length} of ${BADGES.length} earned`}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <Icon name="trophy" solid color={colors.streak} size={32} />
-          <View style={{ flex: 1, gap: 6 }}>
-            <Txt variant="headline">
-              {data.badgeIds.length} of {BADGES.length} earned
-            </Txt>
-            <ProgressBar value={data.badgeIds.length / BADGES.length} color={colors.streak} height={6} />
-          </View>
-          <Icon name="chevronRight" size={18} color={colors.textTertiary} />
-        </View>
-      </CardButton>
 
       <SectionHeader title="Recent sessions" />
       {data.recent.length === 0 ? (
@@ -160,6 +149,58 @@ export default function Progress() {
             />
           ))}
         </ListGroup>
+      )}
+        </>} />
+      )}
+      {view === 'topics' && (
+        <Columns left={<>
+      <SectionHeader title="How well you know each section" />
+      <Animated.View entering={enter(1)} style={{ gap: space.xs }}>
+        <Txt variant="footnote" tone="secondary" style={{ marginTop: -space.xs }}>
+          The share of your last 20 answers you got right, lowest first. It starts low, because it takes 20 answers in a section to reach 100%.
+        </Txt>
+        <MasteryLines
+          onOpen={(id) => router.push({ pathname: '/section/[id]', params: { id: String(id) } })}
+          rows={weakest.map((s) => ({ id: s.id, title: s.title, mastery: Math.round(data.mastery[s.id] * 100), color: topicColor(colors, s.id) }))}
+        />
+      </Animated.View>
+
+      </>} right={<>
+      <SectionHeader title="Topic by topic" />
+      <StrengthMap strengths={data.strengths} />
+
+        </>} />
+      )}
+      {view === 'rewards' && (
+        <Columns left={<>
+          <StreakCard
+            streak={data.summary.streak}
+            longest={data.summary.longest}
+            freezes={data.summary.freezes}
+            studiedToday={(data.summary.today?.xp ?? 0) > 0}
+            today={dayKey()}
+            active={data.active}
+            frozen={data.frozen}
+          />
+          <HowItWorks
+            title="How streaks and freezes work"
+            points={[
+              'Do anything that earns XP, even one question, and the day counts.',
+              'Every 7 days in a row earns a freeze. You can hold 2.',
+              'Miss a day and a freeze is used for you, so your streak survives.',
+            ]}
+          />
+      </>} right={<>
+          <WeeklyPass punches={data.pass.punches} full={data.pass.full} daysLeft={daysLeftInWeek(dayKey())} />
+          <ListGroup>
+            <ListRow icon="star" title={`Level ${lvl.level}`} subtitle={`${lvl.needed - lvl.into} XP to level ${lvl.level + 1}`} value={`${lvl.into}/${lvl.needed}`} />
+            <ListRow icon="trophy" title="Badges" subtitle="Milestones you’ve earned" value={`${data.badgeIds.length}/${BADGES.length}`} onPress={() => router.push('/badges')} />
+            <ListRow icon="user" title="Pip’s locker" subtitle="Hats, colors and places, earned by studying" onPress={() => router.push('/locker')} />
+          </ListGroup>
+      <SectionHeader title="Days you studied" body="Brighter means you did more that day." />
+      <StudyCalendar weeks={data.calendar} />
+
+        </>} />
       )}
     </Screen>
   );

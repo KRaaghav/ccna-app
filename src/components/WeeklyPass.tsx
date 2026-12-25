@@ -1,4 +1,4 @@
-// The weekly pass on Home: a paper ticket that gets a hole punched per goal.
+// The weekly pass: a paper ticket that gets a hole punched per goal.
 
 import { router } from 'expo-router';
 import React from 'react';
@@ -15,11 +15,11 @@ const FAINT = '#CFE4F5';
 const HOLE = 46;
 
 const GO: Record<Punch['id'], () => void> = {
-  days: () => router.push('/progress'),
-  questions: () => router.push('/practice'),
+  days: () => router.navigate('/'),
+  questions: () => router.navigate({ pathname: '/practice', params: { view: 'quizzes' } }),
   cards: () => router.push('/flashcards'),
   subnets: () => router.push({ pathname: '/subnet', params: { kind: 'ipv4' } }),
-  stops: () => router.push('/practice'),
+  stops: () => router.navigate({ pathname: '/practice', params: { view: 'topics' } }),
   minutes: () => router.push('/pomodoro'),
 };
 

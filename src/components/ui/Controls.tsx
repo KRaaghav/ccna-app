@@ -52,7 +52,7 @@ export function Segmented<T extends string | number>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      style={{ flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: 3, gap: 3 }}
+      style={{ flexDirection: 'row', width: '100%', maxWidth: 520, backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: 3, gap: 3 }}
     >
       {options.map((o) => {
         const selected = o.value === value;

@@ -1,12 +1,12 @@
-// Home's streak: a living flame, the day count, this week, and the next
+// The streak: a living flame, the day count, this week, and the next
 // milestone. The flame is gray until you study, so the first answer lights it.
 
 import React from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { addDays } from '../lib/streak';
 import { space, useTheme } from '../theme';
 import { Flame, IceCube } from './Flame';
-import { CardButton, Icon, ProgressBar, Txt } from './ui';
+import { Card, Icon, ProgressBar, Txt } from './ui';
 
 const MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365];
 const WEEKDAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -62,11 +62,11 @@ interface Props {
   today: string;
   active: Set<string>;
   frozen: Set<string>;
-  onPress: () => void;
 }
 
-export function StreakCard({ streak, longest, freezes, studiedToday, today, active, frozen, onPress }: Props) {
+export function StreakCard({ streak, longest, freezes, studiedToday, today, active, frozen }: Props) {
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
   const goal = nextMilestone(streak);
   const prev = [...MILESTONES].reverse().find((m) => m <= streak) ?? 0;
   const toGo = goal - streak;
@@ -80,9 +80,9 @@ export function StreakCard({ streak, longest, freezes, studiedToday, today, acti
           : 'Study today to keep your flame alive.';
 
   return (
-    <CardButton onPress={onPress} accessibilityLabel={`${streak} day streak. ${message} ${freezes} streak freezes. Longest streak ${longest} days.`} style={{ gap: space.md }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Flame size={82} lit={studiedToday && streak > 0} sparks />
+    <Card accessible accessibilityLabel={`${streak} day streak. ${message} ${freezes} streak freezes. Longest streak ${longest} days.`} style={{ gap: space.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: width < 350 ? space.xs : space.md }}>
+        <Flame size={width < 350 ? 56 : 82} lit={studiedToday && streak > 0} sparks />
         <View style={{ flex: 1 }}>
           <Txt variant="largeTitle" style={{ fontSize: 54, lineHeight: 60, fontVariant: ['tabular-nums'] }} maxFontSizeMultiplier={1.3}>
             {streak}
@@ -111,6 +111,6 @@ export function StreakCard({ streak, longest, freezes, studiedToday, today, acti
           {message}
         </Txt>
       </View>
-    </CardButton>
+    </Card>
   );
 }

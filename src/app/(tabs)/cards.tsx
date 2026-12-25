@@ -3,18 +3,18 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { CardFan, DeckTile } from '../../components/DeckStack';
+import { CardFan, DeckRows } from '../../components/DeckStack';
 import { HowItWorks } from '../../components/HowItWorks';
 import { Mascot } from '../../components/Mascot';
-import { Button, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
-import { DECKS } from '../../data/decks';
+import { Button, Columns, Screen, SkeletonScreen, Txt } from '../../components/ui';
+import { DECK_GROUPS, DECKS } from '../../data/decks';
 import flashcards from '../../data/flashcards.json';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { mistakeCards, MISTAKES } from '../../lib/cardDeck';
 import { getCardStates, getMistakeIds, getQuestions } from '../../lib/db';
 import { isLearned, SESSION, sortCards } from '../../lib/srs';
 import { FlashDeck } from '../../lib/types';
-import { enter, GUTTER, space, useTheme } from '../../theme';
+import { enter, radius, space, useTheme } from '../../theme';
 
 export default function Cards() {
   const db = useSQLiteContext();
@@ -42,12 +42,12 @@ export default function Cards() {
   const newToday = Math.min(all.fresh, SESSION.fresh);
 
   return (
-    <Screen tab title="Flashcards" subtitle={`${all.learned} of ${all.total} learned`}>
+    <Screen tab wide title="Flashcards" subtitle={`${all.learned} of ${all.total} learned`}>
       {!states ? (
         <SkeletonScreen rows={6} />
       ) : (
-        <>
-          <Animated.View entering={enter(0)} style={{ marginHorizontal: -GUTTER, backgroundColor: colors.hero, padding: space.lg, gap: space.sm }}>
+        <Columns left={<>
+          <Animated.View entering={enter(0)} style={{ borderRadius: radius.lg, backgroundColor: colors.hero, padding: space.lg, gap: space.sm }}>
             {nextDue ? (
               <CardFan front={nextDue.front} color={colors.cta} />
             ) : (
@@ -71,46 +71,22 @@ export default function Cards() {
               'Know it twice in a row and it counts as learned. You’ll still see it now and then, so it sticks.',
             ]}
           />
-          <SectionHeader title="Your mistakes" body="Made for you from questions you got wrong. Get the question right in a quiz and its card goes away." />
-          {mine.length ? (
-            <View style={{ flexDirection: 'row' }}>
-              <DeckTile
-                id={MISTAKES}
-                title="Questions you missed"
-                wide
-                due={mineSorted?.review.length ?? 0}
-                fresh={mineSorted?.fresh.length ?? 0}
-                learned={states ? mine.filter((c) => isLearned(states.get(c.id))).length : 0}
-                total={mine.length}
-                color={colors.cta}
-                onPress={() => router.push({ pathname: '/flashcards', params: { deck: MISTAKES } })}
-              />
-            </View>
-          ) : (
-            <Txt variant="callout" tone="secondary">
-              Nothing here yet. Miss a question in any quiz and it turns up here as a card.
-            </Txt>
-          )}
-          <SectionHeader title="Decks" body="Study one subject at a time." />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {DECKS.map((d, i) => {
-              const s = stats(d.id);
-              return (
-                <DeckTile
-                  key={d.id}
-                  id={d.id}
-                  title={d.title}
-                  due={s.due}
-                  fresh={s.fresh}
-                  learned={s.learned}
-                  total={s.total}
-                  color={colors.topics[i % 6]}
-                  onPress={() => router.push({ pathname: '/flashcards', params: { deck: d.id } })}
-                />
-              );
-            })}
-          </View>
-        </>
+          <DeckRows title="Made from your mistakes" rows={[
+            {
+              id: MISTAKES,
+              title: 'Questions you missed',
+              note: mine.length ? 'Get one right in a quiz and its card goes away' : 'Miss a question in any quiz and it turns up here',
+              due: mineSorted?.review.length ?? 0,
+              fresh: mineSorted?.fresh.length ?? 0,
+              learned: mine.filter((c) => isLearned(states.get(c.id))).length,
+              total: mine.length,
+            },
+          ]} />
+          </>} right={<>
+          {DECK_GROUPS.map((g) => (
+            <DeckRows key={g.title} title={g.title} rows={g.decks.map((id) => ({ id, title: DECKS.find((d) => d.id === id)!.title, ...stats(id) }))} />
+          ))}
+        </>} />
       )}
     </Screen>
   );

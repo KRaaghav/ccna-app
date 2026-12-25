@@ -17,3 +17,11 @@ export const DECKS: { id: FlashDeck; title: string }[] = [
   { id: 'acronyms', title: 'Acronyms' },
   { id: 'terms', title: 'Key terms' },
 ];
+
+/** How the Cards tab lists them. */
+export const DECK_GROUPS: { title: string; decks: FlashDeck[] }[] = [
+  { title: 'Addressing and basics', decks: ['subnetting', 'ipv6', 'osi', 'ports'] },
+  { title: 'Switching, routing and wireless', decks: ['switching', 'routing', 'ad', 'wireless'] },
+  { title: 'Services, security and automation', decks: ['services', 'security', 'automation'] },
+  { title: 'Commands and words', decks: ['commands', 'config', 'acronyms', 'terms'] },
+];

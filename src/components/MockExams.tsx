@@ -3,18 +3,17 @@
 
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { showAlert } from '../lib/alert';
 import { examRef, Form, FORMS, Level, LEVEL_IDS, LEVELS } from '../lib/mockExam';
 import { EXAM } from '../lib/quizSession';
 import { PASS_PERCENT } from '../lib/scoring';
-import { inkOn, radius, shade, space, useTheme } from '../theme';
+import { radius, space, useTheme } from '../theme';
 import { HowItWorks } from './HowItWorks';
 import { Icon, Pressy, Txt } from './ui';
 
 export function MockExams({ best, paused, last }: { best: Record<string, number>; paused: boolean; /** The level taken most recently, so its scores show first. */ last?: Level }) {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
   const [picked, setLevel] = useState<Level | null>(null);
   const level = picked ?? last ?? 'like';
   const pct = (f: Form, l: Level) => (best[examRef(f, l)] === undefined ? null : Math.round(best[examRef(f, l)] * 100));
@@ -65,10 +64,9 @@ export function MockExams({ best, paused, last }: { best: Record<string, number>
         })}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        {FORMS.map((f, i) => {
+        {FORMS.map((f) => {
           const p = pct(f, level);
-          const color = colors.topics[i];
-          const ink = inkOn(color);
+          const ink = colors.onHero;
           return (
             <Pressy
               key={f}
@@ -76,13 +74,13 @@ export function MockExams({ best, paused, last }: { best: Record<string, number>
               pressScale={0.98}
               sink={3}
               accessibilityLabel={`Mock exam ${f}, ${LEVELS[level].title}. ${p === null ? 'Not taken yet' : `Best score ${p}%`}`}
-              style={{ flexBasis: width > 700 ? '22%' : '46%', flexGrow: 1, minHeight: 104, justifyContent: 'space-between', alignItems: 'flex-start', padding: space.md, borderRadius: radius.md, backgroundColor: color, borderBottomWidth: 5, borderBottomColor: shade(color) }}
+              style={{ flexBasis: '46%', flexGrow: 1, minHeight: 92, justifyContent: 'space-between', alignItems: 'flex-start', padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.1)' }}
             >
               <View style={{ flexDirection: 'row', width: '100%', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Txt variant="largeTitle" color={ink} maxFontSizeMultiplier={1.2} style={{ fontSize: 40, lineHeight: 46 }}>
                   {f}
                 </Txt>
-                <Icon name={p !== null && p >= PASS_PERCENT ? 'checkCircle' : 'play'} solid size={26} color={ink} />
+                <Icon name={p !== null && p >= PASS_PERCENT ? 'checkCircle' : 'play'} solid size={26} color={colors.cta} />
               </View>
               <Txt variant="subhead" weight="700" color={ink}>
                 {p === null ? 'Not taken yet' : `Best ${p}%`}

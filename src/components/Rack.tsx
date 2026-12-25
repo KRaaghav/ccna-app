@@ -5,7 +5,7 @@ import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { GUTTER, shade, space, useTheme } from '../theme';
+import { shade, space, useTheme } from '../theme';
 import { Pressy, Txt } from './ui';
 
 const UNIT = 66;
@@ -41,7 +41,7 @@ export function Rack({ children }: { children: React.ReactNode }) {
   const { colors } = useTheme();
   const rail = { position: 'absolute' as const, top: 0, bottom: 0, width: 16, backgroundColor: colors.rackRail };
   return (
-    <View style={{ marginHorizontal: space.xs - GUTTER, paddingHorizontal: 5, paddingVertical: GAP, gap: GAP }}>
+    <View style={{ paddingHorizontal: 5, paddingVertical: GAP, gap: GAP, backgroundColor: colors.rack, borderRadius: 6, overflow: 'hidden' }}>
       <View style={[rail, { left: 0 }]} />
       <View style={[rail, { right: 0 }]} />
       {children}

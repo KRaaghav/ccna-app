@@ -75,6 +75,7 @@ export function ListRow({
   subtitle,
   icon,
   iconColor,
+  lead,
   right,
   value,
   onPress,
@@ -85,6 +86,8 @@ export function ListRow({
   subtitle?: string;
   icon?: IconName;
   iconColor?: string;
+  /** Drawn in place of an icon. */
+  lead?: React.ReactNode;
   right?: React.ReactNode;
   value?: string;
   onPress?: () => void;
@@ -94,6 +97,7 @@ export function ListRow({
   const { colors } = useTheme();
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 52 }}>
+      {lead}
       {icon && <Icon name={icon} solid size={22} color={iconColor ?? colors.textSecondary} />}
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="headline">{title}</Txt>

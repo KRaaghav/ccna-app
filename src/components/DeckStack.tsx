@@ -1,11 +1,12 @@
 // Flashcard decks drawn as real stacks of cards.
 
+import { router } from 'expo-router';
 import React from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { useReducedMotion, ZoomIn } from 'react-native-reanimated';
 import type { DeckId } from '../lib/cardDeck';
-import { inkOn, radius, shade, space, useTheme } from '../theme';
-import { Icon, IconName, Pressy, ProgressBar, Txt } from './ui';
+import { radius, shade, space, useTheme } from '../theme';
+import { Icon, IconName, ListGroup, Pressy, ProgressBar, SectionHeader, Txt } from './ui';
 
 export const DECK_ICONS: Record<DeckId, IconName> = {
   subnetting: 'calculator',
@@ -26,41 +27,59 @@ export const DECK_ICONS: Record<DeckId, IconName> = {
   mistakes: 'refresh',
 };
 
-/** A deck: a taller pile the more cards are due. */
-export function DeckTile({ id, title, due, fresh, learned, total, color, wide = false, onPress }: { id: DeckId; title: string; due: number; fresh: number; learned: number; total: number; color: string; wide?: boolean; onPress: () => void }) {
+interface DeckRow {
+  id: DeckId;
+  title: string;
+  note?: string;
+  due: number;
+  fresh: number;
+  learned: number;
+  total: number;
+}
+
+/** A group of decks, one per row: how much is learned, and what's waiting. */
+export function DeckRows({ title, rows }: { title: string; rows: DeckRow[] }) {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
-  const layers = due + fresh === 0 ? 0 : due + fresh < 8 ? 1 : 2;
-  const ink = inkOn(color);
   return (
-    <Pressy onPress={onPress} sink={3} accessibilityLabel={`${title}. ${due} due, ${fresh} new. ${learned} of ${total} learned.`} style={{ flexBasis: '46%', flexGrow: 1, maxWidth: wide ? '100%' : '49%', paddingTop: 12, justifyContent: 'flex-start' }}>
-      {Array.from({ length: layers }, (_, i) => (
-        <View key={i} style={{ position: 'absolute', top: 12 - (i + 1) * 6, left: (i + 1) * 7, right: (i + 1) * 7, height: 40, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, zIndex: -i - 1 }} />
-      ))}
-      <View style={{ flex: 1, borderRadius: radius.md + 2, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border }}>
-        <View style={{ height: 62, backgroundColor: color, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.sm }}>
-          <Icon name={DECK_ICONS[id]} solid size={30} color={ink} />
-          {due + fresh > 0 ? (
-            <Txt variant="headline" weight="800" color={ink} maxFontSizeMultiplier={1.2} style={{ fontVariant: ['tabular-nums'] }}>
-              {due ? `${due} due` : `${fresh} new`}
-            </Txt>
-          ) : (
-            <Icon name="check" solid size={24} color={ink} />
-          )}
-        </View>
-        <View style={{ flex: 1, padding: space.sm, gap: space.xs, justifyContent: 'space-between' }}>
-          <Txt variant={width < 350 ? 'subhead' : 'headline'} weight="700">
-            {title}
-          </Txt>
-          <View style={{ gap: 5 }}>
-            <Txt variant="caption" tone="secondary">
-              {learned} of {total} learned
-            </Txt>
-            <ProgressBar value={total ? learned / total : 0} height={6} color={color} label={`${title} learned`} />
-          </View>
-        </View>
-      </View>
-    </Pressy>
+    <View style={{ gap: space.sm }}>
+      <SectionHeader title={title} />
+      <ListGroup inset={56}>
+        {rows.map((d) => (
+          <Pressy
+            key={d.id}
+            onPress={() => router.push({ pathname: '/flashcards', params: { deck: d.id } })}
+            disabled={!d.total}
+            pressScale={0.99}
+            hitSlop={0}
+            accessibilityLabel={`${d.title}. ${d.due} due, ${d.fresh} new. ${d.learned} of ${d.total} learned.${d.note ? ` ${d.note}.` : ''}`}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 56 }}
+          >
+            <Icon name={DECK_ICONS[d.id]} solid size={24} color={d.total ? colors.accent : colors.textTertiary} />
+            <View style={{ flex: 1, gap: 5 }}>
+              <Txt variant="headline">{d.title}</Txt>
+              {d.note && (
+                <Txt variant="footnote" tone="secondary">
+                  {d.note}
+                </Txt>
+              )}
+              {d.learned > 0 && <ProgressBar value={d.learned / d.total} height={5} color={colors.success} label={`${d.title} learned`} />}
+            </View>
+            {d.total > 0 && (
+              <View style={{ alignItems: 'flex-end', minWidth: 62 }}>
+                <Txt variant="subhead" weight="700" tone={d.due ? 'accent' : 'secondary'}>
+                  {d.due ? `${d.due} due` : d.fresh ? `${d.fresh} new` : 'Up to date'}
+                </Txt>
+                {d.learned > 0 && (
+                  <Txt variant="caption" tone="secondary">
+                    {d.learned} of {d.total} learned
+                  </Txt>
+                )}
+              </View>
+            )}
+          </Pressy>
+        ))}
+      </ListGroup>
+    </View>
   );
 }
 

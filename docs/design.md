@@ -39,25 +39,26 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 
 ## Screens
 
-- **Home:** the map, today's stops, the weekly pass (a ticket with six punches, new every Monday) and the streak.
-- **Study:** a departures board. Each section shows its next stop.
+- **Home:** one thing to do next, then every way to study in one grid, today’s goals, the map, planning help and a place to rest. Nothing else. A new feature belongs in a tab, not here.
+- **Study:** three parts: Lessons (every section opens to its topics), Quizzes and Exams. The part lives in the address (`?view=`), so other screens can link to it.
 - **Lesson ride** (`ride/[id]`): key points one at a time in the dark, with bank questions at the stations. Finishing a ride earns XP; only the quick check marks a stop as passed.
-- **Labs:** the rack, with Port Rush mounted on top.
+- **Labs:** three parts: Guided (the rack), Fix it (repair tickets) and Tools (drills, sandbox and calculators).
 - **A lab** (`labs/[id]`): a blueprint of the network over a rack holding the task list and the console. The next task sits right above the prompt. Tap a device on the blueprint to open its console. When every task passes, the links turn green, traffic flows and the devices come online.
 - **Repair tickets** (`tickets`): complaints on paper tickets with a red strip, green once fixed. A ticket describes symptoms only. The bench never hints at the cause until you ask, and it explains the fault once it's closed.
 - **Lab buttons:** every button says in words what it does, never a bare symbol. Terminal keys name the real key underneath (“Finish word”, Tab key). A button that would do nothing is switched off. Help rows say what will happen, and anything that clears work asks first.
 - **Terminal:** wide tables scroll sideways. Never wrap a table, because the columns stop lining up.
-- **Catch-up quiz:** a yellow band on Study. Home suggests it when five or more missed questions are due.
+- **Catch-up quiz:** first under Study, Quizzes. Home suggests it when five or more missed questions are due.
 - **Subnet trainer:** its own keypad, the address split into network and host bits (only when asked), and a picture of the block after each answer. VLSM answers show the range carved up to scale.
 - **Intro:** the map draws itself, you plug SSH into its port, then light your flame. The steps are stops on a line.
-- **Cards:** decks are stacks of cards, taller when more are due. The back of a card has the answer and one memory tip that adds something, never the answer again in other words.
+- **Cards:** decks are grouped rows with what’s waiting in each. The back of a card has the answer and one memory tip that adds something, never the answer again in other words.
 - **Wrong answers:** say what the choice you made really is before anything else. Longer answers are marked part by part. Never scold.
 - **Music:** original pieces only, no vocals, quiet enough to read over. Silent in exams. It never interrupts the person's own music, and Home always has the off button.
-- **Progress:** readiness as a train heading for the pass mark, and a study calendar in flame colors. The strength map has one bar per topic, and tapping a bar names it.
+- **Progress:** three parts: Overview (readiness, numbers, results), Topics (what you know) and Rewards (streak, weekly pass, badges, locker).
 - **Pip's locker:** gear is unlocked only by studying. Nothing can be bought. Five slots: hat, face, held, paint, place. Every locked item says exactly how to earn it.
 - **Quiet car:** always night, in light and dark mode. Things fade slowly, nothing counts down at you, the sound choice is one tap away, and no button is urgent. With reduced motion on, the view stands still.
 - **Mock exams:** A to D are fixed sets, so scores can be compared. Easier exams never count toward readiness.
-- **Wide windows:** from 1000 px the tab bar becomes a transit line down the side. Reading columns stop at 760 px; Home and Study use two.
+- **Wide windows:** from 1000 px the tab bar becomes a transit line down the side, and every tab uses two columns. Other pages stop at 760 px.
+- **Color:** the six line colors mean exam sections and nothing else. Icons are blue, the next step is yellow, and at most one dark panel leads a screen.
 - **Web dialogs:** `showAlert` draws the app's own dialog, never the browser's.
 
 ## Motion and feedback
