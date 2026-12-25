@@ -1,0 +1,1014 @@
+@3|First hop redundancy
+? 2 Which command shows which router is active for an HSRP group?
+= show standby brief
+- show ip route
+- show hsrp neighbors
+- show redundancy
+! HSRP commands on IOS use the word "standby". The brief view shows the group, priority, state and virtual address.
+? 3 R1 and R2 both say they're the HSRP active router for group 10. What is the most likely cause?
+= They can't receive each other's hello messages
+- Both have the same virtual IP address
+- Both have preempt configured
+- R1 has a higher priority than R2
+! A router that hears no hellos assumes it's alone and becomes active. Check the VLAN, the trunk and any ACL between them.
+? 2 Which first hop redundancy protocol can use the real interface address of a router as the virtual address?
+= VRRP
+- HSRP
+- OSPF
+- LACP
+! VRRP allows it, and the router that owns the address gets priority 255. HSRP needs a separate virtual address.
+? 3 Two routers should share the load for VLANs 10 and 20 using HSRP. How is that done?
+= Make R1 active for VLAN 10 and R2 active for VLAN 20
+- Put both routers in the active state for each VLAN
+- Give both VLANs the same virtual address
+- Turn off preemption on both routers
+! Each HSRP group has one active router. Using different ones for different VLANs spreads the traffic.
+? 2 HSRP uses its default timers. How long does the standby router wait without hellos before it takes over?
+= 10 seconds
+- 3 seconds
+- 40 seconds
+- 180 seconds
+! HSRP sends hellos every 3 seconds and has a hold time of 10 seconds.
+? 1 What do hosts have to change when the HSRP active router fails?
+= Nothing
+- Their default gateway
+- Their IP address
+- Their DNS server
+! The standby router takes over the same virtual IP and MAC address, so hosts keep using the same gateway.
+? 3 What will R2 do when R1, the active router, fails and later returns with priority 120?
+# R2# show standby brief
+# Interface  Grp  Pri P State    Active      Standby   Virtual IP
+# Vl10       10   100 P Standby  10.0.10.2   local     10.0.10.1
+= Take over, then give the role back only if R1 has preempt
+- Stay in standby the whole time
+- Take over and always keep the role, whatever R1 does
+- Take over, then always hand the role back to R1
+! R2 becomes active when R1's hellos stop. R1 has the higher priority, but it takes the role back only if preempt is set on R1.
+
+@3|Forwarding decisions
+? 2 Which value does a router compare first when several routes match a destination?
+= The prefix length
+- The administrative distance
+- The metric
+- The age of the route
+! The longest matching prefix always wins. Administrative distance and metric only decide between routes to the same prefix.
+? 3 Which next hop does the router use for a packet to 172.16.5.130?
+# S     172.16.0.0/16 [1/0] via 10.0.0.1
+# O     172.16.5.0/24 [110/3] via 10.0.0.2
+# O     172.16.5.128/26 [110/9] via 10.0.0.3
+# S*    0.0.0.0/0 [1/0] via 10.0.0.4
+= 10.0.0.3
+- 10.0.0.2
+- 10.0.0.1
+- 10.0.0.4
+! 172.16.5.128/26 covers .128 to .191 and is the longest match. Its higher metric doesn't matter, because the other routes are to different prefixes.
+? 2 PC1 sends a packet to a server in another subnet. What destination MAC address does PC1 put in the frame?
+= The MAC address of its default gateway
+- The MAC address of the server
+- FFFF.FFFF.FFFF
+- The MAC address of its switch
+! MAC addresses are only used on the local link. The IP packet inside is still addressed to the server.
+? 3 A router has routes to 10.0.0.0/8 and 10.4.0.0/16. The interface for 10.4.0.0/16 goes down. Where do packets for 10.4.1.1 go?
+= They follow the 10.0.0.0/8 route
+- They are dropped until the interface returns
+- They are queued on the router
+- They go back to the sender
+! When the /16 is removed from the table, the /8 is the longest match that remains.
+? 2 What does an IPv4 router recalculate each time it forwards a packet?
+= The header checksum
+- The TCP sequence number
+- The source port
+- The payload length
+! The TTL goes down by one, so the IPv4 header checksum has to be worked out again.
+? 2 A router holds two OSPF routes to 10.8.0.0/16 with equal cost. How does it send traffic, by default?
+= It shares flows across both paths
+- It uses the oldest route only
+- It sends every packet twice
+- It uses the lower next-hop address only
+! This is equal-cost multipath. Packets of one flow normally stay on one path so they arrive in order.
+? 1 What does a router do with a packet when it has a default route and no better match?
+= Sends it to the default route's next hop
+- Drops it
+- Floods it out of every interface
+- Returns it to the sender
+! A default route, 0.0.0.0/0, matches every address, but only wins when nothing longer matches.
+
+@3|OSPFv2
+? 2 Which command shows the hello and dead timers, the cost and the DR for one interface?
+= show ip ospf interface gi0/0
+- show ip ospf neighbor
+- show ip route ospf
+- show ip protocols
+! The interface view has nearly everything needed to compare two neighbors.
+? 3 These routers share a link and won't become neighbors. What should you change?
+# R1: Gi0/0 10.1.1.1/24, Area 0, Hello 10, Dead 40, Router ID 1.1.1.1
+# R2: Gi0/0 10.1.1.2/24, Area 0, Hello 10, Dead 40, Router ID 1.1.1.1
+= R2's router ID
+- R2's area
+- The hello timer on R1
+- The mask on R2
+! Every router in an OSPF domain needs its own router ID. Here both use 1.1.1.1.
+? 2 You change a router's "router-id" while OSPF is running. When does the new ID take effect?
+= After you restart the OSPF process or reload
+- Immediately
+- After the dead timer ends
+- When a neighbor sends a hello
+! OSPF keeps its ID until "clear ip ospf process" or a reload.
+? 2 What does the OSPF state FULL mean?
+= The two routers have the same link-state database
+- The neighbor table has no more room
+- The link is using all of its bandwidth
+- Only hellos have been exchanged
+! In FULL, the routers have finished exchanging link-state information.
+? 3 R1 has these OSPF settings. Which interfaces run OSPF in area 0?
+# interface Gi0/0 ... ip address 10.1.0.1 255.255.255.0
+# interface Gi0/1 ... ip address 10.1.4.1 255.255.255.0
+# interface Gi0/2 ... ip address 10.2.0.1 255.255.255.0
+# router ospf 1
+#  network 10.1.0.0 0.0.7.255 area 0
+= Gi0/0 and Gi0/1
+- Gi0/0 only
+- All three
+- Gi0/2 only
+! The wildcard 0.0.7.255 matches 10.1.0.0 to 10.1.7.255, which includes the first two interfaces.
+? 2 A DR and BDR are working on a LAN, and the DR fails. What happens?
+= The BDR becomes DR, and a new BDR is elected
+- Every router starts a new DR election with the BDR excluded
+- OSPF stops until the DR returns
+- The router with the lowest router ID becomes DR
+! The BDR already has full relationships with the others, so it can take over at once.
+? 1 What kind of routing protocol is OSPF?
+= Link-state
+- Distance vector
+- Path vector
+- Static
+! OSPF routers share information about links, and each one works out the shortest paths itself.
+? 3 An OSPF interface has "ip ospf cost 5" and "bandwidth 1000". Which cost does OSPF use?
+= 5
+- 100
+- 1
+- 105
+! A cost set by hand on the interface always beats the one worked out from bandwidth.
+? 3 R4 should be the DR on a LAN, so you raise its OSPF priority to 200. R1 is still the DR an hour later. What do you do?
+= Restart OSPF on the DR and BDR so a new election is held
+- Lower R4's router ID
+- Wait for the dead timer to run out
+- Move R4 to another area
+! The DR keeps its job even when a router with a higher priority appears. A new election happens only when the current DR and BDR go away.
+? 2 Which OSPF interface priority means a router can never become DR or BDR?
+= 0
+- 1
+- 100
+- 255
+! Priority 0 takes the router out of the election. The default is 1.
+? 3 R1 learns 10.9.0.0/16 through two OSPF neighbors. The path through R2 has cost 11, and the path through R3 has cost 30. What does "show ip route" list?
+= Only the path through R2
+- Both paths, with traffic split evenly
+- Both paths, with R3 marked as a backup
+- Only the path through R3
+! Only the lowest-cost path goes in the routing table. If R2 fails, OSPF works out the path through R3 again.
+
+@3|Routing table
+? 1 What does the code C mean in "show ip route"?
+= The network is directly connected
+- The route came from CDP
+- The route is the cheapest
+- The route was cleared
+! When an interface is up and has an address, its network appears with a C and its own address with an L.
+? 2 What prefix length does a local (L) route have in IPv4?
+= /32
+- /24
+- /30
+- /0
+! A local route is for one address only: the interface's own.
+? 3 How did the router learn the route to 10.20.0.0/16, and what is its cost?
+# O IA  10.20.0.0/16 [110/65] via 10.1.1.2, 00:03:10, Gi0/1
+= From another OSPF area, with cost 65
+- From the same OSPF area, with cost 110
+- From a static route, with cost 65
+- From another OSPF area, with cost 110
+! "O IA" is an OSPF inter-area route. In the brackets, 110 is the administrative distance and 65 is the cost.
+? 2 Which command shows only the static routes in the table?
+= show ip route static
+- show ip static brief
+- show running-config route
+- show ip protocols static
+! You can add a protocol name after "show ip route", such as static, connected or ospf.
+? 2 Which route source is trusted most by default?
+= Directly connected
+- Static
+- OSPF
+- EIGRP
+! Connected routes have administrative distance 0. Static is 1, EIGRP is 90 and OSPF is 110.
+? 3 You run "show ip route 10.7.7.7" and see "Known via ospf 1, distance 110" for 10.7.0.0/16. What does this mean?
+= Packets to 10.7.7.7 will use the 10.7.0.0/16 route
+- 10.7.7.7 is the router's own address
+- 10.7.7.7 is an OSPF neighbor
+- There is no route to 10.7.7.7
+! Given an address, the command shows the best match that the router would use for it.
+? 2 What is the default administrative distance of internal EIGRP?
+= 90
+- 110
+- 100
+- 170
+! Internal EIGRP is 90, and routes brought into EIGRP from outside are 170.
+
+@3|Static routing
+? 3 You add "ip route 10.5.0.0 255.255.0.0 10.0.0.9 5", and OSPF also knows 10.5.0.0/16. Which one is in the routing table?
+= The static route, with distance 5
+- The OSPF route, because it's dynamic
+- Both routes
+- Neither, because they conflict
+! The lower distance wins. For a backup to OSPF, the static route's distance would have to be above 110.
+? 2 Which command removes a static route to 10.4.0.0/16 via 10.0.0.2?
+= no ip route 10.4.0.0 255.255.0.0 10.0.0.2
+- clear ip route 10.4.0.0
+- delete ip route 10.4.0.0/16
+- ip route 10.4.0.0 255.255.0.0 null
+! In IOS, you put "no" in front of the original command. "clear ip route" only refreshes the table.
+? 1 When is a static route a good choice?
+= For a small site with only one way out
+- For a large network that changes often
+- When links need to be measured by speed
+- When routers must find each other automatically
+! With one exit, a default static route is simple and never changes. Larger networks are easier with a routing protocol.
+? 3 Which TWO commands create a default route on R1?
+= ip route 0.0.0.0 0.0.0.0 198.51.100.1
+= ipv6 route ::/0 2001:db8:f::1
+- ip default-network 255.255.255.255
+- ip route 255.255.255.255 0.0.0.0 198.51.100.1
+! A default route matches everything: 0.0.0.0/0 in IPv4 and ::/0 in IPv6.
+? 2 Which command creates a route to the single host 10.6.6.6?
+= ip route 10.6.6.6 255.255.255.255 10.0.0.2
+- ip route 10.6.6.6 0.0.0.0 10.0.0.2
+- ip route 10.6.6.0 255.255.255.0 10.0.0.2
+- ip host 10.6.6.6 10.0.0.2
+! A host route uses a /32 mask. "ip host" only links a name to an address.
+? 3 R1's floating static route never appears, even in "show ip route static". The main OSPF route is working. Is something wrong?
+= No, it appears only when the OSPF route is gone
+- Yes, the static route should be marked with an *
+- Yes, its distance must be lower than 110
+- No, static routes are never shown in the table
+! The routing table holds only the best route to a prefix. The floating route waits in the configuration.
+? 3 PC1 on R1's LAN can't reach the internet. R1's routing table is below. What should you add?
+# Gateway of last resort is not set
+# C   192.168.1.0/24 is directly connected, Gi0/0
+# L   192.168.1.1/32 is directly connected, Gi0/0
+# C   203.0.113.0/30 is directly connected, Gi0/1
+# L   203.0.113.2/32 is directly connected, Gi0/1
+= ip route 0.0.0.0 0.0.0.0 203.0.113.1
+- ip route 0.0.0.0 0.0.0.0 203.0.113.2
+- ip route 192.168.1.0 255.255.255.0 203.0.113.1
+- ip default-gateway 192.168.1.1
+! There's no default route. The next hop has to be the provider's end of the /30, which is 203.0.113.1.
+
+@4|DHCP & DNS
+? 2 Which DHCP message does a client send to say which offer it has chosen?
+= Request
+- Discover
+- Offer
+- Acknowledge
+! The order is Discover, Offer, Request, Acknowledge. The Request is a broadcast, so other servers know they weren't chosen.
+? 3 On which router interface do you enter "ip helper-address 10.9.9.9"?
+= The one facing the clients
+- The one facing the DHCP server
+- Any loopback interface
+- Every interface on the router
+! The router has to hear the clients' broadcasts. It then sends them to the server as unicast packets.
+? 2 Some users get an address from the wrong subnet and lose their connection. What is a likely cause?
+= Someone connected an unauthorized DHCP server
+- The DNS server is offline
+- The NTP server is wrong
+- The switch has PortFast enabled
+! A home router plugged into the office LAN will answer DHCP requests. DHCP snooping stops it.
+? 1 What does DNS do?
+= Turns names into IP addresses
+- Gives devices their IP addresses
+- Turns private addresses into public ones
+- Keeps clocks in step
+! DNS answers questions such as "what is the address of www.example.com?". DHCP hands out addresses.
+? 2 Which TWO settings does a DHCP server commonly give to clients along with an address?
+= The default gateway
+= The DNS server
+- The MAC address
+- The hostname of the switch
+! The client also gets a mask and a lease time. Its MAC address comes from the network card.
+? 3 This pool is active, but clients in the subnet can't reach the internet by name or address. What is missing?
+# ip dhcp pool STAFF
+#  network 192.168.30.0 255.255.255.0
+#  dns-server 8.8.8.8
+= A default-router line
+- An excluded address
+- A lease line
+- A second network line
+! Without a default gateway, clients can only reach their own subnet, so they can't reach 8.8.8.8 either.
+? 2 On Windows, which command shows a PC's address, gateway, DNS server and DHCP server?
+= ipconfig /all
+- netstat -a
+- tracert
+- arp -a
+! Plain "ipconfig" shows the address, mask and gateway. Adding "/all" gives the rest.
+
+@4|NAT
+? 1 Why do most companies use NAT at the internet edge?
+= So many private addresses can share a few public ones
+- To encrypt web traffic
+- To make routing tables larger
+- To give each PC a public address
+! Private addresses can't be routed on the internet, and public IPv4 addresses are scarce.
+? 2 Which command shows current translations?
+= show ip nat translations
+- show ip route nat
+- show nat status
+- show ip interface nat
+! It lists the inside local, inside global and outside addresses. "show ip nat statistics" gives counters.
+? 3 NAT is set up, but Gi0/0 (LAN) has "ip nat outside" and Gi0/1 (internet) has "ip nat inside". What happens?
+= Inside users' traffic isn't translated as intended
+- NAT works, because the labels are only notes
+- The router reloads
+- Every user gets a public address
+! The router translates based on the inside and outside labels. With them swapped, LAN traffic doesn't match the rule.
+? 2 Which NAT type maps one private address to one public address for good?
+= Static NAT
+- Dynamic NAT
+- PAT
+- NAT overload
+! Static NAT suits servers that must be reachable from outside. PAT is another name for overload.
+? 3 Which line shows PAT at work?
+# Pro  Inside global         Inside local        Outside global
+# tcp  203.0.113.5:40001     10.1.1.10:51000     198.51.100.7:443
+# tcp  203.0.113.5:40002     10.1.1.11:51000     198.51.100.7:443
+= Both, because two hosts share one public address with different ports
+- Only the first, because it uses port 40001
+- Neither, because the outside address is the same
+- Neither, because PAT works only with UDP
+! The router gives each inside host its own port on 203.0.113.5 and uses it to sort the replies.
+? 2 Which TWO things are needed for "ip nat inside source list 1 interface Gi0/1 overload" to work?
+= An access list 1 that permits the inside addresses
+= "ip nat inside" and "ip nat outside" on the interfaces
+- A pool named Gi0/1
+- A static route for every inside host
+! The list picks which addresses to translate, and the interface labels tell the router which side is which.
+? 3 A dynamic NAT pool runs from 203.0.113.17 to 203.0.113.22 with netmask 255.255.255.248. How many inside hosts can use it at once without overload?
+= 6
+- 8
+- 5
+- 14
+! The range .17 to .22 has 6 addresses, and without overload each host needs its own.
+
+@4|NTP
+? 2 R1 is an NTP client of 10.1.1.1. Which command gives it a second server but prefers the first?
+= ntp server 10.1.1.1 prefer, plus ntp server 10.1.1.2
+- ntp master 1, plus ntp server 10.1.1.2
+- ntp peer 10.1.1.1 only
+- clock set 10.1.1.1 10.1.1.2
+! "prefer" makes the router pick that server when both are usable.
+? 1 What does NTP keep in step across the network?
+= Clocks
+- Configurations
+- Routing tables
+- MAC address tables
+! With the same time everywhere, log entries from different devices can be lined up.
+? 3 Log entries from R1 and R2 for the same failure are exactly two hours apart. NTP is synchronized on both. What is the likely cause?
+= The time zone is set differently on each
+- They use different stratum levels
+- One uses UDP and the other uses TCP
+- Their NTP keys don't match
+! NTP sends UTC. Each router shows it using its own "clock timezone" setting, so a mismatch there shifts the times.
+? 2 What stratum is a server that gets its time directly from an atomic or GPS clock?
+= 1
+- 0
+- 2
+- 16
+! The reference clock itself is stratum 0, and the server attached to it is stratum 1.
+? 2 Which command sets the clock by hand from privileged EXEC mode?
+= clock set 14:30:00 6 May 2026
+- ntp clock 14:30:00
+- time set 14:30:00 6 May 2026
+- clock timezone 14 30
+! It works for a lab, but the clock can drift and some devices forget it on restart. Use NTP in a real network.
+? 3 R3 can ping its NTP server, but never syncs. An ACL sits between them. Which traffic must it allow?
+= UDP port 123
+- TCP port 123
+- UDP port 161
+- TCP port 179
+! Ping uses ICMP, so it proves nothing about NTP. NTP needs UDP 123.
+
+@4|QoS
+? 1 What does QoS do on a busy link?
+= Decides which traffic goes first
+- Adds bandwidth to the link
+- Encrypts important traffic
+- Finds a shorter path
+! QoS can't create bandwidth. It chooses who waits and who is dropped when there isn't enough.
+? 2 Which DSCP value does EF have in decimal?
+= 46
+- 34
+- 0
+- 8
+! Expedited Forwarding is 101110 in binary, which is 46. It's normally used for voice.
+? 2 Why should a switch trust markings from an IP phone but not from the PC behind it?
+= A user could mark their own traffic as high priority
+- PCs can't send marked packets
+- Phones encrypt their markings
+- PC traffic has no IP header
+! The trust boundary is the point where you start believing the markings. It's usually the phone or the access switch.
+? 3 Which TWO are typical targets for good voice quality?
+= Packet loss of 1 percent or less
+= Jitter of 30 ms or less
+- One-way delay of 500 ms or less
+- Packet loss of 10 percent or less
+! The usual targets are one-way delay up to 150 ms, jitter up to 30 ms and loss up to 1 percent.
+? 2 What is the difference between classification and marking?
+= Classification identifies traffic, and marking writes a value into it
+- Classification drops traffic, and marking delays it
+- Classification happens on servers, and marking on phones
+- They are two names for the same thing
+! A device first decides what the traffic is, then sets a value such as DSCP so the next devices don't have to work it out again.
+? 3 A priority queue for voice has a limit of 1 Mbps. During congestion, voice reaches 1.5 Mbps. What happens to the extra?
+= It is dropped
+- It moves to the default queue
+- It is sent first anyway
+- It is stored until the congestion ends
+! In low latency queuing, the priority queue is policed during congestion so that it can't starve the rest. Size it for the calls you expect.
+? 2 Traffic isn't marked and matches no class in a policy. Which class handles it?
+= class-default
+- The priority class
+- The EF class
+- None, so it's dropped
+! Anything left over goes into class-default, which usually gets best-effort treatment.
+
+@4|SNMP & Syslog
+? 1 Which syslog severity number is the most serious?
+= 0
+- 1
+- 7
+- 10
+! The scale runs from 0 (emergency) to 7 (debugging). Lower is worse.
+? 2 Which transport and port does a syslog server normally listen on?
+= UDP 514
+- TCP 22
+- UDP 161
+- UDP 69
+! Syslog uses UDP 514 by default. SNMP polling uses UDP 161.
+? 2 Which command sends a router's log messages to the server 10.5.5.5?
+= logging host 10.5.5.5
+- snmp-server host 10.5.5.5
+- logging buffered 10.5.5.5
+- syslog 10.5.5.5
+! "logging trap" then sets which severities are sent. "logging buffered" keeps messages in the router's memory.
+? 3 A server collects interface counters from 400 switches every five minutes. Which SNMP message does it send?
+= Get or GetBulk
+- Trap
+- Set
+- Inform
+! The manager asks with Get messages. Traps and informs go the other way, from the device to the manager.
+? 3 "snmp-server community Net0ps RW" is on every switch. What is the main risk?
+= Anyone who learns the string can change the switches
+- The switches can't be polled
+- Traps will be sent too often
+- The string works only with SNMPv3
+! RW allows changes, and SNMPv1 and v2c send the string in clear text. Use RO with an ACL, or SNMPv3.
+? 2 A log line starts with "%LINEPROTO-5-UPDOWN". What does the 5 mean?
+= The severity, Notification
+- The interface number
+- Five events happened
+- The message is repeated every 5 seconds
+! The format is facility, severity, then a short name. Level 5 is Notification.
+? 2 You set "logging console critical". Which messages appear on the console?
+= Levels 0, 1 and 2
+- Level 2 only
+- Levels 2 to 7
+- Levels 3 to 7
+! Critical is level 2. You get the level you choose and everything more serious.
+
+@4|SSH & file transfer
+? 1 Which TCP port does SSH use?
+= 22
+- 23
+- 21
+- 443
+! Telnet uses 23 and FTP control uses 21. Each service listens on its own port.
+? 2 Which command checks a device's SSH version and settings?
+= show ip ssh
+- show ssh keys
+- show crypto status
+- show line ssh
+! "show ip ssh" gives the version, timeout and number of tries. "show ssh" lists current sessions.
+? 3 "copy tftp: flash:" fails with a timeout. Ping to the server works. Which TWO could be the cause?
+= The TFTP service isn't running on the server
+= A firewall blocks UDP port 69
+- The router has no enable secret
+- The server uses a private IP address
+! Ping shows that the path works, so check the service and the port it uses.
+? 2 Before you copy a new IOS image to a router, what should you check first?
+= That flash has enough free space
+- That NAT is turned off
+- That every VLAN is active
+- That the clock is at stratum 1
+! "show flash:" lists the files and the free space.
+? 2 Which command keeps a copy of the running configuration on the device itself, for use after a restart?
+= copy running-config startup-config
+- copy startup-config running-config
+- show running-config
+- reload
+! The startup configuration is in NVRAM, which keeps its contents without power. The second option goes the wrong way.
+? 2 What does FTP use TCP port 21 for?
+= Commands and login
+- The file data
+- Encryption keys
+- Finding the server
+! Port 21 is the control connection. In active mode, the server sends data from port 20.
+? 3 An admin wants SSH to use stronger keys. Which command makes a 2048-bit key pair?
+= crypto key generate rsa modulus 2048
+- ip ssh version 2048
+- username admin key 2048
+- transport input ssh 2048
+! The modulus is the key length. "ip ssh version 2" is a separate step that turns off version 1.
+
+@5|AAA & VPNs
+? 2 Which part of AAA decides what a user may do after they log in?
+= Authorization
+- Authentication
+- Accounting
+- Availability
+! Authentication checks who you are, authorization decides what you may do, and accounting records what you did.
+? 2 Which VPN type suits one employee working from home?
+= Remote access
+- Site-to-site
+- GRE
+- MPLS
+! A remote access VPN protects traffic from one device, usually with software on the laptop. Site-to-site VPNs join whole networks.
+? 3 The TACACS+ server is unreachable, and admins can't log in to R1 at all. Which line would have avoided this?
+= aaa authentication login default group tacacs+ local
+- aaa authentication login default group tacacs+
+- aaa accounting exec default start-stop group tacacs+
+- aaa authorization exec default none
+! With "local" as a second method, the router checks its own usernames when no server answers.
+? 1 What does a VPN do for traffic that crosses the internet?
+= Protects it inside an encrypted tunnel
+- Makes it travel faster
+- Hides it from the company's own firewall
+- Removes the need for a password
+! The packets still cross a public network, but others can't read them.
+? 2 In IPsec, which protocol sets up the keys and agrees on the security settings?
+= IKE
+- ESP
+- AH
+- GRE
+! IKE negotiates first, then ESP or AH protects the data. AH doesn't encrypt.
+? 3 Two sites have an IPsec tunnel, and "show crypto ipsec sa" shows packets encrypted but none decrypted. What does that suggest?
+= Traffic leaves this side, but nothing returns
+- The tunnel is working in both directions
+- The keys on this side are missing
+- The local LAN is disconnected
+! This router is sending into the tunnel. Check routing, ACLs and the crypto settings on the far side.
+
+@5|ACLs
+? 2 Which range of numbers is for standard IPv4 ACLs?
+= 1 to 99
+- 100 to 199
+- 200 to 299
+- 2000 to 2699
+! Standard ACLs also use 1300 to 1999. Extended ones use 100 to 199 and 2000 to 2699.
+? 3 This list is applied inbound on the LAN interface. What can host 10.1.1.20 do?
+# access-list 110 deny   tcp host 10.1.1.20 any eq 80
+# access-list 110 permit tcp 10.1.1.0 0.0.0.255 any eq 443
+# access-list 110 permit udp 10.1.1.0 0.0.0.255 any eq 53
+= Open HTTPS sites but not HTTP sites
+- Open HTTP and HTTPS sites
+- Open nothing at all
+- Ping any address
+! HTTP is denied by the first line. HTTPS and DNS are permitted, and everything else, such as ping, meets the implicit deny.
+? 2 You add a permit line to a named ACL, but it goes to the end, after a deny that already matches. How do you put it first?
+= Give it a lower sequence number
+- Enter the line twice
+- Add the word "first"
+- Apply the ACL outbound
+! In named ACLs you can start a line with a number, such as "5 permit ...". Lines are checked from the lowest number up.
+? 3 An outbound ACL on R1's Gi0/1 denies all ICMP. R1 itself pings a host through Gi0/1. What happens?
+= The ping is sent, because the ACL doesn't filter R1's own packets
+- The ping is dropped by the ACL
+- The ACL is removed
+- The interface goes down
+! An outbound ACL checks packets passing through the router, not those the router creates.
+? 2 Which entry allows only the 16 addresses from 10.3.3.32 to 10.3.3.47?
+= permit 10.3.3.32 0.0.0.15
+- permit 10.3.3.32 0.0.0.16
+- permit 10.3.3.32 255.255.255.240
+- permit 10.3.3.32 0.0.0.31
+! A block of 16 needs a wildcard of 15. ACLs use wildcard masks, not subnet masks.
+? 1 Which TWO things can an extended ACL match that a standard ACL can't?
+= Destination address
+= Port number
+- Source address
+- The word "any"
+! A standard ACL looks at the source address only.
+? 3 An ACL should block guests in 10.50.0.0/16 from 10.0.0.0/8 but allow the internet. Which order works?
+= deny ip 10.50.0.0 0.0.255.255 10.0.0.0 0.255.255.255, then permit ip any any
+- permit ip any any, then deny ip 10.50.0.0 0.0.255.255 10.0.0.0 0.255.255.255
+- deny ip any any, then permit ip 10.50.0.0 0.0.255.255 any
+- deny ip 10.0.0.0 0.255.255.255 any, then permit ip any any
+! The specific deny has to come before the general permit. The last choice blocks the guests from everything, because they're also in 10.0.0.0/8.
+? 2 Which command shows how many packets have matched each line of an ACL?
+= show access-lists
+- show ip interface brief
+- show running-config
+- debug ip routing
+! Each line shows its match count, which tells you whether traffic is hitting it.
+
+@5|Device access & passwords
+? 2 Which password type does "enable secret" use by default on older IOS versions, shown as a 5 in the configuration?
+= MD5 hash
+- Clear text
+- Reversible encryption
+- SHA-1 hash
+! Type 5 is MD5. Newer choices are type 8 (PBKDF2 with SHA-256) and type 9 (scrypt), which are much harder to crack.
+? 1 Which of these is the strongest password?
+= Copper-Lantern-River-92
+- Password123!
+- cisco
+- Admin2026
+! Length helps most, and unrelated words are hard to guess. The others are common or follow a pattern that attackers try first.
+? 2 A company makes users type a password and then approve a prompt on their phone. Which two factors are these?
+= Something you know and something you have
+- Something you know and something you are
+- Two things you know
+- Two things you have
+! The password is known, and the phone is an object the user has.
+? 3 Any user on this switch reaches privileged mode right after login. Which line causes it?
+# username kai privilege 15 secret 9 $9$...
+# line vty 0 4
+#  privilege level 15
+#  login local
+#  transport input ssh
+= "privilege level 15" under the VTY lines
+- "login local" under the VTY lines
+- "transport input ssh" under the VTY lines
+- "secret 9" on the username
+! It gives every remote session level 15, whoever logs in. Remove it and set levels for each user.
+? 2 Which command shows a warning to people before they log in?
+= banner motd
+- hostname
+- description
+- service timestamps
+! Use it to say that only authorized users may connect. Don't write anything that sounds like a welcome.
+? 2 Why should each admin have their own username instead of sharing one?
+= So the logs show who made each change
+- So passwords can be shorter
+- So SSH can be turned off
+- So the device starts faster
+! With a shared account you can't tell who did what, and you can't remove one person's access.
+? 3 An old employee's account was deleted, but they can still log in to a router. The VTY lines have "password lab" and "login". Why?
+= The lines ask for a shared password, not a username
+- Deleted accounts work until a reload
+- SSH keeps passwords for 30 days
+- The console password is used instead
+! "login" checks the line password that everyone shares. Use "login local" or AAA, and change the password.
+
+@5|Layer 2 security
+? 2 Which feature limits how many MAC addresses can use a switch port?
+= Port security
+- DHCP snooping
+- Root guard
+- Storm control
+! You set a maximum and choose what happens when it's exceeded.
+? 3 What will happen if a new laptop with a different MAC address is plugged into this port?
+# Port Security              : Enabled
+# Port Status                : Secure-up
+# Violation Mode             : Restrict
+# Maximum MAC Addresses      : 1
+# Total MAC Addresses        : 1
+# Sticky MAC Addresses       : 1
+# Security Violation Count   : 0
+= Its frames are dropped and counted, and the port stays up
+- The port goes into err-disabled
+- Its address replaces the old one
+- Its frames are dropped with no record
+! Restrict drops the frames, raises the violation count and can send a log message. Shutdown would disable the port, and protect keeps no record.
+? 2 Dynamic ARP Inspection is on. Which ports are normally trusted?
+= Links to other switches
+- Ports for user PCs
+- Ports for guest devices
+- All ports with PortFast
+! Untrusted ports are checked against the snooping table. Uplinks are trusted because the next switch has already checked its own users.
+? 2 What does an attacker gain with ARP spoofing?
+= Traffic meant for another device, such as the gateway
+- The switch's enable password
+- A higher spanning-tree priority
+- More bandwidth on their port
+! False ARP replies tie the attacker's MAC address to someone else's IP address, so victims send traffic to the attacker.
+? 1 What should you do with switch ports nobody uses?
+= Shut them down and put them in an unused VLAN
+- Make them trunks
+- Leave them in VLAN 1
+- Give them PortFast only
+! An open, active port in the default VLAN gives anyone who walks in a way onto the network.
+? 3 Users on a switch with DHCP snooping lose service after someone adds "ip dhcp snooping limit rate 5" to the uplink. Why?
+= Too many DHCP packets on the uplink made it err-disabled
+- The uplink stopped being a trunk
+- Clients may now renew only 5 times
+- The DHCP server refuses more than 5 clients
+! A port that goes over its rate limit is shut down. Rate limits belong on user ports, not on an uplink that carries everyone's DHCP traffic.
+? 2 Which command makes a port learn the current device's MAC address and add it to the running configuration?
+= switchport port-security mac-address sticky
+- switchport port-security maximum 1
+- switchport port-security aging time 1
+- mac address-table static
+! Sticky addresses still need to be saved, or they are lost at the next restart.
+
+@5|Threats & security programs
+? 2 What is the difference between a vulnerability and an exploit?
+= A vulnerability is a weakness, and an exploit is a way to use it
+- A vulnerability is an attacker, and an exploit is a victim
+- A vulnerability is in hardware, and an exploit is in software
+- They mean the same thing
+! A threat is the danger that someone will use the exploit. Mitigation is what you do to lower that risk.
+? 1 Files on a PC are locked, and a message demands payment to open them. What is this?
+= Ransomware
+- Spyware
+- A worm
+- Phishing
+! Ransomware encrypts data and asks for money. Tested offline backups are the best way to recover.
+? 2 Which malware spreads across a network by itself, without anyone opening a file?
+= Worm
+- Trojan
+- Virus
+- Keylogger
+! A virus needs a host file that someone runs, and a Trojan pretends to be something useful. A worm copies itself.
+? 2 Attackers put malware on a website that staff of one company visit often. What is this called?
+= Watering hole attack
+- Smishing
+- Tailgating
+- Brute-force attack
+! Instead of chasing the victims, the attacker waits at a place they already trust.
+? 1 What is the aim of a security awareness program?
+= To help staff recognize and report threats
+- To replace the firewall
+- To test how fast the network is
+- To record every website staff visit
+! Many attacks start with a person, so regular training and practice messages lower the risk.
+? 3 An attacker sends small DNS requests with the victim's address as the source, and large replies hit the victim. What kind of attack is this?
+= Reflection and amplification
+- ARP poisoning
+- VLAN hopping
+- Password spraying
+! The DNS servers reflect the traffic, and it's amplified because replies are much larger than requests.
+? 2 An attacker tries one common password on hundreds of accounts to avoid lockouts. What is this called?
+= Password spraying
+- Dictionary attack on one account
+- Tailgating
+- Pharming
+! Only one or two tries per account stay under the lockout limit. Multi-factor authentication helps stop it.
+
+@5|Wireless security
+? 1 Which Wi-Fi security choice is the strongest for a new home network?
+= WPA3
+- WEP
+- WPA
+- Open
+! WPA3 resists offline password guessing. If a device doesn't support it, WPA2 with AES is the next choice.
+? 2 Which encryption does WPA2 use to protect data?
+= AES in CCMP mode
+- RC4 with a static key
+- DES
+- MD5
+! WEP used RC4. MD5 is a hash and doesn't encrypt.
+? 3 A laptop finds a company SSID with a strong signal, but the login page looks odd. The AP isn't on the company's list. What is this?
+= An evil twin
+- An autonomous AP
+- A mesh AP
+- A hidden SSID
+! An evil twin copies a real network name to trick people into connecting. The company's controller can detect it as a rogue AP.
+? 2 Why isn't hiding the SSID a good security measure?
+= The name can still be seen in other wireless frames
+- Hidden networks can't use encryption
+- It lets anyone join without a password
+- It slows down the wired network
+! Clients and APs still send the name when they connect, and free tools can read it.
+? 2 What protects guests from each other on open guest Wi-Fi?
+= Client isolation
+- A longer SSID
+- A higher transmit power
+- Channel bonding
+! With client isolation (peer-to-peer blocking), devices on the WLAN can't talk directly to each other.
+? 3 What must be set on the controller for WPA2-Enterprise but not for WPA2-Personal?
+= The address and shared secret of a RADIUS server
+- A pre-shared key
+- The channel number
+- The AP's console password
+! In Enterprise mode, the controller asks a RADIUS server to check each user.
+
+@6|Automation & AI
+? 2 A script changed 300 switches in five minutes and included one wrong line. What is the lesson?
+= Test on a few devices before a full rollout
+- Never automate changes
+- Use a slower computer
+- Turn off logging during changes
+! Automation repeats mistakes as fast as it repeats correct work. Test in a lab, roll out in stages and plan how to undo the change.
+? 1 Which of these is an example of generative AI in network work?
+= Writing a first draft of a configuration from a description
+- Alerting when a link reaches 90 percent
+- Counting packets on an interface
+- Restarting a switch at midnight
+! Generative AI creates something new, such as text or code. The others are simple rules or measurements.
+? 2 Which TWO are good uses of machine learning in network operations?
+= Finding unusual traffic patterns
+= Forecasting when capacity will run out
+- Giving every device a MAC address
+- Replacing damaged cables
+! Machine learning is good at finding patterns in large amounts of data.
+? 3 An AI tool trained only on office traffic flags the new factory network as suspicious all day. Why?
+= Its training data didn't include that kind of traffic
+- Factory networks don't use IP
+- AI tools can't read traffic counters
+- The tool is using supervised learning
+! A model knows only what it has seen. It needs data from the new site before its idea of "normal" is useful there.
+? 2 How does automation reduce outages caused by people?
+= The same tested steps run the same way every time
+- It stops anyone from logging in
+- It removes the need for backups
+- It hides errors from the logs
+! Typing by hand on many devices leads to small differences and mistakes.
+? 2 What does "human in the loop" mean when AI suggests network changes?
+= A person approves the change before it's made
+- A person types every command the AI reads
+- The AI works only during office hours
+- The AI is trained by one person
+! The AI can save time, but someone who understands the network stays responsible for the result.
+
+@6|Configuration management
+? 1 What does Ansible use to connect to most network devices?
+= SSH
+- An agent on each device
+- SNMP traps
+- A console cable
+! Ansible is agentless, so nothing needs to be installed on the devices.
+? 2 What is the main difference between Terraform and Ansible in common use?
+= Terraform creates infrastructure, and Ansible configures what exists
+- Terraform is for wireless, and Ansible is for wired networks
+- Terraform needs agents, and Ansible needs a controller
+- Terraform uses XML, and Ansible uses HTML
+! There's some overlap, but Terraform is best known for building resources such as cloud networks, and Ansible for setting up devices.
+? 3 What will this task do if VLAN 20 already exists with the name SALES?
+# - name: Add VLAN
+#   cisco.ios.ios_vlans:
+#     config:
+#       - vlan_id: 20
+#         name: SALES
+#     state: merged
+= Nothing, and it reports "ok"
+- Create a second VLAN 20
+- Delete VLAN 20 and create it again
+- Stop with an error
+! The module compares what you asked for with what's there. If they match, it changes nothing. That's idempotence.
+? 2 Which TWO tools normally use an agent on the managed system?
+= Puppet
+= Chef
+- Ansible
+- Terraform
+! Puppet and Chef agents check in with a server. Ansible and Terraform work from outside.
+? 2 What is a "source of truth" in network automation?
+= The one place that says how the network should be set up
+- The router with the most routes
+- The fastest server
+- The first backup ever made
+! It could be a Git repository or an inventory database. Tools compare devices with it and correct the differences.
+? 3 Terraform's state file is lost, but the cloud network it built still exists. What is the main problem?
+= Terraform no longer knows it manages those resources
+- The network stops forwarding
+- The resources are deleted automatically
+- Terraform can't read HCL files
+! The state file links your code to real resources. Without it, Terraform may try to create everything again.
+
+@6|Controller-based networking
+? 2 Which plane does OSPF belong to?
+= Control plane
+- Data plane
+- Management plane
+- Overlay plane
+! The control plane builds the tables, and the data plane uses them to forward packets.
+? 2 Which interface does a controller use to send instructions to switches?
+= Southbound
+- Northbound
+- Eastbound
+- Console
+! Picture the controller in the middle: apps are to the north, and network devices are to the south.
+? 1 Which TWO belong to the management plane?
+= SSH
+= SNMP
+- Forwarding a frame
+- Spanning tree
+! The management plane is how people and tools control and watch the device. Spanning tree is control plane.
+? 3 A VXLAN tunnel runs between two switches over a routed network. What do routers in the middle see?
+= Normal IP packets with UDP inside
+- Untagged Ethernet frames
+- 802.1Q trunks
+- GRE packets with no IP header
+! VXLAN wraps the original frame in UDP, IP and a new Ethernet header, so any IP network can carry it.
+? 2 How does Cisco SD-Access apply security policy to users?
+= By group, wherever the user connects
+- By the port number of their switch
+- By the length of their cable
+- By the order in which they log in
+! Users are placed in groups with scalable group tags, so the policy follows them and doesn't depend on their IP address.
+? 2 What does a network controller give you that logging in to each switch doesn't?
+= One view of the whole network
+- Faster cables
+- More MAC addresses
+- A longer DHCP lease
+! The controller knows about every device and link, so it can show health, push changes and find faults centrally.
+
+@6|JSON & data formats
+? 2 Which JSON is valid?
+= {"mtu": 1500, "up": true}
+- {"mtu": 1500, "up": True}
+- {'mtu': 1500, 'up': true}
+- {"mtu": 1500 "up": true}
+! JSON needs double quotes, lowercase true and a comma between pairs. True with a capital letter is Python.
+? 3 This JSON is stored in "data". Which Python expression gives 10.0.2.1?
+# {
+#   "routers": [
+#     {"name": "R1", "ips": ["10.0.1.1", "10.0.1.2"]},
+#     {"name": "R2", "ips": ["10.0.2.1", "10.0.2.2"]}
+#   ]
+# }
+= data["routers"][1]["ips"][0]
+- data["routers"][2]["ips"][1]
+- data["routers"]["R2"]["ips"][0]
+- data[1]["ips"][0]
+! Lists count from 0. R2 is item 1 in the list, and its first address is item 0.
+? 1 In JSON, what do curly braces { } hold?
+= An object made of key and value pairs
+- An ordered list
+- A comment
+- A single number
+! Square brackets hold lists. JSON has no comments.
+? 2 Which value in this JSON is a string?
+# {"id": 12, "name": "12", "active": false, "tags": null}
+= The value of "name"
+- The value of "id"
+- The value of "active"
+- The value of "tags"
+! Quotes make it a string, even though it looks like a number.
+? 2 What makes YAML popular for files that people write by hand?
+= It uses indentation and very little punctuation
+- It can't contain mistakes
+- It is a binary format
+- It needs no structure
+! YAML is easy to read, but the spacing has meaning, so a wrong indent changes the data.
+? 3 How many items are in the "neighbors" list, and what is the type of "area"?
+# {"ospf": {"area": "0", "neighbors": ["2.2.2.2", "3.3.3.3", "4.4.4.4"]}}
+= 3 items, string
+- 3 items, number
+- 1 item, string
+- 2 items, object
+! There are three quoted values in the brackets. The 0 is in quotes, so it's a string.
+
+@6|REST APIs
+? 2 Which HTTP method replaces a resource completely?
+= PUT
+- PATCH
+- GET
+- POST
+! PUT sends the full new version. PATCH changes only the parts you send.
+? 2 An API call returns 404. What is the most likely cause?
+= The URL points to something that doesn't exist
+- The token has expired
+- The server has crashed
+- The data was saved
+! 404 is "not found". An expired token gives 401, and a server fault gives a code in the 500s.
+? 3 This request should create a user but returns 400. What should you check?
+# POST /api/v1/users
+# Content-Type: application/json
+#
+# {"name": "ana", "role": }
+= The JSON in the body
+- The DNS record of the server
+- The HTTP method
+- The server's disk space
+! 400 means the server couldn't understand the request. Here "role" has no value, so the JSON isn't valid.
+? 1 Which TWO formats do REST APIs commonly return?
+= JSON
+= XML
+- MP4
+- CSS
+! JSON is the most common today. Some APIs also offer XML.
+? 2 What does the Content-Type header describe?
+= The format of the data you're sending
+- The format you want back
+- Who you are
+- How long the reply may take
+! Accept says which format you want back. Authorization usually says who you are.
+? 3 A script gets status 429 from a controller after many quick requests. What should it do?
+= Wait, then send requests more slowly
+- Send the same request faster
+- Log in with another account
+- Switch from GET to DELETE
+! 429 means "too many requests". The reply often says how long to wait.
+? 2 Which TWO HTTP methods are normally safe to repeat with the same result?
+= GET
+= PUT
+- POST
+- CONNECT
+! GET only reads, and PUT sets the same final state each time. Repeating a POST can create a second copy.

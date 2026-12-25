@@ -4,6 +4,8 @@ import { Href, router, usePathname } from 'expo-router';
 import React, { useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAccount } from '../hooks/useAccount';
+import { Avatar } from './account/Avatar';
 import { useDesk } from '../hooks/useDesk';
 import { listen } from '../hooks/useKeys';
 import { showAlert } from '../lib/alert';
@@ -31,7 +33,7 @@ const MORE: Stop[] = [
   { href: '/plan', title: 'Study plan', icon: 'map', under: [] },
   { href: '/pomodoro', title: 'Focus timer', icon: 'clock', under: [] },
   { href: '/search', title: 'Search', icon: 'search', under: [] },
-  { href: '/settings', title: 'Settings', icon: 'cog', under: ['/about'] },
+  { href: '/settings', title: 'Settings', icon: 'cog', under: ['/about', '/account'] },
 ];
 /** Screens that fill the window. */
 const ALONE = ['/onboarding', '/quiet', '/zen', '/lanterns'];
@@ -43,6 +45,7 @@ export function SideNav() {
   const path = usePathname();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const account = useAccount().session?.account;
   const alone = ALONE.some((p) => path.startsWith(p));
   useEffect(() => {
     if (alone) return;
@@ -85,7 +88,7 @@ export function SideNav() {
     );
   };
   return (
-    <View role="navigation" aria-label="Main" style={{ width: 232 + insets.left, paddingLeft: insets.left, paddingTop: insets.top, backgroundColor: colors.surface, borderRightWidth: 2, borderRightColor: colors.border }}>
+    <View role="navigation" aria-label="Main" style={{ width: 232 + insets.left, paddingLeft: insets.left, paddingTop: insets.top, backgroundColor: colors.surface, borderRightWidth: 1, borderRightColor: colors.border }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, padding: space.sm, gap: space.md }}>
         <Txt variant="title1" style={{ paddingHorizontal: space.sm, paddingTop: space.sm }}>
           Uplink
@@ -94,9 +97,15 @@ export function SideNav() {
           <View style={{ position: 'absolute', left: 19, top: 26, bottom: 26, width: 6, borderRadius: 3, backgroundColor: colors.border }} />
           {MAIN.map((s, i) => row(s, i, true))}
         </View>
-        <View style={{ height: 2, backgroundColor: colors.border, marginHorizontal: space.sm }} />
+        <View style={{ height: 1, backgroundColor: colors.border, marginHorizontal: space.sm }} />
         <View style={{ gap: 2 }}>{MORE.map((s, i) => row(s, i, false))}</View>
         <View style={{ flex: 1 }} />
+        <Pressy onPress={() => path !== '/account' && router.navigate('/account')} pressScale={0.98} accessibilityLabel={account ? `Account, ${account.name}` : 'Create an account'} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, paddingHorizontal: space.xs }}>
+          <Avatar name={account?.name} size={32} />
+          <Txt variant="subhead" weight="600" numberOfLines={1} style={{ flex: 1 }}>
+            {account?.name ?? 'Create an account'}
+          </Txt>
+        </Pressy>
         <Pressy onPress={() => showAlert('Keyboard shortcuts', SHORTCUTS)} style={{ paddingHorizontal: space.sm }} accessibilityLabel="Keyboard shortcuts">
           <Txt variant="footnote" tone="secondary" weight="600">
             Keyboard shortcuts: press ?

@@ -4,7 +4,9 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { showAlert } from '../lib/alert';
 import { DateField } from '../components/DateField';
-import { Card, ListGroup, ListRow, Screen, SectionHeader, Segmented, Toggle, Txt } from '../components/ui';
+import { Avatar } from '../components/account/Avatar';
+import { useAccount } from '../hooks/useAccount';
+import { Card, Icon, ListGroup, Pressy, ListRow, Screen, SectionHeader, Segmented, Toggle, Txt } from '../components/ui';
 import { ThemePref, useSettings } from '../hooks/useSettings';
 import { importQuestionFile, restoreBackup, shareBackup } from '../lib/backup';
 import { resetProgress } from '../lib/db';
@@ -21,6 +23,7 @@ function parseDay(key: string): Date {
 export default function SettingsScreen() {
   const { settings, update } = useSettings();
   const { colors } = useTheme();
+  const account = useAccount().session?.account;
   const db = useSQLiteContext();
   // Dates are made once per visit, not on every render.
   const [today] = useState(() => new Date());
@@ -31,7 +34,7 @@ export default function SettingsScreen() {
     if (on) {
       const ok = await enableDailyReminder(settings.reminderHour, settings.reminderMinute);
       if (!ok) {
-        showAlert('Notifications are off', 'Allow notifications for Uplink in your iPhone’s Settings app to get reminders.');
+        showAlert('Notifications are off', 'Allow notifications for Uplink in your device’s settings to get reminders.');
         return;
       }
     } else await disableDailyReminder();
@@ -48,6 +51,18 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
+      <Pressy onPress={() => router.push('/account')} pressScale={0.99} accessibilityLabel={account ? `Account, ${account.name}` : 'Create an account'}>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <Avatar name={account?.name} size={52} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="title3">{account?.name ?? 'Not logged in'}</Txt>
+            <Txt variant="footnote" tone="secondary">
+              {account ? 'Name, password and log out' : 'Create an account to protect your progress'}
+            </Txt>
+          </View>
+          <Icon name="chevronRight" size={18} color={colors.textSecondary} />
+        </Card>
+      </Pressy>
       <SectionHeader title="Appearance" />
       <Card style={{ gap: space.sm }}>
         <Segmented<ThemePref>
@@ -124,7 +139,7 @@ export default function SettingsScreen() {
 
       <SectionHeader title="Your data" />
       <Txt variant="footnote" tone="secondary">
-        Everything is stored only on this phone. Back it up to move to a new device.
+        Everything is stored only on this device. Back it up to move to a new device.
       </Txt>
       <ListGroup>
         <ListRow icon="upload" title="Export progress backup" onPress={() => run(() => shareBackup(db))} />
@@ -155,7 +170,7 @@ export default function SettingsScreen() {
               const r = await importQuestionFile(db);
               if (!r) return;
               const errs = r.errors.slice(0, 5).join('\n') + (r.errors.length > 5 ? `\n…and ${r.errors.length - 5} more` : '');
-              showAlert(`Imported ${r.added} question${r.added === 1 ? '' : 's'}`, r.errors.length ? `Skipped some:\n${errs}` : 'All good!');
+              showAlert(`Imported ${r.added} question${r.added === 1 ? '' : 's'}`, r.errors.length ? `Skipped some:\n${errs}` : 'Every question in the file was added.');
             })
           }
         />

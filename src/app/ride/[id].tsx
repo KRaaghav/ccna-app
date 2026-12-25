@@ -212,7 +212,7 @@ export default function Ride() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }} accessibilityLiveRegion="polite">
               <Mascot size={54} mood={ok ? 'cheer' : 'oops'} />
               <Txt variant="title2" tone={ok ? 'success' : 'danger'}>
-                {ok ? 'All clear!' : 'Not this one'}
+                {ok ? 'Correct' : 'Not this one'}
               </Txt>
             </View>
             <Button kind={ok ? 'success' : 'danger'} title={at + 1 === steps.length ? 'Arrive' : 'Keep riding'} iconRight="arrowRight" onPress={advance} />

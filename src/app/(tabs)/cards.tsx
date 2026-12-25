@@ -49,7 +49,7 @@ export default function Cards() {
               </View>
             )}
             <Txt variant="title1" color={colors.onHero} center>
-              {all.due ? `${all.due} card${all.due === 1 ? '' : 's'} to review` : newToday ? `${newToday} new cards` : 'All caught up!'}
+              {all.due ? `${all.due} card${all.due === 1 ? '' : 's'} to review` : newToday ? `${newToday} new cards` : 'You’re up to date'}
             </Txt>
             <Txt variant="subhead" color={colors.heroMuted} center>
               {nextDue ? 'Cards you miss come back soon. Cards you know come back later.' : 'Cards come back when it’s time to see them again.'}

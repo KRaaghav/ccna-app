@@ -467,6 +467,277 @@ const TEMPLATES: Template[] = [
       };
     },
   },
+  {
+    id: 'local', topic: 1, subtopic: 'IPv4 addressing & subnetting', n: 14,
+    make: (rng) => {
+      const p = pick([25, 26, 27, 28, 21, 22], rng);
+      const s = net(rng, p);
+      const size = 2 ** (32 - p);
+      const me = add(s.network, randInt(2, size - 3, rng));
+      const near = add(s.network, randInt(2, size - 3, rng));
+      if (near === me) return null;
+      return {
+        question: `A PC has the address ${me}/${p}. Which destination can it reach without using its default gateway?`,
+        right: near,
+        wrong: [add(s.broadcast, randInt(2, 9, rng)), add(s.network, -randInt(2, 9, rng)), add(s.broadcast, size + 3)],
+        why: `The PC’s subnet is ${s.network} to ${s.broadcast}. ${near} is inside it, so the PC sends straight to that device. Everything else goes to the gateway.`,
+        difficulty: 2,
+      };
+    },
+  },
+  {
+    id: 'cut', topic: 1, subtopic: 'IPv4 addressing & subnetting', n: 10,
+    make: (rng) => {
+      const base = pick([20, 22, 23, 24], rng);
+      const extra = randInt(2, 4, rng);
+      const p = base + extra;
+      const s = net(rng, base);
+      const size = 2 ** (32 - p);
+      const k = randInt(2, 2 ** extra - 1, rng);
+      const right = add(s.network, (k - 1) * size);
+      const ends = ['th', 'st', 'nd', 'rd'];
+      const nth = `${k}${k > 3 && k < 21 ? 'th' : (ends[k % 10] ?? 'th')}`;
+      return {
+        question: `${s.network}/${base} is divided into /${p} subnets. What is the network address of the ${nth} subnet, counting from the first?`,
+        right,
+        wrong: [add(s.network, k * size), add(right, size / 2), add(s.network, (k - 2) * size)],
+        why: `A /${p} has ${size} addresses. The first subnet starts at ${s.network}, so the ${nth} starts ${k - 1} x ${size} addresses later, at ${right}.`,
+      };
+    },
+  },
+  {
+    id: 'ifs', topic: 1, subtopic: 'Topologies & cabling', n: 12,
+    make: (rng, i) => {
+      const KINDS = [
+        { s: 'administratively down', p: 'down', a: 'It was turned off with the "shutdown" command', w: 'The status "administratively down" means someone shut the interface. Enter "no shutdown" to turn it on.' },
+        { s: 'down', p: 'down', a: 'It has no working signal, such as an unplugged cable', w: 'Down/down is a Layer 1 problem: a missing cable, a faulty one, or a device that is off at the other end.' },
+        { s: 'up', p: 'down', a: 'The signal is fine, but Layer 2 doesn’t match at the two ends', w: 'The first word is Layer 1 and the second is Layer 2. Up/down often means different encapsulation or no keepalives.' },
+        { s: 'up', p: 'up', a: 'Nothing is wrong at Layer 1 or Layer 2', w: 'Up/up means the signal and the line protocol both work. If traffic still fails, check addresses, routing and access lists.' },
+      ];
+      const order = shuffle(KINDS, rng);
+      const at = i % 4;
+      const want = KINDS[at];
+      const names = ['Serial0/0/0', 'Serial0/0/1', 'Serial0/1/0', 'Serial0/1/1'];
+      const row = order.indexOf(want);
+      return {
+        question: `What does this output tell you about ${names[row]}?`,
+        exhibit: `Interface      IP-Address       Status                  Protocol\n${order.map((k, n) => `${pad(names[n], 15)}${pad(`10.${randInt(1, 200, rng)}.${n}.1`, 17)}${pad(k.s, 24)}${k.p}`).join('\n')}`,
+        right: want.a,
+        wrong: KINDS.filter((k) => k !== want).map((k) => k.a),
+        why: want.w,
+        difficulty: 2,
+      };
+    },
+  },
+  {
+    id: 'poe', topic: 1, subtopic: 'Network components', n: 8,
+    make: (rng) => {
+      const budget = pick([120, 180, 195, 240, 370, 740], rng);
+      const [phones, cams] = [randInt(3, 10, rng), randInt(2, 5, rng)];
+      const left = budget - phones * 7 - cams * 15;
+      const right = Math.floor(left / 30);
+      if (right < 2 || right > 14) return null;
+      return {
+        question: `A PoE switch can supply ${budget} W in total. It already powers ${phones} phones at 7 W each and ${cams} cameras at 15 W each. How many access points that need 30 W can you add?`,
+        right: String(right),
+        wrong: [right + 1, right - 1, Math.floor(budget / 30)].map(String),
+        why: `The phones use ${phones * 7} W and the cameras ${cams * 15} W, which leaves ${left} W. Divide by 30 W and round down to get ${right}.`,
+        difficulty: 2,
+      };
+    },
+  },
+  {
+    id: 'v6cut', topic: 1, subtopic: 'IPv6', n: 10,
+    make: (rng) => {
+      const h = () => randInt(1, 65535, rng).toString(16);
+      const small = randInt(1, 15, rng).toString(16);
+      const mid = `${randInt(1, 15, rng).toString(16)}0`;
+      const [a, b] = [h(), h()];
+      if (a.length !== 4 || b.length !== 4) return null;
+      const right = `2001:db8:${a}:${mid}::${small}`;
+      return {
+        question: `What is the shortest correct form of 2001:0db8:${a}:00${mid}:0000:0000:0000:000${small}?`,
+        right,
+        wrong: [`2001:db8:${a}:${mid[0]}::${small}`, `2001:db8:${a}:${mid}:${small}`, `2001:db8::${mid}::${small}`],
+        why: `Leading zeros in a group can go, but zeros at the end can’t, so 00${mid} becomes ${mid}. The three groups of zeros become one double colon.`,
+        difficulty: 2,
+      };
+    },
+  },
+  {
+    id: 'bundle', topic: 2, subtopic: 'EtherChannel', n: 12,
+    make: (rng, i) => {
+      const SETS: [string, string, number][] = [
+        ['active', 'passive', 0], ['active', 'active', 0], ['passive', 'passive', 3], ['desirable', 'auto', 1], ['auto', 'auto', 3], ['on', 'on', 2],
+        ['on', 'active', 3], ['desirable', 'passive', 3], ['desirable', 'desirable', 1], ['on', 'desirable', 3], ['active', 'auto', 3], ['passive', 'active', 0],
+      ];
+      const ANS = ['A channel forms using LACP', 'A channel forms using PAgP', 'A channel forms with no negotiation', 'No working channel forms'];
+      const [a, b, k] = SETS[i];
+      const g = randInt(1, 20, rng);
+      const why = [
+        'Active and passive are LACP modes, and at least one side is active, so LACP brings the channel up.',
+        'Desirable and auto are PAgP modes, and at least one side is desirable, so PAgP brings the channel up.',
+        'With "on" at both ends, the links are bundled without any protocol.',
+        a === b ? `Both sides are ${a}, so each waits for the other to start and nothing happens.` : `"${a}" and "${b}" don’t belong together. LACP uses active and passive, PAgP uses desirable and auto, and "on" uses no protocol.`,
+      ][k];
+      return {
+        question: 'Speed, duplex and VLANs match on every port. What happens on these links?',
+        exhibit: `SW1\n interface range Gi0/1 - 2\n  channel-group ${g} mode ${a}\nSW2\n interface range Gi0/1 - 2\n  channel-group ${g} mode ${b}`,
+        right: ANS[k],
+        wrong: ANS.filter((_, n) => n !== k),
+        why,
+        difficulty: 2,
+      };
+    },
+  },
+  {
+    id: 'talk', topic: 2, subtopic: 'VLANs', n: 12,
+    make: (rng) => {
+      const vl = shuffle([10, 20, 30, 40, 50], rng).slice(0, 3);
+      const v = shuffle([vl[0], vl[0], vl[1], vl[2]], rng);
+      const ports = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], rng).slice(0, 4).sort((a, b) => a - b);
+      const pc = v.map((x, k) => ({ n: `PC${k + 1}`, v: x, p: `Fa0/${ports[k]}` }));
+      const same = pc.filter((x) => x.v === vl[0]);
+      const pair = (a: number, b: number) => `${pc[a].n} and ${pc[b].n}`;
+      const right = `${same[0].n} and ${same[1].n}`;
+      const others = [pair(0, 1), pair(0, 2), pair(0, 3), pair(1, 2), pair(1, 3), pair(2, 3)].filter((x) => x !== right);
+      return {
+        question: 'There is no router. All four PCs have addresses in the same subnet. Which two can ping each other?',
+        exhibit: `VLAN Name             Status    Ports\n${[...vl].sort((a, b) => a - b).map((x) => `${pad(x, 5)}${pad(`VLAN00${x}`, 17)}active    ${pc.filter((c) => c.v === x).map((c) => c.p).join(', ')}`).join('\n')}\n\n${pc.map((c) => `${c.n} is on ${c.p}`).join('\n')}`,
+        right,
+        wrong: shuffle(others, rng).slice(0, 3),
+        why: `${same[0].p} and ${same[1].p} are both in VLAN ${vl[0]}. The others are in different VLANs, and frames never cross between VLANs without a router, even if the addresses match.`,
+        difficulty: 2,
+      };
+    },
+  },
+  {
+    id: 'prio', topic: 2, subtopic: 'Spanning Tree', n: 8,
+    make: (rng) => {
+      const vlan = randInt(2, 90, rng) * 10;
+      const set = randInt(1, 14, rng) * 4096;
+      return {
+        question: `"show spanning-tree vlan ${vlan}" gives a bridge priority of ${set + vlan}. Which command was entered on the switch?`,
+        right: `spanning-tree vlan ${vlan} priority ${set}`,
+        wrong: [`spanning-tree vlan ${vlan} priority ${set + vlan}`, `spanning-tree vlan ${vlan} priority ${set + 4096}`, `spanning-tree vlan ${vlan} priority ${set === 4096 ? 0 : set - 4096}`],
+        why: `The switch adds the VLAN number to the priority you set. ${set + vlan} minus ${vlan} is ${set}, which is a multiple of 4096 as it has to be.`,
+      };
+    },
+  },
+  {
+    id: 'float', topic: 3, subtopic: 'Static routing', n: 12,
+    make: (rng, i) => {
+      const s = net(rng, 24);
+      const d = shuffle([1, 5, 50, 120, 150, 200], rng).slice(0, 3);
+      const via = shuffle([2, 6, 10], rng).map((x, k) => ({ ip: `10.0.${k}.${x}`, d: d[k] }));
+      const rank = [...via].sort((a, b) => a.d - b.d);
+      const fail = i % 2 === 1;
+      const win = rank[fail ? 1 : 0];
+      return {
+        question: fail ? `The link to ${rank[0].ip} goes down. Where does R1 now send packets for ${s.network}/24?` : `All three next hops are reachable. Where does R1 send packets for ${s.network}/24?`,
+        exhibit: via.map((v) => `ip route ${s.network} 255.255.255.0 ${v.ip}${v.d === 1 ? '' : ` ${v.d}`}`).join('\n'),
+        right: `To ${win.ip} only`,
+        wrong: [...via.filter((v) => v !== win).map((v) => `To ${v.ip} only`), 'To all three in turn'],
+        why: `The number at the end is the administrative distance, and it is 1 when nothing is written. The lowest wins, so the order is ${rank.map((r) => `${r.ip} (${r.d})`).join(', ')}.`,
+        difficulty: fail ? 3 : 2,
+      };
+    },
+  },
+  {
+    id: 'sum', topic: 3, subtopic: 'Static routing', n: 10,
+    make: (rng) => {
+      const bits = randInt(1, 3, rng) + 1;
+      const n = 2 ** bits;
+      const p = 24 - bits;
+      const start = randInt(0, 256 / n - 1, rng) * n;
+      const o = randInt(1, 250, rng);
+      const right = `10.${o}.${start}.0/${p}`;
+      return {
+        question: `Which single route covers 10.${o}.${start}.0/24 through 10.${o}.${start + n - 1}.0/24 and nothing else?`,
+        right,
+        wrong: [`10.${o}.${start}.0/${p + 1}`, `10.${o}.${start - (start % (n * 2))}.0/${p - 1}`, `10.${o}.0.0/16`],
+        why: `There are ${n} networks, and ${n} is 2 to the power of ${bits}, so the prefix is ${bits} bits shorter than /24. A shorter prefix would include networks you weren’t asked for.`,
+      };
+    },
+  },
+  {
+    id: 'nbr', topic: 3, subtopic: 'OSPFv2', n: 14,
+    make: (rng, i) => {
+      const o = randInt(1, 220, rng);
+      const a = { area: 0, hello: 10, dead: 40, mask: 24, id: '1.1.1.1', mtu: 1500 };
+      const b = { ...a, id: '2.2.2.2' };
+      const kind = i % 5;
+      if (kind === 0) b.area = randInt(1, 9, rng);
+      if (kind === 1) { b.hello = 5; b.dead = 20; }
+      if (kind === 2) b.mask = 25;
+      if (kind === 3) b.id = a.id;
+      if (kind === 4) b.mtu = pick([1400, 1476, 9000], rng);
+      const ANS = ['The OSPF areas are different', 'The hello and dead timers are different', 'The subnet masks are different', 'Both routers use the same router ID', 'The MTU sizes are different'];
+      const WHY = ['Both ends of a link have to be in the same area.', 'Hello and dead timers have to match on both ends.', 'Neighbors on a LAN have to agree on the subnet mask.', 'Each router needs its own ID. A router ignores hellos that carry its own ID.', 'The routers see each other, but get stuck in EXSTART or EXCHANGE when they try to swap databases.'];
+      const show = (n: string, h: number, r: typeof a) => `${n}  Gi0/0 is up, MTU ${r.mtu}\n    Internet Address 10.${o}.8.${h}/${r.mask}, Area ${r.area}\n    Router ID ${r.id}, Hello ${r.hello}, Dead ${r.dead}`;
+      return {
+        question: 'These two routers share a cable but never reach the FULL state. Why?',
+        exhibit: `${show('R1', randInt(1, 40, rng), a)}\n${show('R2', randInt(41, 100, rng), b)}`,
+        right: ANS[kind],
+        wrong: shuffle(ANS.filter((_, k) => k !== kind), rng).slice(0, 3),
+        why: `${WHY[kind]} Compare the two outputs line by line, and only that value is wrong.`,
+      };
+    },
+  },
+  {
+    id: 'af', topic: 4, subtopic: 'QoS', n: 8,
+    make: (rng, i) => {
+      const [c, d] = [[1, 1], [2, 1], [3, 1], [4, 1], [2, 2], [3, 2], [1, 3], [4, 3]][i];
+      const v = 8 * c + 2 * d;
+      return {
+        question: `A packet is marked AF${c}${d}. What is that DSCP value as a decimal number?`,
+        right: String(v),
+        wrong: [c * 10 + d, 8 * d + 2 * c === v ? v + 4 : 8 * d + 2 * c, 8 * c + d].map(String).filter((x) => x !== String(v)).concat(String(v + 8)),
+        why: `Multiply the class by 8 and the drop number by 2, then add them: ${c} x 8 + ${d} x 2 = ${v}.`,
+      };
+    },
+  },
+  {
+    id: 'strat', topic: 4, subtopic: 'NTP', n: 8,
+    make: (rng) => {
+      const s = shuffle([1, 2, 3, 4, 5, 6], rng).slice(0, 4);
+      const rows = s.map((x, k) => ({ ip: `10.${k + 1}.${randInt(1, 200, rng)}.1`, s: x, r: true }));
+      const dead = randInt(0, 3, rng);
+      rows[dead].r = false;
+      const live = rows.filter((x) => x.r).sort((a, b) => a.s - b.s);
+      return {
+        question: 'R1 has these four NTP servers, and none is marked "prefer". All that answer are accurate. What will R1’s own stratum be?',
+        exhibit: `Server          Stratum   Reach\n${rows.map((x) => `${pad(x.ip, 16)}${pad(x.s, 10)}${x.r ? '377' : '0'}`).join('\n')}`,
+        right: String(live[0].s + 1),
+        wrong: uniq([live[0].s, rows[dead].s + 1, live[1].s + 1, live[0].s + 2]).filter((x) => x !== live[0].s + 1).map(String),
+        why: `A reach of 0 means the server never answered. The best one that does is ${live[0].ip} at stratum ${live[0].s}, and R1 is one step further from the source, so it is stratum ${live[0].s + 1}.`,
+      };
+    },
+  },
+  {
+    id: 'psec', topic: 5, subtopic: 'Layer 2 security', n: 12,
+    make: (rng, i) => {
+      const mode = ['Shutdown', 'Restrict', 'Protect'][i % 3];
+      const max = randInt(1, 4, rng);
+      const full = i % 4 !== 3;
+      const now = full ? max : max - 1;
+      const ANS = {
+        Shutdown: 'The port goes into err-disabled',
+        Restrict: 'The new device is blocked, and the violation is counted',
+        Protect: 'The new device is blocked, and nothing is recorded',
+        ok: 'The new device can use the port',
+      };
+      const right = full ? ANS[mode as 'Shutdown'] : ANS.ok;
+      return {
+        question: 'One more device with a new MAC address is connected to this port. What happens?',
+        exhibit: `Port Security              : Enabled\nPort Status                : Secure-up\nViolation Mode             : ${mode}\nMaximum MAC Addresses      : ${max}\nTotal MAC Addresses        : ${now}\nLast Source Address:Vlan   : ${mac(rng)}:${randInt(1, 9, rng) * 10}\nSecurity Violation Count   : 0`,
+        right,
+        wrong: Object.values(ANS).filter((x) => x !== right),
+        why: full ? `The port already has ${now} of ${max} allowed addresses, so one more is a violation. ${mode} mode ${mode === 'Shutdown' ? 'turns the port off' : mode === 'Restrict' ? 'drops the extra frames and raises the counter' : 'drops the extra frames silently'}.` : `The port allows ${max} addresses and has learned ${now}, so there is room for one more.`,
+        difficulty: 2,
+      };
+    },
+  },
 ];
 
 function build(t: Template): Question[] {

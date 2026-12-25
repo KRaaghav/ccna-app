@@ -2,7 +2,7 @@
 
 A free, offline-first mobile app for passing the **Cisco CCNA 200-301**. It has quizzes weighted like the real exam, a subnetting trainer, spaced-repetition flashcards, a simulated Cisco IOS command line with guided labs, and an AI tutor.
 
-No ads, no paywall, no account.
+No ads and no paywall.
 
 > **Disclaimer:** This app is not affiliated with or endorsed by Cisco. CCNA is a trademark of Cisco Systems.
 > All questions, flashcards and labs in this repo are original.
@@ -13,7 +13,8 @@ No ads, no paywall, no account.
 
 | Area | What's included |
 |---|---|
-| **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 742 original questions in total: 522 written one by one, and 220 scenarios (subnets, routing tables, spanning tree, access lists) whose answers are worked out by tested code. |
+| **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 1,148 original questions in total: 522 written one by one, and 220 scenarios (subnets, routing tables, spanning tree, access lists) whose answers are worked out by tested code. |
+| **Accounts** | Log in with a name and an optional password. Each account has its own progress and settings, so people can share a device. Everything stays on the device: there’s no server and no email. You can also carry on without an account. |
 | **Quiet car** | A calm place of its own: a night train window, breathing with the moon, Lantern Sky, or just looking out. Optional rain and train sounds, off by default. |
 | **Pip’s locker** | 32 things to earn by studying: hats, face and held items, paint colors, and places for Pip to stand. |
 | **Practice** | Mock exams A, B, C and D, each at three levels (easier than, like, or harder than the CCNA), plus a random mix. Each is 100 questions in 120 minutes, weighted like the real exam. Also Catch-up quiz, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
@@ -33,6 +34,18 @@ No ads, no paywall, no account.
 | **Your data** | Export and import a backup file, and import your own question files. |
 
 ---
+
+## Accounts
+
+Accounts are local (`src/lib/accounts.ts`). Each one is a separate database and settings key. Passwords and recovery codes are stored as salted PBKDF2 hashes. A password keeps other people who use the device out of your account, but the progress file itself isn't encrypted. A forgotten password can only be reset with the recovery code shown when it was set. The first account can take over progress made without one.
+
+## Writing questions
+
+Handwritten questions are in `docs/questions/*.txt`, in a short plain-text format. Turn them into the app's JSON with:
+
+```bash
+python3 scripts/build-questions.py m src/data/questions/more.json docs/questions/more-1-2.txt docs/questions/more-3-6.txt
+```
 
 ## Use it in a browser
 
@@ -66,7 +79,7 @@ Expo Go has to support the same Expo SDK version as this project (SDK 58). If it
 ### Run the tests
 
 ```bash
-npm test            # 307 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab and repair ticket, Catch-up quiz, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
+npm test            # 314 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab and repair ticket, Catch-up quiz, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
 npx expo-doctor     # Expo project health check
 npm run typecheck   # TypeScript
 npx expo lint       # ESLint
@@ -210,4 +223,4 @@ See [`docs/launch.md`](docs/launch.md) for the full checklist: EAS builds, store
 
 ## Privacy
 
-There's no account, no analytics and no ads. Progress never leaves the phone unless you export it. AI requests send only the question text and answers, your chat message or your lab config, plus a random install ID used for the daily limit. Full policy: [`docs/privacy.html`](docs/privacy.html).
+Accounts exist only on the device, and there are no analytics or ads. Progress never leaves the phone unless you export it. AI requests send only the question text and answers, your chat message or your lab config, plus a random install ID used for the daily limit. Full policy: [`docs/privacy.html`](docs/privacy.html).

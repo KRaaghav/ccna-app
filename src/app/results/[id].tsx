@@ -21,8 +21,8 @@ import { SessionResult, TOPICS } from '../../lib/types';
 import { enter, GUTTER, inkOn, radius, space, topicColor, useTheme } from '../../theme';
 
 function headline(pct: number) {
-  if (pct >= 90) return 'Outstanding!';
-  if (pct >= 75) return 'Great work!';
+  if (pct >= 90) return 'Excellent work';
+  if (pct >= 75) return 'Good work';
   if (pct >= 50) return 'Good progress';
   return 'Every miss is a lesson';
 }

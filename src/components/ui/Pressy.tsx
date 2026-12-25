@@ -2,7 +2,7 @@
 // 44pt touch target. Every tappable thing in the app is built on this.
 
 import React from 'react';
-import { Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
+import { Platform, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { pressSpring, TOUCH } from '../../theme';
 
@@ -17,6 +17,16 @@ export interface PressyProps extends Omit<PressableProps, 'style'> {
   children?: React.ReactNode;
 }
 
+/** Browsers need the state as aria attributes, and each role has its own. */
+function webState(role: string | undefined, s: PressableProps['accessibilityState']) {
+  if (Platform.OS !== 'web' || !s) return null;
+  const picked = s.checked ?? s.selected;
+  return {
+    ...(role === 'radio' || role === 'checkbox' || role === 'switch' ? { 'aria-checked': !!picked } : role === 'tab' ? { 'aria-selected': !!s.selected } : role !== 'link' && s.selected !== undefined ? { 'aria-pressed': s.selected } : null),
+    ...(s.expanded !== undefined ? { 'aria-expanded': s.expanded } : null),
+  };
+}
+
 export function Pressy({ style, pressScale = 0.97, sink = 0, onPressIn, onPressOut, onPress, disabled, children, ...rest }: PressyProps) {
   const scale = useSharedValue(1);
   const down = useSharedValue(0);
@@ -27,6 +37,7 @@ export function Pressy({ style, pressScale = 0.97, sink = 0, onPressIn, onPressO
       accessibilityState={{ disabled: !!disabled }}
       hitSlop={8}
       {...rest}
+      {...webState(rest.accessibilityRole ?? 'button', rest.accessibilityState)}
       disabled={disabled}
       onPressIn={(e) => {
         scale.set(withSpring(pressScale, pressSpring));

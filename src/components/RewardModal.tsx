@@ -33,7 +33,7 @@ export function RewardModal({ badges, gear, sweepXp, passFilled, onClose }: Rewa
     // Plays once when it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const title = passFilled ? 'Weekly pass filled!' : badges.length > 1 ? `${badges.length} new badges!` : badges.length === 1 ? 'New badge!' : sweepXp ? 'Clean sweep!' : 'New gear for Pip!';
+  const title = passFilled ? 'Weekly pass complete' : badges.length > 1 ? `${badges.length} new badges` : badges.length === 1 ? 'New badge' : sweepXp ? 'All goals done' : 'New gear for Pip';
   const unlockedGear = GEAR.filter((g) => gear.includes(g.id));
   return (
     <Modal visible animationType="fade" onRequestClose={onClose}>
@@ -89,7 +89,7 @@ export function RewardModal({ badges, gear, sweepXp, passFilled, onClose }: Rewa
           )}
         </ScrollView>
         <View style={{ gap: space.xs, width: '100%', maxWidth: 480, alignSelf: 'center' }}>
-          <Button title="Nice!" onPress={onClose} />
+          <Button title="Continue" onPress={onClose} />
           {unlockedGear.length > 0 && (
             <Button
               kind="secondary"

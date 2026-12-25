@@ -83,7 +83,7 @@ describe('Pip conversation', () => {
     const graded = pipAnswer('a', mem);
     expect(mem.quiz).toBeUndefined();
     expect(graded.text.length).toBeGreaterThan(20);
-    expect(graded.chips).toContain('Another one!');
+    expect(graded.chips).toContain('Another one');
   });
 
   it('compares two things side by side', () => {

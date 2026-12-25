@@ -8,7 +8,7 @@ import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Cursor, LabUnits, Rack, Unit } from '../../components/Rack';
-import { Button, Icon, Pressy, Screen, SectionHeader, Txt } from '../../components/ui';
+import { Button, Card, Icon, Pressy, Screen, SectionHeader, Txt } from '../../components/ui';
 import { LABS } from '../../data/labs';
 import { TICKETS } from '../../data/tickets';
 import { useFocusLoad } from '../../hooks/useLoad';
@@ -32,24 +32,24 @@ export default function Labs() {
     <Screen tab background={colors.rack} ink={colors.onRack} title="Labs">
       <LightStatusBar />
       <Txt variant="callout" color={colors.onRack} style={{ marginTop: -space.xs }}>
-        Practice on pretend routers and switches. You type real Cisco commands, and nothing you do can break anything.
+        Practice on simulated routers and switches. You type real Cisco commands, and you can’t break anything.
       </Txt>
 
       {nextLab && (
-        <Animated.View entering={enter(0)} style={{ marginHorizontal: -GUTTER, backgroundColor: colors.cta, padding: space.lg, gap: space.sm }}>
+        <Card style={{ gap: space.sm }}>
           <View style={{ gap: 2 }}>
-            <Txt variant="subhead" weight="700" color={colors.onCta}>
+            <Txt variant="subhead" weight="700">
               {labsDone ? 'Your next lab' : 'Start here'}
             </Txt>
-            <Txt variant="title1" color={colors.onCta}>
+            <Txt variant="title2">
               {nextLab.title}
             </Txt>
-            <Txt variant="callout" color={colors.onCta}>
+            <Txt variant="callout">
               {nextLab.summary} {nextLab.tasks.length} steps, and every step can show you what to type.
             </Txt>
           </View>
-          <Button kind="secondary" title={labsDone ? 'Start this lab' : 'Start your first lab'} icon="play" onPress={() => router.push({ pathname: '/labs/[id]', params: { id: nextLab.id } })} />
-        </Animated.View>
+          <Button title={labsDone ? 'Start this lab' : 'Start your first lab'} icon="play" onPress={() => router.push({ pathname: '/labs/[id]', params: { id: nextLab.id } })} />
+        </Card>
       )}
 
       <SectionHeader

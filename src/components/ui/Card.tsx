@@ -14,7 +14,7 @@ export function Card({ style, children, muted, ...rest }: ViewProps & { muted?: 
           borderRadius: radius.lg,
           padding: space.md,
           gap: space.xs,
-          borderWidth: muted ? 0 : 2,
+          borderWidth: muted ? 0 : 1,
           borderColor: colors.border,
         },
         style,
@@ -30,7 +30,7 @@ export function CardButton({ style, children, ...rest }: PressyProps & { style?:
   return (
     <Pressy
       pressScale={0.99}
-      sink={3}
+      sink={2}
       {...rest}
       style={[
         {
@@ -38,8 +38,8 @@ export function CardButton({ style, children, ...rest }: PressyProps & { style?:
           borderRadius: radius.lg,
           padding: space.md,
           gap: space.xs,
-          borderWidth: 2,
-          borderBottomWidth: 5,
+          borderWidth: 1,
+          borderBottomWidth: 3,
           borderColor: colors.border,
           justifyContent: 'flex-start',
         },

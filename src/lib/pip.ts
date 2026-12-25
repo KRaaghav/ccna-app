@@ -216,73 +216,35 @@ export function newPipMemory(): PipMemory {
 }
 
 const P = {
-  intro: [
-    'Ooh, good one!',
-    'Beep boop, found it!',
-    'Okay, here’s the scoop:',
-    'Love this question.',
-    'Let me light this up for you',
-    'Got you!',
-    'Here’s the short version:',
-    'Ah, a classic!',
-    '*antenna wiggles* I know this one!',
-    'Easy peasy, here goes:',
-  ],
-  topicIntro: [
-    'Here’s the gist of {t}:',
-    'Okay, {t} in a nutshell:',
-    '{t}, coming right up!',
-    'Let’s untangle {t} together:',
-    'The key bits of {t}:',
-  ],
-  outro: [
-    'Want the full topic? Tap below.',
-    'Tap below to open the topic and try its quick check.',
-    'Say “more” for extra details, or “quiz me” to test yourself!',
-    'You’ve got this!',
-    'Try “simpler” if that was a lot.',
-    '',
-  ],
-  more: ['Ooh, curious! Here’s more:', 'Digging deeper… ⛏', 'More goodies:', 'Here’s the next layer:'],
-  noMore: ['That’s everything I have on that one! Try the full topic for the deep dive.', 'I’m all out of notes on that! Want me to quiz you instead?'],
-  simpler: ['Okay, super simple version:', 'In one breath:', 'Tiny version:', 'Simply put:'],
-  fixes: ['(I read that as “{f}”, hope that’s right!)', '(Psst, I think you meant “{f}”.)', '(Fixed a typo for you: “{f}”.)'],
-  hi: [
-    'Hi hi! I’m Pip. Ask me any CCNA thing, like “what is a VLAN?”',
-    'Hey there! Ready to learn something cool? Ask me about a topic, a command or a port.',
-    'Hello, friend! What are we studying today?',
-    '*happy beeps* Hi! Try “quiz me” or ask a question.',
-  ],
-  howAreYou: ['Fully charged and happy to help! What are we learning?', 'Beeping along nicely, thanks! How’s studying going?', 'I’m great! Even better when we learn stuff together.'],
-  thanks: ['Anytime!', 'Happy to help! Keep going, you’re doing great.', 'Yay! *happy beeps*', 'You’re welcome! Ask me anything else.'],
-  bye: ['Bye for now! Great work today.', 'See you soon! Don’t forget your flashcards. 🃏', 'Catch you later, network wizard!'],
-  who: [
-    'I’m Pip, your little study robot! I know everything in Uplink’s notes: topics, commands, ports and more. I can explain things, keep it simple, or quiz you.',
-  ],
-  help: [
-    'Here’s what I can do:\n• Explain a topic: “what is OSPF?”\n• Compare things: “TCP vs UDP”\n• Ports and commands: “what port is SSH?”\n• Quiz you: “quiz me on VLANs”\n• Follow-ups: “more” or “simpler”\nTypos are fine, I’ll figure it out!',
-  ],
+  intro: ['Here’s the short version:', 'Here’s how it works:', 'Good question.', 'In short:', 'This one comes up on the exam.', 'Here’s what to know:'],
+  topicIntro: ['Here are the main points of {t}:', '{t}, in short:', 'Start with this for {t}:', 'What matters most about {t}:'],
+  outro: ['Tap below to open the full topic.', 'Tap below to open the topic and try its quick check.', 'Say “more” for details, or “quiz me” to test yourself.', 'Say “simpler” if you’d like a shorter version.', ''],
+  more: ['Here’s more:', 'Some more detail:', 'Also worth knowing:', 'Next point:'],
+  noMore: ['That’s everything in my notes on this. Open the full topic to go further.', 'I have no more notes on this. Say “quiz me” to test what you remember.'],
+  simpler: ['Put simply:', 'The short version:', 'In one sentence:'],
+  fixes: ['(I read that as “{f}”.)', '(I think you meant “{f}”.)', '(Did you mean “{f}”? I went with that.)'],
+  hi: ['Hi, I’m Pip. Ask me about any CCNA topic, such as “what is a VLAN?”', 'Hi. Ask me about a topic, a command or a port.', 'Hello. What are you studying today?', 'Hi. Ask a question, or say “quiz me”.'],
+  howAreYou: ['Doing well, thanks. What are you working on?', 'All good here. How is studying going?', 'Fine, thanks. What should we look at?'],
+  thanks: ['You’re welcome.', 'Happy to help.', 'Any time.', 'You’re welcome. Ask me anything else.'],
+  bye: ['Bye for now. Good work today.', 'See you soon. Your flashcards will be ready when you are.', 'Good luck with your studying.'],
+  who: ['I’m Pip, the study helper in Uplink. I answer from the app’s own notes on topics, commands and ports. I can explain something, make it simpler, or quiz you.'],
+  help: ['Here’s what I can do:\n• Explain a topic: “what is OSPF?”\n• Compare things: “TCP vs UDP”\n• Look up ports and commands: “what port is SSH?”\n• Quiz you: “quiz me on VLANs”\n• Follow up: “more” or “simpler”\nSpelling mistakes are fine.'],
   stressed: [
-    'Hey, it’s okay. Studying is hard, and you’re already doing the work. Want to take a slow breath with me first?',
-    'Totally normal to feel that way. You don’t have to learn it all today. A tiny break can really help.',
-    'Deep breath. One topic at a time is plenty. Want a calm break, then we’ll do one small thing together?',
+    'That’s a normal way to feel. Studying for this is hard, and you’re already doing the work. Would a short break help?',
+    'You don’t have to learn it all today. A few minutes away from the screen can help.',
+    'One topic at a time is enough. Take a short break first, then we can do one small thing together.',
   ],
   joke: [
-    'Why did the router break up with the switch? It needed more space… address space.',
+    'Why did the router break up with the switch? It needed more address space.',
     'I’d tell you a UDP joke, but you might not get it.',
-    'Why do network engineers love nature? Because of all the trees. Spanning trees.',
+    'Why do network engineers love forests? All those spanning trees.',
     'There are 10 kinds of people: those who understand binary and those who don’t.',
     'A TCP packet walks into a bar: “I’d like a beer.” Bartender: “You’d like a beer?” “Yes, a beer.”',
   ],
-  unsure: [
-    'Hmm, my circuits are stumped on that one.',
-    'Ooh, that one’s not in my notes!',
-    '*confused beep* I’m not sure about that.',
-    'I don’t want to guess on that one.',
-  ],
-  right: ['Yes! That’s right!', 'Nailed it!', 'Correct! *happy beeps*', 'You got it!', 'Woohoo, right answer!'],
-  wrong: ['Not quite, but good try!', 'Close! Let’s look at it together.', 'Oops, not this time. That’s how we learn!', 'Almost! Here’s the trick:'],
-  quizIntro: ['Pop quiz!', 'Quiz time!', 'Here’s one for you:', 'Let’s see what you know!'],
+  unsure: ['I don’t have an answer for that.', 'That isn’t in my notes.', 'I’m not sure about that one.', 'I don’t want to guess at that.'],
+  right: ['Correct.', 'That’s right.', 'Yes, that’s it.', 'Right answer.'],
+  wrong: ['Not quite.', 'That’s not it. Here’s why:', 'Close, but no.', 'Not this time. Here’s the reason:'],
+  quizIntro: ['Here’s one for you:', 'Try this one:', 'Here’s a question:', 'What’s the answer to this?'],
 };
 
 /** Picks a phrase, avoiding ones used recently in this chat. */
@@ -367,12 +329,12 @@ function gradeQuiz(raw: string, mem: PipMemory, rng: Rng): PipReply | null {
   mem.quiz = undefined;
   const right = choice === q.answer;
   if (right) mem.quizRight += 1;
-  const streak = right && mem.quizRight >= 2 ? ` That’s ${mem.quizRight} in a row!` : '';
+  const streak = right && mem.quizRight >= 2 ? ` That’s ${mem.quizRight} in a row.` : '';
   if (!right) mem.quizRight = 0;
   return {
     text: `${pick(right ? P.right : P.wrong, mem, rng)}${streak}${right ? '' : `\n\nThe answer is ${String.fromCharCode(65 + (q.answer as number))}) ${q.options[q.answer as number]}.`}\n\n${q.explanation}`,
     topicId,
-    chips: ['Another one!', 'Explain more'],
+    chips: ['Another one', 'Explain more'],
     mood: right ? 'cheer' : 'calm',
   };
 }
@@ -415,7 +377,7 @@ export function pipAnswer(question: string, mem: PipMemory = newPipMemory(), rng
     if (/^(skip|idk|i don'?t know|pass|no idea|give up)\b/.test(raw)) {
       const q = quizQuestion(mem.quiz?.id);
       mem.quiz = undefined;
-      if (q) return { text: `No worries! It’s ${String.fromCharCode(65 + (q.answer as number))}) ${q.options[q.answer as number]}.\n\n${q.explanation}`, chips: ['Another one!'], mood: 'calm' };
+      if (q) return { text: `The answer is ${String.fromCharCode(65 + (q.answer as number))}) ${q.options[q.answer as number]}.\n\n${q.explanation}`, chips: ['Another one'], mood: 'calm' };
     }
     mem.quiz = undefined;
   }
@@ -432,7 +394,7 @@ export function pipAnswer(question: string, mem: PipMemory = newPipMemory(), rng
   if (RE.joke.test(raw)) return { text: pick(P.joke, mem, rng), chips: ['Another joke', 'Quiz me'], mood: 'cheer' };
   if (/^another joke/.test(raw)) return { text: pick(P.joke, mem, rng), mood: 'cheer' };
   if (RE.study.test(raw)) {
-    return { text: 'Great question! The “Continue studying” card on Home always picks your best next step. Or warm up right here:', chips: ['Quiz me'], mood: 'happy' };
+    return { text: 'The “Continue studying” button on Home picks your next step. You can also start with a question here:', chips: ['Quiz me'], mood: 'happy' };
   }
 
   const { words, fixes } = understand(raw);
@@ -444,14 +406,14 @@ export function pipAnswer(question: string, mem: PipMemory = newPipMemory(), rng
 
   // Follow-ups reuse what we were just talking about.
   if ((RE.more.test(raw) && short) || /^explain more/.test(raw)) {
-    if (!mem.lastWords) return { text: 'More about what? Ask me a topic first!', mood: 'thinking' };
+    if (!mem.lastWords) return { text: 'More about what? Ask me about a topic first.', mood: 'thinking' };
     const facts = freshFacts(rank(mem.lastWords, 20), mem, 3);
     if (!facts.length) return { text: pick(P.noMore, mem, rng), topicId: mem.lastTopicId, chips: ['Quiz me'], mood: 'calm' };
     return { text: `${pick(P.more, mem, rng)}\n\n${facts.map((f) => `• ${f}`).join('\n')}`, topicId: mem.lastTopicId, chips: ['More', 'Quiz me on this'], mood: 'happy' };
   }
   if (RE.simpler.test(raw) && short && mem.lastWords) {
     const facts = freshFacts(rank(mem.lastWords, 20), { ...mem, shown: [] }, 1, true);
-    return { text: `${pick(P.simpler, mem, rng)}\n\n${facts[0] ?? 'It’s one idea at a time, and you’re getting there!'}`, topicId: mem.lastTopicId, chips: ['Quiz me on this'], mood: 'calm' };
+    return { text: `${pick(P.simpler, mem, rng)}\n\n${facts[0] ?? 'Ask me about a topic, and I’ll keep it short.'}`, topicId: mem.lastTopicId, chips: ['Quiz me on this'], mood: 'calm' };
   }
 
   // "X vs Y": a quick fact about each side.
@@ -487,7 +449,7 @@ export function pipAnswer(question: string, mem: PipMemory = newPipMemory(), rng
     const guess = known / Math.max(1, words.length) >= 0.4 ? topicMatching(words.filter((w) => index().df.has(w))) : undefined;
     return {
       unsure: true,
-      text: `${pick(P.unsure, mem, rng)} I know the CCNA stuff in this app${guess ? `. Did you mean something about ${guess.title}?` : ', so try asking about a topic, a command or a port!'}`,
+      text: `${pick(P.unsure, mem, rng)} I know the CCNA material in this app${guess ? `. Did you mean something about ${guess.title}?` : ', so try asking about a topic, a command or a port.'}`,
       topicId: guess?.id,
       chips: guess ? [`What is ${guess.title}?`, 'Quiz me'] : ['What can you do?', 'Quiz me'],
       mood: 'thinking',

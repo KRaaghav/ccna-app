@@ -20,7 +20,7 @@ export default function About() {
           Version {Constants.expoConfig?.version ?? '1.0.0'}
         </Txt>
         <Txt variant="callout" center>
-          A free study app for the CCNA 200-301 exam. No ads, no paywall, no account.
+          A free study app for the CCNA 200-301 exam. No ads and no paywall.
         </Txt>
       </View>
 
@@ -38,8 +38,8 @@ export default function About() {
       <SectionHeader title="Privacy" />
       <Card style={{ gap: space.xs }}>
         {[
-          'Your progress is stored only on your phone.',
-          'No account, tracking, ads or analytics.',
+          'Your progress is stored only on your device.',
+          'Accounts exist only on this device. There’s no tracking, ads or analytics.',
           'AI features send only the question, answers, your chat message or lab config. Never your name or other personal info.',
           'A random install ID is used only for the daily AI limit.',
         ].map((t) => (

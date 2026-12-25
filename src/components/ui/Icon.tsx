@@ -26,6 +26,10 @@ import ChevronRightO from 'react-native-heroicons/outline/ChevronRightIcon';
 import ChevronUpO from 'react-native-heroicons/outline/ChevronUpIcon';
 import CircleStackO from 'react-native-heroicons/outline/CircleStackIcon';
 import ClipboardDocumentCheckO from 'react-native-heroicons/outline/ClipboardDocumentCheckIcon';
+import UserO from 'react-native-heroicons/outline/UserIcon';
+import UserS from 'react-native-heroicons/solid/UserIcon';
+import LockOpenO from 'react-native-heroicons/outline/LockOpenIcon';
+import LockOpenS from 'react-native-heroicons/solid/LockOpenIcon';
 import ClockO from 'react-native-heroicons/outline/ClockIcon';
 import CodeBracketO from 'react-native-heroicons/outline/CodeBracketIcon';
 import Cog6ToothO from 'react-native-heroicons/outline/Cog6ToothIcon';
@@ -171,6 +175,8 @@ const ICONS = {
   bulb: [LightBulbO, LightBulbS],
   list: [ListBulletO, ListBulletS],
   lock: [LockClosedO, LockClosedS],
+  unlock: [LockOpenO, LockOpenS],
+  user: [UserO, UserS],
   map: [MapO, MapS],
   moon: [MoonO, MoonS],
   eye: [EyeO, EyeS],

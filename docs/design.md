@@ -76,3 +76,7 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - Results use the dark hero: a big score, a train on a line and the target. Below it, the sections weakest first, then the answer board.
 - Flashcards have a band in their deck's color. The grade buttons only show after the card is flipped.
 - Topic screens open with a band in the section's line color.
+- **Yellow means "do this next".** It's for the main button and the train, never a whole panel.
+- **Screens open ready.** Lists and cards don't fade or slide in. Only things that change are animated.
+- **Plain icons in lists.** One color, no tiles. The six line colors always mean an exam section.
+- **Wording:** calm and direct. No exclamation marks in feedback, and Pip answers like a helpful tutor.

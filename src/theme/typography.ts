@@ -19,11 +19,11 @@ export function fontForWeight(weight: TextStyle['fontWeight']): string {
 }
 
 export const type = {
-  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: '800', letterSpacing: -0.4 },
-  title1: { fontSize: 28, lineHeight: 34, fontWeight: '800', letterSpacing: -0.3 },
-  title2: { fontSize: 23, lineHeight: 28, fontWeight: '800', letterSpacing: -0.2 },
-  title3: { fontSize: 20, lineHeight: 25, fontWeight: '800', letterSpacing: -0.1 },
-  headline: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
+  largeTitle: { fontSize: 31, lineHeight: 38, fontWeight: '800', letterSpacing: -0.4 },
+  title1: { fontSize: 25, lineHeight: 31, fontWeight: '700', letterSpacing: -0.3 },
+  title2: { fontSize: 21, lineHeight: 27, fontWeight: '700', letterSpacing: -0.2 },
+  title3: { fontSize: 19, lineHeight: 24, fontWeight: '700', letterSpacing: -0.1 },
+  headline: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
   body: { fontSize: 17, lineHeight: 23, fontWeight: '400' },
   callout: { fontSize: 16, lineHeight: 22, fontWeight: '400' },
   subhead: { fontSize: 15, lineHeight: 20, fontWeight: '400' },

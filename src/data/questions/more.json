@@ -1,0 +1,4420 @@
+[
+ {
+  "id": "m1-001",
+  "topic": 1,
+  "subtopic": "IPv4 addressing & subnetting",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Two routers are joined by a point-to-point link. Which mask uses the fewest addresses while still giving each router one?",
+  "options": [
+   "255.255.255.254",
+   "255.255.255.252",
+   "255.255.255.255",
+   "255.255.255.248"
+  ],
+  "answer": 0,
+  "explanation": "A /31 has exactly two addresses, and routers may use both on a point-to-point link. A /30 also works but spends four addresses.",
+  "source": "original"
+ },
+ {
+  "id": "m1-002",
+  "topic": 1,
+  "subtopic": "IPv4 addressing & subnetting",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Host A is 192.168.10.62/27 and Host B is 192.168.10.65/27. They are on the same switch and VLAN. What happens when A pings B?",
+  "options": [
+   "A sends the packet to its default gateway",
+   "A sends an ARP request for B’s MAC address",
+   "The switch routes the packet to B",
+   "A drops it because B has the same network address"
+  ],
+  "answer": 0,
+  "explanation": "A /27 goes up in steps of 32, so A is in 192.168.10.32 and B is in 192.168.10.64. A sees that B is in another subnet and uses its gateway, even though both share a VLAN.",
+  "source": "original"
+ },
+ {
+  "id": "m1-003",
+  "topic": 1,
+  "subtopic": "IPv4 addressing & subnetting",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A branch needs 300 usable addresses in one subnet. What is the longest prefix that fits?",
+  "options": [
+   "/23",
+   "/24",
+   "/22",
+   "/25"
+  ],
+  "answer": 0,
+  "explanation": "A /24 has 254 usable addresses, which is too few. A /23 has 510, and a /22 would waste more.",
+  "source": "original"
+ },
+ {
+  "id": "m1-004",
+  "topic": 1,
+  "subtopic": "IPv4 addressing & subnetting",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which of these addresses can be routed on the public internet?",
+  "options": [
+   "172.32.10.5",
+   "172.20.10.5",
+   "10.200.1.1",
+   "192.168.100.1"
+  ],
+  "answer": 0,
+  "explanation": "The private 172 range is 172.16.0.0 to 172.31.255.255. 172.32.10.5 is just outside it.",
+  "source": "original"
+ },
+ {
+  "id": "m1-005",
+  "topic": 1,
+  "subtopic": "IPv4 addressing & subnetting",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R1 has 10.0.0.1/30 on its WAN link. The provider’s router is set to 10.0.0.5/30. The link is up/up, but pings fail. Why?",
+  "options": [
+   "The two addresses are in different subnets",
+   "A /30 has only one usable address",
+   "10.0.0.5 is a broadcast address",
+   "Private addresses can’t be used on a WAN link"
+  ],
+  "answer": 0,
+  "explanation": "10.0.0.1/30 is in 10.0.0.0 to 10.0.0.3, and 10.0.0.5/30 is in 10.0.0.4 to 10.0.0.7. Both ends of a link need addresses from one subnet.",
+  "source": "original"
+ },
+ {
+  "id": "m1-006",
+  "topic": 1,
+  "subtopic": "IPv4 addressing & subnetting",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What is the subnet mask 255.255.248.0 in prefix form?",
+  "options": [
+   "/21",
+   "/20",
+   "/22",
+   "/19"
+  ],
+  "answer": 0,
+  "explanation": "255.255 is 16 bits, and 248 is 11111000 in binary, which adds 5 more. That makes 21.",
+  "source": "original"
+ },
+ {
+  "id": "m1-007",
+  "topic": 1,
+  "subtopic": "IPv4 addressing & subnetting",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A summary route of 172.16.0.0/14 covers which of these networks?",
+  "options": [
+   "172.19.200.0/24",
+   "172.20.0.0/24",
+   "172.15.255.0/24",
+   "172.24.16.0/24"
+  ],
+  "answer": 0,
+  "explanation": "A /14 covers four second-octet values, so this one is 172.16.0.0 to 172.19.255.255.",
+  "source": "original"
+ },
+ {
+  "id": "m1-008",
+  "topic": 1,
+  "subtopic": "IPv4 addressing & subnetting",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which address does a host use as its source when it has no address yet and sends a DHCP Discover?",
+  "options": [
+   "0.0.0.0",
+   "255.255.255.255",
+   "127.0.0.1",
+   "169.254.0.1"
+  ],
+  "answer": 0,
+  "explanation": "The host has nothing to put in the source field, so it uses 0.0.0.0 and sends to the broadcast address 255.255.255.255.",
+  "source": "original"
+ },
+ {
+  "id": "m1-009",
+  "topic": 1,
+  "subtopic": "IPv6",
+  "type": "multi",
+  "difficulty": 2,
+  "question": "Which TWO address types does an IPv6 interface normally have when it can reach the internet?",
+  "options": [
+   "A link-local address",
+   "A global unicast address",
+   "A broadcast address",
+   "An RFC 1918 address"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Every IPv6 interface has a link-local address. To reach the internet it also needs a global unicast address. IPv6 has no broadcast.",
+  "source": "original"
+ },
+ {
+  "id": "m1-010",
+  "topic": 1,
+  "subtopic": "IPv6",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A router’s IPv6 interfaces have addresses, but it doesn’t forward IPv6 packets between them. What is missing?",
+  "options": [
+   "The global command \"ipv6 unicast-routing\"",
+   "The interface command \"ipv6 enable\"",
+   "A default route",
+   "The global command \"ip routing\""
+  ],
+  "answer": 0,
+  "explanation": "IOS doesn’t route IPv6 until you enter \"ipv6 unicast-routing\". \"ipv6 enable\" only creates a link-local address on an interface.",
+  "source": "original"
+ },
+ {
+  "id": "m1-011",
+  "topic": 1,
+  "subtopic": "IPv6",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What replaces ARP in IPv6?",
+  "options": [
+   "Neighbor Discovery, which uses ICMPv6",
+   "DHCPv6",
+   "IGMP",
+   "A broadcast to FF02::1"
+  ],
+  "answer": 0,
+  "explanation": "Neighbor Solicitation and Neighbor Advertisement messages map an IPv6 address to a MAC address.",
+  "source": "original"
+ },
+ {
+  "id": "m1-012",
+  "topic": 1,
+  "subtopic": "IPv6",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which address reaches every IPv6 device on the local link?",
+  "options": [
+   "FF02::1",
+   "FF02::2",
+   "FE80::1",
+   "::1"
+  ],
+  "answer": 0,
+  "explanation": "FF02::1 is the all-nodes multicast group. FF02::2 is for routers only, and ::1 is the loopback.",
+  "source": "original"
+ },
+ {
+  "id": "m1-013",
+  "topic": 1,
+  "subtopic": "IPv6",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Which of these is NOT a valid IPv6 address?",
+  "options": [
+   "2001:db8::25::1",
+   "2001:db8:0:25::1",
+   "::",
+   "FE80::1:2:3:4"
+  ],
+  "answer": 0,
+  "explanation": "The double colon can appear only once. With two, there’s no way to tell how many zeros each one stands for.",
+  "source": "original"
+ },
+ {
+  "id": "m1-014",
+  "topic": 1,
+  "subtopic": "IPv6",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Hosts on a link should form their own addresses from the router’s prefix, but get their DNS server from DHCPv6. What is this called?",
+  "options": [
+   "SLAAC with stateless DHCPv6",
+   "Stateful DHCPv6",
+   "Static addressing",
+   "DHCPv6 prefix delegation"
+  ],
+  "answer": 0,
+  "explanation": "With stateless DHCPv6, the server hands out extra settings such as DNS and keeps no record of addresses. Stateful DHCPv6 would give out the addresses as well.",
+  "source": "original"
+ },
+ {
+  "id": "m1-015",
+  "topic": 1,
+  "subtopic": "IPv6",
+  "type": "single",
+  "difficulty": 2,
+  "question": "\"ipv6 address 2001:db8:1:1::/64 eui-64\" is entered on an interface. What does the router do?",
+  "options": [
+   "Builds the last 64 bits from the interface’s MAC address",
+   "Requests the last 64 bits from a DHCPv6 server",
+   "Uses 2001:db8:1:1::1 as the address",
+   "Rejects it, because the host part is missing"
+  ],
+  "answer": 0,
+  "explanation": "The eui-64 keyword tells the router to work out the interface ID from its own MAC address.",
+  "source": "original"
+ },
+ {
+  "id": "m1-016",
+  "topic": 1,
+  "subtopic": "IPv6",
+  "type": "single",
+  "difficulty": 1,
+  "question": "How many bits long is an IPv6 address?",
+  "options": [
+   "128",
+   "64",
+   "48",
+   "256"
+  ],
+  "answer": 0,
+  "explanation": "IPv6 addresses have 128 bits, written as eight groups of four hexadecimal digits.",
+  "source": "original"
+ },
+ {
+  "id": "m1-017",
+  "topic": 1,
+  "subtopic": "IPv6",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does a host do before it starts using a new IPv6 address, to be sure nobody else has it?",
+  "options": [
+   "Duplicate Address Detection",
+   "A reverse DNS lookup",
+   "A gratuitous ARP",
+   "A traceroute to its gateway"
+  ],
+  "answer": 0,
+  "explanation": "The host sends a Neighbor Solicitation for the address it wants. If nobody answers, the address is free.",
+  "source": "original"
+ },
+ {
+  "id": "m1-018",
+  "topic": 1,
+  "subtopic": "Network components",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What does a wireless LAN controller do?",
+  "options": [
+   "Manages many access points from one place",
+   "Assigns public IP addresses to clients",
+   "Converts fiber signals to copper",
+   "Routes traffic between internet providers"
+  ],
+  "answer": 0,
+  "explanation": "Lightweight access points get their settings from the controller, so you don’t configure each one by hand.",
+  "source": "original"
+ },
+ {
+  "id": "m1-019",
+  "topic": 1,
+  "subtopic": "Network components",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A 24-port PoE switch has a 195 W budget. Eleven cameras draw 15.4 W each and work. A twelfth camera and a thirteenth are plugged in. What happens?",
+  "options": [
+   "The twelfth powers on, and the thirteenth gets no power",
+   "Both power on at reduced power",
+   "All thirteen cameras restart",
+   "Neither powers on"
+  ],
+  "answer": 0,
+  "explanation": "Twelve cameras need 184.8 W, which fits. A thirteenth would need 200.2 W, which is over the budget, so the switch denies it.",
+  "source": "original"
+ },
+ {
+  "id": "m1-020",
+  "topic": 1,
+  "subtopic": "Network components",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which device would you use to stop employees from using one web application while still allowing other HTTPS sites?",
+  "options": [
+   "A next-generation firewall",
+   "A Layer 2 switch",
+   "A standard ACL on a router",
+   "A hub"
+  ],
+  "answer": 0,
+  "explanation": "Everything here uses TCP port 443, so a port-based filter can’t tell the sites apart. A next-generation firewall can recognize the application.",
+  "source": "original"
+ },
+ {
+  "id": "m1-021",
+  "topic": 1,
+  "subtopic": "Network components",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which device joins the company LAN to an internet provider and picks the path for each packet?",
+  "options": [
+   "Router",
+   "Access switch",
+   "Access point",
+   "Server"
+  ],
+  "answer": 0,
+  "explanation": "Routers connect separate IP networks and choose a path using the destination IP address.",
+  "source": "original"
+ },
+ {
+  "id": "m1-022",
+  "topic": 1,
+  "subtopic": "Network components",
+  "type": "single",
+  "difficulty": 2,
+  "question": "How does an IDS differ from an IPS?",
+  "options": [
+   "An IDS reports suspicious traffic, and an IPS can also block it",
+   "An IDS works on wireless traffic only",
+   "An IDS encrypts traffic, and an IPS decrypts it",
+   "An IDS is hardware, and an IPS is always software"
+  ],
+  "answer": 0,
+  "explanation": "An IDS usually watches a copy of the traffic and raises alerts. An IPS sits in the traffic path, so it can drop packets.",
+  "source": "original"
+ },
+ {
+  "id": "m1-023",
+  "topic": 1,
+  "subtopic": "Network components",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A stateful firewall allows inside users to browse the web. No rule permits traffic from outside to inside. Why do web replies still arrive?",
+  "options": [
+   "The firewall remembers the outgoing connection and allows its replies",
+   "Web replies use UDP, which firewalls ignore",
+   "Replies are sent to the DMZ instead",
+   "Firewalls only check the first packet of each day"
+  ],
+  "answer": 0,
+  "explanation": "A stateful firewall keeps a table of connections. Replies that match an existing connection are allowed without their own rule.",
+  "source": "original"
+ },
+ {
+  "id": "m1-024",
+  "topic": 1,
+  "subtopic": "Network components",
+  "type": "single",
+  "difficulty": 1,
+  "question": "In a client-server network, what does the server do?",
+  "options": [
+   "Provides a service that other devices request",
+   "Forwards frames by MAC address",
+   "Amplifies the network signal",
+   "Gives every device a MAC address"
+  ],
+  "answer": 0,
+  "explanation": "Servers offer services such as files, email or web pages. Clients ask for them.",
+  "source": "original"
+ },
+ {
+  "id": "m1-025",
+  "topic": 1,
+  "subtopic": "Switching concepts",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What is the difference between a collision domain and a broadcast domain on a switch with one VLAN and 24 connected PCs?",
+  "options": [
+   "There are 24 collision domains and 1 broadcast domain",
+   "There is 1 collision domain and 24 broadcast domains",
+   "There are 24 of each",
+   "There is 1 of each"
+  ],
+  "answer": 0,
+  "explanation": "Every switch port is its own collision domain. All ports in a VLAN share one broadcast domain.",
+  "source": "original"
+ },
+ {
+  "id": "m1-026",
+  "topic": 1,
+  "subtopic": "Switching concepts",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command removes learned MAC addresses so the switch has to learn them again?",
+  "options": [
+   "clear mac address-table dynamic",
+   "no mac address-table",
+   "erase mac address-table",
+   "reload mac address-table"
+  ],
+  "answer": 0,
+  "explanation": "\"clear mac address-table dynamic\" removes the learned entries. Static entries stay.",
+  "source": "original"
+ },
+ {
+  "id": "m1-027",
+  "topic": 1,
+  "subtopic": "Switching concepts",
+  "type": "single",
+  "difficulty": 3,
+  "question": "PC1 and PC2 are on SW1 in VLAN 10. PC1 can’t reach PC2, and SW1’s MAC table never shows PC2’s address, even after PC2 sends traffic. Where should you look first?",
+  "options": [
+   "PC2’s port and cable",
+   "PC1’s default gateway",
+   "SW1’s routing table",
+   "The trunk to the next switch"
+  ],
+  "answer": 0,
+  "explanation": "A switch learns an address from any frame that arrives. If PC2’s address never appears, its frames aren’t reaching the switch.",
+  "source": "original"
+ },
+ {
+  "id": "m1-028",
+  "topic": 1,
+  "subtopic": "Switching concepts",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does cut-through switching do that store-and-forward doesn’t?",
+  "options": [
+   "Starts forwarding before the whole frame has arrived",
+   "Checks the FCS before forwarding",
+   "Buffers the frame until the port is idle",
+   "Rewrites the source MAC address"
+  ],
+  "answer": 0,
+  "explanation": "Cut-through switching reads the destination address and starts sending right away. It’s faster, but damaged frames get passed on.",
+  "source": "original"
+ },
+ {
+  "id": "m1-029",
+  "topic": 1,
+  "subtopic": "Switching concepts",
+  "type": "single",
+  "difficulty": 1,
+  "question": "How long is a MAC address?",
+  "options": [
+   "48 bits",
+   "32 bits",
+   "64 bits",
+   "128 bits"
+  ],
+  "answer": 0,
+  "explanation": "A MAC address has 48 bits, usually written as 12 hexadecimal digits. The first half identifies the maker.",
+  "source": "original"
+ },
+ {
+  "id": "m1-030",
+  "topic": 1,
+  "subtopic": "Switching concepts",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command shows only the MAC addresses learned on port Gi1/0/5?",
+  "options": [
+   "show mac address-table interface gi1/0/5",
+   "show interfaces gi1/0/5 mac",
+   "show arp interface gi1/0/5",
+   "show cdp neighbors gi1/0/5"
+  ],
+  "answer": 0,
+  "explanation": "\"show mac address-table\" can be filtered by interface, VLAN or address. \"show arp\" lists IP to MAC mappings instead.",
+  "source": "original"
+ },
+ {
+  "id": "m1-031",
+  "topic": 1,
+  "subtopic": "Switching concepts",
+  "type": "single",
+  "difficulty": 3,
+  "question": "SW1 has 12 MAC addresses listed on its Gi0/24 port. What does this most likely mean?",
+  "options": [
+   "Gi0/24 leads to another switch",
+   "Gi0/24 is a console port",
+   "One PC has 12 network cards",
+   "The MAC table is full"
+  ],
+  "answer": 0,
+  "explanation": "Many addresses on one port usually means there is another switch behind it, and those devices are connected there.",
+  "source": "original"
+ },
+ {
+  "id": "m1-032",
+  "topic": 1,
+  "subtopic": "TCP, UDP & the OSI model",
+  "type": "single",
+  "difficulty": 2,
+  "question": "During a download, one TCP segment is lost. What does the receiver do?",
+  "options": [
+   "Keeps acknowledging the last data it received in order",
+   "Closes the connection and starts again",
+   "Ignores the gap and passes the data to the app",
+   "Asks the router to send the segment again"
+  ],
+  "answer": 0,
+  "explanation": "TCP acknowledges the next byte it expects. Repeated acknowledgments for the same byte tell the sender what’s missing, and the sender retransmits it.",
+  "source": "original"
+ },
+ {
+  "id": "m1-033",
+  "topic": 1,
+  "subtopic": "TCP, UDP & the OSI model",
+  "type": "single",
+  "difficulty": 1,
+  "question": "At which OSI layer does a router choose the best path?",
+  "options": [
+   "Layer 3",
+   "Layer 2",
+   "Layer 4",
+   "Layer 7"
+  ],
+  "answer": 0,
+  "explanation": "Routing uses IP addresses, which belong to the Network layer.",
+  "source": "original"
+ },
+ {
+  "id": "m1-034",
+  "topic": 1,
+  "subtopic": "TCP, UDP & the OSI model",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Why does live voice traffic normally use UDP?",
+  "options": [
+   "A late retransmission would be useless, so low delay matters more",
+   "UDP packets are always delivered in order",
+   "UDP encrypts the call",
+   "TCP can’t carry audio"
+  ],
+  "answer": 0,
+  "explanation": "If a small piece of a call is lost, there’s no point in hearing it a second later. UDP skips the acknowledgments and retransmissions.",
+  "source": "original"
+ },
+ {
+  "id": "m1-035",
+  "topic": 1,
+  "subtopic": "TCP, UDP & the OSI model",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A user can reach a server’s web page but not its SSH service. Ping works. At which layer is the problem most likely?",
+  "options": [
+   "Layer 4 or above",
+   "Layer 1",
+   "Layer 2",
+   "Layer 3"
+  ],
+  "answer": 0,
+  "explanation": "Ping and the web page prove that cabling, switching and routing work. One blocked port or stopped service points to Layer 4 or higher.",
+  "source": "original"
+ },
+ {
+  "id": "m1-036",
+  "topic": 1,
+  "subtopic": "TCP, UDP & the OSI model",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A capture shows many SYN packets from one PC to a server and no SYN-ACK in return. What is a likely cause?",
+  "options": [
+   "A firewall is silently dropping the packets",
+   "The PC’s window size is zero",
+   "The server sent a FIN",
+   "The connection is already established"
+  ],
+  "answer": 0,
+  "explanation": "With no reply at all, either the SYN or the answer is being dropped on the way, or the server is down. A closed port on a reachable server would send a RST.",
+  "source": "original"
+ },
+ {
+  "id": "m1-037",
+  "topic": 1,
+  "subtopic": "TCP, UDP & the OSI model",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which transport protocol and port does HTTPS normally use?",
+  "options": [
+   "TCP 443",
+   "TCP 80",
+   "UDP 53",
+   "TCP 22"
+  ],
+  "answer": 0,
+  "explanation": "HTTPS is web traffic protected by TLS on TCP port 443. Plain HTTP uses port 80.",
+  "source": "original"
+ },
+ {
+  "id": "m1-038",
+  "topic": 1,
+  "subtopic": "TCP, UDP & the OSI model",
+  "type": "multi",
+  "difficulty": 2,
+  "question": "Which TWO fields appear in both the TCP and the UDP header?",
+  "options": [
+   "Source port",
+   "Checksum",
+   "Sequence number",
+   "Window size"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Both protocols need ports and a checksum. Sequence numbers and the window belong to TCP only.",
+  "source": "original"
+ },
+ {
+  "id": "m1-039",
+  "topic": 1,
+  "subtopic": "Topologies & cabling",
+  "type": "single",
+  "difficulty": 2,
+  "question": "\"show interfaces\" says \"GigabitEthernet0/1 is administratively down, line protocol is down\". What fixes it?",
+  "options": [
+   "Enter \"no shutdown\" on the interface",
+   "Replace the cable",
+   "Set the speed on both ends",
+   "Clear the interface counters"
+  ],
+  "answer": 0,
+  "explanation": "\"Administratively down\" means someone turned the interface off with \"shutdown\". It isn’t a cable fault.",
+  "source": "original"
+ },
+ {
+  "id": "m1-040",
+  "topic": 1,
+  "subtopic": "Topologies & cabling",
+  "type": "single",
+  "difficulty": 3,
+  "question": "One end of a link is fixed at 100 Mbps full duplex. The other end is set to auto. What will the auto end most likely use?",
+  "options": [
+   "100 Mbps half duplex",
+   "100 Mbps full duplex",
+   "1000 Mbps full duplex",
+   "10 Mbps half duplex"
+  ],
+  "answer": 0,
+  "explanation": "The auto end can sense the speed but gets no duplex information, so at 100 Mbps it falls back to half duplex. The result is a duplex mismatch.",
+  "source": "original"
+ },
+ {
+  "id": "m1-041",
+  "topic": 1,
+  "subtopic": "Topologies & cabling",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which topology gives every site a direct link to every other site?",
+  "options": [
+   "Full mesh",
+   "Hub and spoke",
+   "Bus",
+   "Point-to-point"
+  ],
+  "answer": 0,
+  "explanation": "A full mesh is the most reliable and the most expensive, because the number of links grows quickly.",
+  "source": "original"
+ },
+ {
+  "id": "m1-042",
+  "topic": 1,
+  "subtopic": "Topologies & cabling",
+  "type": "single",
+  "difficulty": 2,
+  "question": "How many links does a full mesh of 6 sites need?",
+  "options": [
+   "15",
+   "6",
+   "12",
+   "30"
+  ],
+  "answer": 0,
+  "explanation": "The formula is n x (n - 1) / 2. For 6 sites that’s 6 x 5 / 2 = 15.",
+  "source": "original"
+ },
+ {
+  "id": "m1-043",
+  "topic": 1,
+  "subtopic": "Topologies & cabling",
+  "type": "single",
+  "difficulty": 2,
+  "question": "An interface shows \"up/down\" (line up, protocol down) on a serial link. Which layer has the problem?",
+  "options": [
+   "Layer 2",
+   "Layer 1",
+   "Layer 3",
+   "Layer 4"
+  ],
+  "answer": 0,
+  "explanation": "The first \"up\" means the physical signal is fine. The protocol being down points to Layer 2, such as different encapsulation on each end.",
+  "source": "original"
+ },
+ {
+  "id": "m1-044",
+  "topic": 1,
+  "subtopic": "Topologies & cabling",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A 10 Gbps fiber link won’t come up. One end has a 10GBASE-LR module and the other a 10GBASE-SR module. Why?",
+  "options": [
+   "The modules use different wavelengths and fiber types",
+   "LR modules only work at 1 Gbps",
+   "SR modules need copper cable",
+   "One end must be set to trunk mode"
+  ],
+  "answer": 0,
+  "explanation": "LR uses a 1310 nm laser over single-mode fiber, and SR uses 850 nm over multimode. Both ends of a link need matching optics.",
+  "source": "original"
+ },
+ {
+  "id": "m1-045",
+  "topic": 1,
+  "subtopic": "Topologies & cabling",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which fiber type is normally chosen for short links inside a data center because its optics cost less?",
+  "options": [
+   "Multimode",
+   "Single-mode",
+   "Coaxial",
+   "Shielded twisted pair"
+  ],
+  "answer": 0,
+  "explanation": "Multimode fiber works over short distances with cheaper optics. Single-mode reaches much further.",
+  "source": "original"
+ },
+ {
+  "id": "m1-046",
+  "topic": 1,
+  "subtopic": "Topologies & cabling",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Users complain about slow transfers on a port. The counters below are still rising. What should you check first?",
+  "exhibit": "Gi1/0/12 is up, line protocol is up (connected)\n  Half-duplex, 100Mb/s, media type is 10/100/1000BaseTX\n  48210 input errors, 0 CRC\n  1922 output errors, 8840 collisions, 611 late collision",
+  "options": [
+   "The duplex setting on both ends",
+   "The VLAN of the port",
+   "The IP address of the PC",
+   "The spanning-tree priority"
+  ],
+  "answer": 0,
+  "explanation": "Half duplex with late collisions is the usual sign of a duplex mismatch. Set both ends to auto, or fix both to the same values.",
+  "source": "original"
+ },
+ {
+  "id": "m1-047",
+  "topic": 1,
+  "subtopic": "Wireless & virtualization",
+  "type": "single",
+  "difficulty": 2,
+  "question": "An office needs better Wi-Fi coverage at the far end of a warehouse. Speed matters less than range. Which band travels furthest?",
+  "options": [
+   "2.4 GHz",
+   "5 GHz",
+   "6 GHz",
+   "60 GHz"
+  ],
+  "answer": 0,
+  "explanation": "Lower frequencies lose less strength over distance and through walls. The 2.4 GHz band reaches furthest but is slower and more crowded.",
+  "source": "original"
+ },
+ {
+  "id": "m1-048",
+  "topic": 1,
+  "subtopic": "Wireless & virtualization",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What is an advantage of running servers as virtual machines?",
+  "options": [
+   "Several can share one physical server and stay separate",
+   "They need no operating system",
+   "They can’t be affected by hardware failure",
+   "They don’t need IP addresses"
+  ],
+  "answer": 0,
+  "explanation": "A hypervisor shares out CPU, memory and storage. Each virtual machine has its own operating system and is isolated from the rest.",
+  "source": "original"
+ },
+ {
+  "id": "m1-049",
+  "topic": 1,
+  "subtopic": "Wireless & virtualization",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A client shows a strong signal but the Wi-Fi is very slow at midday. Which reading would best explain it?",
+  "options": [
+   "High channel utilization",
+   "A low noise floor",
+   "A long SSID",
+   "A high data rate"
+  ],
+  "answer": 0,
+  "explanation": "Everyone on a channel shares its airtime. When the channel is busy, each client waits longer, even with a strong signal.",
+  "source": "original"
+ },
+ {
+  "id": "m1-050",
+  "topic": 1,
+  "subtopic": "Wireless & virtualization",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Two customers on one router both use 10.1.1.0/24. Which feature keeps their routes separate?",
+  "options": [
+   "VRF",
+   "HSRP",
+   "EtherChannel",
+   "NTP"
+  ],
+  "answer": 0,
+  "explanation": "Each VRF has its own routing table, so the same addresses can exist in more than one.",
+  "source": "original"
+ },
+ {
+  "id": "m1-051",
+  "topic": 1,
+  "subtopic": "Wireless & virtualization",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What does RSSI measure on a wireless client?",
+  "options": [
+   "The strength of the received signal",
+   "The number of connected users",
+   "The speed of the wired uplink",
+   "The length of the password"
+  ],
+  "answer": 0,
+  "explanation": "RSSI is given in dBm as a negative number. Closer to zero is stronger, so -50 dBm beats -80 dBm.",
+  "source": "original"
+ },
+ {
+  "id": "m1-052",
+  "topic": 1,
+  "subtopic": "Wireless & virtualization",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which signal is strongest?",
+  "options": [
+   "-48 dBm",
+   "-62 dBm",
+   "-75 dBm",
+   "-90 dBm"
+  ],
+  "answer": 0,
+  "explanation": "Wi-Fi signal levels are negative, and the one closest to zero is the strongest.",
+  "source": "original"
+ },
+ {
+  "id": "m1-053",
+  "topic": 1,
+  "subtopic": "Wireless & virtualization",
+  "type": "single",
+  "difficulty": 3,
+  "question": "What must neighboring access points share so that a laptop can roam between them on one Wi-Fi network?",
+  "options": [
+   "The same SSID and security settings",
+   "The same channel",
+   "The same BSSID",
+   "The same IP address"
+  ],
+  "answer": 0,
+  "explanation": "The client looks for the same network name with the same security. The APs should use different channels so they don’t compete for airtime.",
+  "source": "original"
+ },
+ {
+  "id": "m2-001",
+  "topic": 2,
+  "subtopic": "CDP & LLDP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command shows the IP address and software version of a neighbor found with LLDP?",
+  "options": [
+   "show lldp neighbors detail",
+   "show lldp interface",
+   "show lldp traffic",
+   "show ip interface brief"
+  ],
+  "answer": 0,
+  "explanation": "The plain \"show lldp neighbors\" lists names and ports. Adding \"detail\" gives the management address and system description.",
+  "source": "original"
+ },
+ {
+  "id": "m2-002",
+  "topic": 2,
+  "subtopic": "CDP & LLDP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "CDP is running on a whole switch. You want it off everywhere with one command. Which one?",
+  "options": [
+   "no cdp run",
+   "no cdp enable",
+   "cdp disable all",
+   "shutdown cdp"
+  ],
+  "answer": 0,
+  "explanation": "\"no cdp run\" is a global command. \"no cdp enable\" turns it off on a single interface.",
+  "source": "original"
+ },
+ {
+  "id": "m2-003",
+  "topic": 2,
+  "subtopic": "CDP & LLDP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "In this output, which port on the neighbor connects to your switch?",
+  "exhibit": "Device ID   Local Intrfce   Holdtme   Capability   Platform    Port ID\nDIST-2      Gig 1/0/24      141       R S I        C9300-48    Gig 1/0/3",
+  "options": [
+   "Gig 1/0/3",
+   "Gig 1/0/24",
+   "C9300-48",
+   "141"
+  ],
+  "answer": 0,
+  "explanation": "\"Local Intrfce\" is the port on the device you’re typing on. \"Port ID\" is the port at the other end.",
+  "source": "original"
+ },
+ {
+  "id": "m2-004",
+  "topic": 2,
+  "subtopic": "CDP & LLDP",
+  "type": "single",
+  "difficulty": 1,
+  "question": "At which layer do CDP and LLDP work?",
+  "options": [
+   "Layer 2",
+   "Layer 3",
+   "Layer 4",
+   "Layer 7"
+  ],
+  "answer": 0,
+  "explanation": "Both send Layer 2 frames, so neighbors can find each other before any IP address is set.",
+  "source": "original"
+ },
+ {
+  "id": "m2-005",
+  "topic": 2,
+  "subtopic": "CDP & LLDP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "SW1 and SW3 are both connected to SW2, but not to each other. All run CDP. What does SW1 see?",
+  "options": [
+   "SW2 only",
+   "SW2 and SW3",
+   "SW3 only",
+   "Nothing until OSPF is running"
+  ],
+  "answer": 0,
+  "explanation": "CDP messages go one hop and aren’t forwarded by a switch that runs CDP. You see only directly connected neighbors.",
+  "source": "original"
+ },
+ {
+  "id": "m2-006",
+  "topic": 2,
+  "subtopic": "CDP & LLDP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "By default, how often are LLDP messages sent on a Cisco device, and how long are they kept?",
+  "options": [
+   "Every 30 seconds, kept for 120 seconds",
+   "Every 60 seconds, kept for 180 seconds",
+   "Every 10 seconds, kept for 40 seconds",
+   "Every 5 seconds, kept for 15 seconds"
+  ],
+  "answer": 0,
+  "explanation": "LLDP uses 30 and 120 seconds. CDP uses 60 and 180.",
+  "source": "original"
+ },
+ {
+  "id": "m2-007",
+  "topic": 2,
+  "subtopic": "CDP & LLDP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "An IP phone gets its voice VLAN from a Cisco switch. Which protocol usually tells it?",
+  "options": [
+   "CDP or LLDP-MED",
+   "DTP",
+   "STP",
+   "NTP"
+  ],
+  "answer": 0,
+  "explanation": "The switch advertises the voice VLAN with CDP, or with LLDP-MED for phones from other makers.",
+  "source": "original"
+ },
+ {
+  "id": "m2-008",
+  "topic": 2,
+  "subtopic": "EtherChannel",
+  "type": "multi",
+  "difficulty": 2,
+  "question": "Which TWO settings must match on every port before it can join an EtherChannel?",
+  "options": [
+   "Speed",
+   "Allowed VLANs on a trunk",
+   "Port description",
+   "MAC address"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Ports in a bundle act as one link, so speed, duplex and VLAN settings must agree. Descriptions don’t matter.",
+  "source": "original"
+ },
+ {
+  "id": "m2-009",
+  "topic": 2,
+  "subtopic": "EtherChannel",
+  "type": "single",
+  "difficulty": 3,
+  "question": "SW1 uses \"channel-group 5 mode passive\". Which mode must SW2 use for the channel to form?",
+  "options": [
+   "active",
+   "passive",
+   "desirable",
+   "auto"
+  ],
+  "answer": 0,
+  "explanation": "Passive LACP only answers. At least one side has to be active. Desirable and auto belong to PAgP.",
+  "source": "original"
+ },
+ {
+  "id": "m2-010",
+  "topic": 2,
+  "subtopic": "EtherChannel",
+  "type": "single",
+  "difficulty": 2,
+  "question": "You need to change the allowed VLANs on a working EtherChannel trunk. Where should you make the change?",
+  "options": [
+   "On the port-channel interface",
+   "On each physical port, one at a time",
+   "On the VLAN interface",
+   "In global configuration mode"
+  ],
+  "answer": 0,
+  "explanation": "A change on the port-channel is copied to its member ports. Changing the ports one at a time can suspend them because they no longer match.",
+  "source": "original"
+ },
+ {
+  "id": "m2-011",
+  "topic": 2,
+  "subtopic": "EtherChannel",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What is a main benefit of an EtherChannel?",
+  "options": [
+   "More bandwidth without spanning tree blocking the extra links",
+   "It encrypts traffic between switches",
+   "It gives each link its own IP address",
+   "It removes the need for VLANs"
+  ],
+  "answer": 0,
+  "explanation": "Spanning tree sees the bundle as one link, so every member can carry traffic. If one fails, the rest keep going.",
+  "source": "original"
+ },
+ {
+  "id": "m2-012",
+  "topic": 2,
+  "subtopic": "EtherChannel",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command shows whether each port has joined its bundle?",
+  "options": [
+   "show etherchannel summary",
+   "show interfaces trunk",
+   "show spanning-tree summary",
+   "show vlan brief"
+  ],
+  "answer": 0,
+  "explanation": "The summary lists each group, its protocol and its ports with a letter: P for bundled, s for suspended, I for stand-alone.",
+  "source": "original"
+ },
+ {
+  "id": "m2-013",
+  "topic": 2,
+  "subtopic": "EtherChannel",
+  "type": "single",
+  "difficulty": 3,
+  "question": "What does the output say about Gi0/2?",
+  "exhibit": "Group  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------\n2      Po2(SU)         LACP      Gi0/1(P)    Gi0/2(I)",
+  "options": [
+   "It is working on its own and isn’t part of the bundle",
+   "It is down",
+   "It is the bundle’s backup link",
+   "It is bundled and blocked by spanning tree"
+  ],
+  "answer": 0,
+  "explanation": "The letter I means stand-alone. The port isn’t receiving LACP from the other side, so check that end’s configuration.",
+  "source": "original"
+ },
+ {
+  "id": "m2-014",
+  "topic": 2,
+  "subtopic": "EtherChannel",
+  "type": "single",
+  "difficulty": 3,
+  "question": "One large file copy between two servers never goes faster than 1 Gbps over a 4 x 1 Gbps EtherChannel. Why?",
+  "options": [
+   "One flow always stays on one member link",
+   "LACP allows only one active link",
+   "EtherChannel halves the speed of each link",
+   "The file needs a trunk with four VLANs"
+  ],
+  "answer": 0,
+  "explanation": "The switch picks a link from the addresses in the packet, and one flow always gives the same answer. More flows are needed to fill the other links.",
+  "source": "original"
+ },
+ {
+  "id": "m2-015",
+  "topic": 2,
+  "subtopic": "Management access",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which cable type is used for a first-time connection to a router’s console port?",
+  "options": [
+   "Rollover or USB console cable",
+   "Crossover Ethernet cable",
+   "Single-mode fiber",
+   "Coaxial cable"
+  ],
+  "answer": 0,
+  "explanation": "The console port gives direct access to the CLI with no network needed.",
+  "source": "original"
+ },
+ {
+  "id": "m2-016",
+  "topic": 2,
+  "subtopic": "Management access",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What are the default console settings on most Cisco devices?",
+  "options": [
+   "9600 bps, 8 data bits, no parity, 1 stop bit",
+   "115200 bps, 7 data bits, even parity, 2 stop bits",
+   "4800 bps, 8 data bits, odd parity, 1 stop bit",
+   "9600 bps, 7 data bits, even parity, 1 stop bit"
+  ],
+  "answer": 0,
+  "explanation": "9600 8-N-1 is the setting to try first in your terminal program.",
+  "source": "original"
+ },
+ {
+  "id": "m2-017",
+  "topic": 2,
+  "subtopic": "Management access",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command on the VTY lines allows both SSH and Telnet?",
+  "options": [
+   "transport input ssh telnet",
+   "transport output ssh telnet",
+   "login ssh telnet",
+   "access-class ssh telnet"
+  ],
+  "answer": 0,
+  "explanation": "\"transport input\" lists the protocols allowed into the line. In practice, allow only SSH.",
+  "source": "original"
+ },
+ {
+  "id": "m2-018",
+  "topic": 2,
+  "subtopic": "Management access",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You type a wrong word in privileged EXEC mode, and the router freezes with \"Translating...domain server (255.255.255.255)\". Which command prevents this?",
+  "options": [
+   "no ip domain lookup",
+   "no ip name-server",
+   "logging synchronous",
+   "no service config"
+  ],
+  "answer": 0,
+  "explanation": "IOS thinks the word is a hostname and tries to look it up. \"no ip domain lookup\" turns that off.",
+  "source": "original"
+ },
+ {
+  "id": "m2-019",
+  "topic": 2,
+  "subtopic": "Management access",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Log messages keep breaking into the command you’re typing on the console. Which line command helps?",
+  "options": [
+   "logging synchronous",
+   "no logging on",
+   "exec-timeout 0 0",
+   "terminal length 0"
+  ],
+  "answer": 0,
+  "explanation": "\"logging synchronous\" prints your unfinished command again after each message.",
+  "source": "original"
+ },
+ {
+  "id": "m2-020",
+  "topic": 2,
+  "subtopic": "Management access",
+  "type": "single",
+  "difficulty": 2,
+  "question": "You changed a router’s configuration and it works. What happens if it restarts before you save?",
+  "options": [
+   "It goes back to the startup configuration",
+   "It keeps the changes",
+   "It erases both configurations",
+   "It asks which configuration to load"
+  ],
+  "answer": 0,
+  "explanation": "Changes are made to the running configuration, which is in RAM. Save them with \"copy running-config startup-config\".",
+  "source": "original"
+ },
+ {
+  "id": "m2-021",
+  "topic": 2,
+  "subtopic": "Management access",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which command shows every interface with its IP address and status on one line each?",
+  "options": [
+   "show ip interface brief",
+   "show running-config",
+   "show interfaces description",
+   "show version"
+  ],
+  "answer": 0,
+  "explanation": "It’s usually the quickest first look at a device.",
+  "source": "original"
+ },
+ {
+  "id": "m2-022",
+  "topic": 2,
+  "subtopic": "Management access",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A Layer 2 switch has these lines. Admins in 10.9.0.0/16 can’t reach it. What is wrong?",
+  "exhibit": "interface Vlan99\n ip address 10.1.99.5 255.255.255.0\n no shutdown\n!\nip default-gateway 10.1.98.1",
+  "options": [
+   "The default gateway isn’t in the switch’s own subnet",
+   "The switch needs a loopback address",
+   "VLAN 99 can’t be used for management",
+   "The mask must be 255.255.0.0"
+  ],
+  "answer": 0,
+  "explanation": "The switch is in 10.1.99.0/24, so it can’t reach a gateway at 10.1.98.1. The gateway should be an address in 10.1.99.0/24.",
+  "source": "original"
+ },
+ {
+  "id": "m2-023",
+  "topic": 2,
+  "subtopic": "Spanning Tree",
+  "type": "single",
+  "difficulty": 2,
+  "question": "In Rapid PVST+, which port state replaces blocking, listening and disabled from classic STP?",
+  "options": [
+   "Discarding",
+   "Learning",
+   "Forwarding",
+   "Alternate"
+  ],
+  "answer": 0,
+  "explanation": "Rapid spanning tree has only three states: discarding, learning and forwarding. Alternate is a role, not a state.",
+  "source": "original"
+ },
+ {
+  "id": "m2-024",
+  "topic": 2,
+  "subtopic": "Spanning Tree",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which switch ports should have PortFast?",
+  "options": [
+   "Ports that connect to a single PC or printer",
+   "Ports that connect to other switches",
+   "Every trunk port",
+   "The root port"
+  ],
+  "answer": 0,
+  "explanation": "PortFast skips the waiting states. On a link to another switch, that could cause a temporary loop.",
+  "source": "original"
+ },
+ {
+  "id": "m2-025",
+  "topic": 2,
+  "subtopic": "Spanning Tree",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Every switch in a network has the default priority. An old access switch became the root bridge. Why?",
+  "options": [
+   "It has the lowest MAC address",
+   "It has the most ports",
+   "It was turned on first",
+   "It has the slowest uplink"
+  ],
+  "answer": 0,
+  "explanation": "When priorities tie, the lowest MAC address wins, and older switches often have lower ones. Set the priority on the switch you want instead.",
+  "source": "original"
+ },
+ {
+  "id": "m2-026",
+  "topic": 2,
+  "subtopic": "Spanning Tree",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What does every port on the root bridge normally do?",
+  "options": [
+   "Forwards traffic as a designated port",
+   "Blocks traffic until needed",
+   "Acts as a root port",
+   "Listens for a new root"
+  ],
+  "answer": 0,
+  "explanation": "The root bridge is the reference point, so it has no root port. All of its ports are designated.",
+  "source": "original"
+ },
+ {
+  "id": "m2-027",
+  "topic": 2,
+  "subtopic": "Spanning Tree",
+  "type": "multi",
+  "difficulty": 3,
+  "question": "Which TWO are signs of a Layer 2 loop?",
+  "options": [
+   "Switch CPU use is very high",
+   "MAC addresses keep moving between ports",
+   "OSPF neighbors use different areas",
+   "A port shows \"administratively down\""
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "In a loop, broadcasts go around forever. The CPU rises, and the switch keeps seeing the same source addresses on different ports.",
+  "source": "original"
+ },
+ {
+  "id": "m2-028",
+  "topic": 2,
+  "subtopic": "Spanning Tree",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which spanning-tree priority can you NOT configure?",
+  "options": [
+   "10000",
+   "4096",
+   "32768",
+   "61440"
+  ],
+  "answer": 0,
+  "explanation": "The priority must be a multiple of 4096, because the lower 12 bits hold the VLAN number.",
+  "source": "original"
+ },
+ {
+  "id": "m2-029",
+  "topic": 2,
+  "subtopic": "Spanning Tree",
+  "type": "single",
+  "difficulty": 3,
+  "question": "SW2’s port Gi0/3 is shown as \"Altn BLK\". Its root port Gi0/1 fails. What happens in Rapid PVST+?",
+  "options": [
+   "Gi0/3 becomes the root port almost at once",
+   "Gi0/3 waits 50 seconds before forwarding",
+   "SW2 becomes the root bridge",
+   "Gi0/3 stays blocked until you reset it"
+  ],
+  "answer": 0,
+  "explanation": "An alternate port is a ready backup for the root port. Rapid spanning tree moves it to forwarding without waiting for timers.",
+  "source": "original"
+ },
+ {
+  "id": "m2-030",
+  "topic": 2,
+  "subtopic": "Spanning Tree",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command turns on BPDU guard for every PortFast port at once?",
+  "options": [
+   "spanning-tree portfast bpduguard default",
+   "spanning-tree bpduguard enable",
+   "spanning-tree guard root",
+   "spanning-tree mode rapid-pvst"
+  ],
+  "answer": 0,
+  "explanation": "The global command applies to all PortFast ports. \"spanning-tree bpduguard enable\" is typed on one interface.",
+  "source": "original"
+ },
+ {
+  "id": "m2-031",
+  "topic": 2,
+  "subtopic": "Trunking & DTP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command shows a port’s operating mode, access VLAN and native VLAN together?",
+  "options": [
+   "show interfaces gi0/1 switchport",
+   "show ip interface gi0/1",
+   "show vlan id 1",
+   "show interfaces gi0/1 status"
+  ],
+  "answer": 0,
+  "explanation": "The \"switchport\" version of the command lists the administrative mode, operating mode and VLANs.",
+  "source": "original"
+ },
+ {
+  "id": "m2-032",
+  "topic": 2,
+  "subtopic": "Trunking & DTP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "SW1’s port is \"switchport mode access\". SW2’s end is \"switchport mode trunk\". What is the result?",
+  "options": [
+   "The link is up, but only the native and access VLAN traffic can get through",
+   "The link forms a trunk",
+   "Both ports go into err-disabled right away",
+   "SW1 changes its port to trunk mode"
+  ],
+  "answer": 0,
+  "explanation": "Neither side changes, so tagged frames from SW2 aren’t handled correctly by SW1. Both ends should use the same mode.",
+  "source": "original"
+ },
+ {
+  "id": "m2-033",
+  "topic": 2,
+  "subtopic": "Trunking & DTP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does 802.1Q add to an Ethernet frame?",
+  "options": [
+   "A 4-byte tag that includes the VLAN ID",
+   "A new source MAC address",
+   "An 8-byte tag that includes the IP address",
+   "A second FCS with the VLAN name"
+  ],
+  "answer": 0,
+  "explanation": "The tag is inserted after the source MAC address. The switch then recalculates the FCS.",
+  "source": "original"
+ },
+ {
+  "id": "m2-034",
+  "topic": 2,
+  "subtopic": "Trunking & DTP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "VLAN 45 is allowed on a trunk but isn’t created on SW2. What happens to VLAN 45 frames that reach SW2?",
+  "options": [
+   "SW2 drops them",
+   "SW2 creates VLAN 45 automatically",
+   "SW2 sends them in the native VLAN",
+   "SW2 floods them to every port"
+  ],
+  "answer": 0,
+  "explanation": "A switch forwards frames only for VLANs that exist and are active in its database.",
+  "source": "original"
+ },
+ {
+  "id": "m2-035",
+  "topic": 2,
+  "subtopic": "Trunking & DTP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You must add VLAN 30 to a trunk that already allows 10 and 20. Which command is safe?",
+  "options": [
+   "switchport trunk allowed vlan add 30",
+   "switchport trunk allowed vlan 30",
+   "switchport trunk allowed vlan except 30",
+   "switchport access vlan 30"
+  ],
+  "answer": 0,
+  "explanation": "The word \"add\" keeps the existing list. Without it, the new list replaces the old one and cuts off VLANs 10 and 20.",
+  "source": "original"
+ },
+ {
+  "id": "m2-036",
+  "topic": 2,
+  "subtopic": "Trunking & DTP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Router R1 uses subinterfaces to route for VLANs 10 and 20. How should the switch port to R1 be set?",
+  "options": [
+   "As a trunk that allows VLANs 10 and 20",
+   "As an access port in VLAN 10",
+   "As a routed port with an IP address",
+   "As an access port with voice VLAN 20"
+  ],
+  "answer": 0,
+  "explanation": "Each subinterface needs tagged frames for its VLAN, and only a trunk carries tags for several VLANs.",
+  "source": "original"
+ },
+ {
+  "id": "m2-037",
+  "topic": 2,
+  "subtopic": "Trunking & DTP",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which command makes a port always act as a trunk?",
+  "options": [
+   "switchport mode trunk",
+   "switchport mode dynamic auto",
+   "switchport access vlan all",
+   "switchport nonegotiate"
+  ],
+  "answer": 0,
+  "explanation": "\"switchport mode trunk\" sets the mode for good. \"nonegotiate\" only stops DTP messages.",
+  "source": "original"
+ },
+ {
+  "id": "m2-038",
+  "topic": 2,
+  "subtopic": "VLANs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which commands put Gi1/0/7 in VLAN 60 as a normal user port?",
+  "options": [
+   "switchport mode access, then switchport access vlan 60",
+   "switchport mode trunk, then switchport trunk vlan 60",
+   "vlan 60, then interface gi1/0/7",
+   "encapsulation dot1q 60, then no shutdown"
+  ],
+  "answer": 0,
+  "explanation": "The first command makes it an access port and the second picks its VLAN.",
+  "source": "original"
+ },
+ {
+  "id": "m2-039",
+  "topic": 2,
+  "subtopic": "VLANs",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What is a main reason to use VLANs?",
+  "options": [
+   "To split one switch into separate broadcast domains",
+   "To increase the speed of each port",
+   "To replace IP addressing",
+   "To let two switches share a MAC address"
+  ],
+  "answer": 0,
+  "explanation": "Devices in different VLANs don’t hear each other’s broadcasts, and traffic between them can be controlled at a router.",
+  "source": "original"
+ },
+ {
+  "id": "m2-040",
+  "topic": 2,
+  "subtopic": "VLANs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "VLAN 20 hosts reach each other but not VLAN 30. Both SVIs are up on a multilayer switch, and hosts have the right gateways. What is most likely missing?",
+  "options": [
+   "The global command \"ip routing\"",
+   "A trunk between the two VLANs",
+   "A native VLAN",
+   "PortFast on the user ports"
+  ],
+  "answer": 0,
+  "explanation": "A multilayer switch needs \"ip routing\" before it will route between its SVIs.",
+  "source": "original"
+ },
+ {
+  "id": "m2-041",
+  "topic": 2,
+  "subtopic": "VLANs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which VLANs can’t be deleted from a Cisco switch?",
+  "options": [
+   "VLAN 1 and VLANs 1002 to 1005",
+   "VLANs 1 to 10",
+   "VLAN 100 and VLAN 1000",
+   "Only the voice VLAN"
+  ],
+  "answer": 0,
+  "explanation": "VLAN 1 and the old Token Ring and FDDI VLANs 1002 to 1005 are built in.",
+  "source": "original"
+ },
+ {
+  "id": "m2-042",
+  "topic": 2,
+  "subtopic": "VLANs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "PC1 is in VLAN 10 on SW1, and PC2 is in VLAN 10 on SW2. The link between the switches is an access link in VLAN 20 on both ends. Can PC1 reach PC2?",
+  "options": [
+   "No, because VLAN 10 frames aren’t sent on a VLAN 20 link",
+   "Yes, because both PCs are in VLAN 10",
+   "Yes, but only for broadcasts",
+   "No, because PCs on different switches need a router"
+  ],
+  "answer": 0,
+  "explanation": "An access link carries one VLAN. Use a trunk, or put the link in VLAN 10.",
+  "source": "original"
+ },
+ {
+  "id": "m2-043",
+  "topic": 2,
+  "subtopic": "VLANs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does this command output tell you about VLAN 40?",
+  "exhibit": "VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------\n40   Printers                         act/lshut Gi1/0/9, Gi1/0/10",
+  "options": [
+   "It is shut down on this switch",
+   "It has no ports",
+   "It is the native VLAN",
+   "It was deleted"
+  ],
+  "answer": 0,
+  "explanation": "\"act/lshut\" means the VLAN exists but was shut down locally with \"shutdown\" in VLAN configuration mode. Its ports pass no traffic.",
+  "source": "original"
+ },
+ {
+  "id": "m2-044",
+  "topic": 2,
+  "subtopic": "VLANs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A guest network must stay away from staff devices on the same switches. What is the simplest first step?",
+  "options": [
+   "Put guests in their own VLAN",
+   "Give guests a longer subnet mask in the same VLAN",
+   "Give guests a slower port speed",
+   "Turn off spanning tree for guests"
+  ],
+  "answer": 0,
+  "explanation": "A separate VLAN keeps guest frames apart. A firewall or ACL then controls what guests can reach through the gateway.",
+  "source": "original"
+ },
+ {
+  "id": "m2-045",
+  "topic": 2,
+  "subtopic": "Wireless architectures",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which type of access point is configured on its own, without a controller?",
+  "options": [
+   "Autonomous",
+   "Lightweight",
+   "Monitor",
+   "Sniffer"
+  ],
+  "answer": 0,
+  "explanation": "Autonomous APs hold their own configuration. That’s fine for a few, but hard to manage for many.",
+  "source": "original"
+ },
+ {
+  "id": "m2-046",
+  "topic": 2,
+  "subtopic": "Wireless architectures",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which protocol do lightweight APs use to talk to their controller?",
+  "options": [
+   "CAPWAP",
+   "LACP",
+   "VTP",
+   "HSRP"
+  ],
+  "answer": 0,
+  "explanation": "CAPWAP builds two tunnels, one for control messages and one for client data.",
+  "source": "original"
+ },
+ {
+  "id": "m2-047",
+  "topic": 2,
+  "subtopic": "Wireless architectures",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Lightweight APs in a new subnet never join the controller, which is in another subnet. Which DHCP setting can tell them where it is?",
+  "options": [
+   "Option 43",
+   "Option 3",
+   "Option 6",
+   "Option 82"
+  ],
+  "answer": 0,
+  "explanation": "Option 43 can carry the controller’s address. Option 3 is the default gateway, and option 6 is the DNS server.",
+  "source": "original"
+ },
+ {
+  "id": "m2-048",
+  "topic": 2,
+  "subtopic": "Wireless architectures",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A FlexConnect AP uses local switching for two VLANs. How should its switch port be set?",
+  "options": [
+   "As a trunk",
+   "As an access port in the native VLAN",
+   "As a routed port",
+   "As part of an EtherChannel"
+  ],
+  "answer": 0,
+  "explanation": "With local switching, the AP puts client traffic straight onto the wired VLANs, so the port has to carry both.",
+  "source": "original"
+ },
+ {
+  "id": "m2-049",
+  "topic": 2,
+  "subtopic": "Wireless architectures",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does an AP in sniffer mode do?",
+  "options": [
+   "Captures wireless frames on a channel and sends them to an analyzer",
+   "Serves clients on two channels",
+   "Connects two buildings over the air",
+   "Blocks rogue DHCP servers"
+  ],
+  "answer": 0,
+  "explanation": "Sniffer mode helps with troubleshooting. The AP doesn’t serve clients while it does this.",
+  "source": "original"
+ },
+ {
+  "id": "m2-050",
+  "topic": 2,
+  "subtopic": "Wireless architectures",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Which controller interface carries management traffic and is the address that APs normally use to join?",
+  "options": [
+   "The management interface",
+   "The virtual interface",
+   "The service port",
+   "A dynamic interface"
+  ],
+  "answer": 0,
+  "explanation": "Dynamic interfaces map WLANs to VLANs, the virtual interface supports features such as guest login and mobility, and the service port is for out-of-band access.",
+  "source": "original"
+ },
+ {
+  "id": "m2-051",
+  "topic": 2,
+  "subtopic": "Wireless architectures",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A company wants to manage APs at 80 small shops without a controller at each one. Which design fits best?",
+  "options": [
+   "Cloud-managed access points",
+   "Autonomous access points",
+   "One lightweight AP per shop with no controller",
+   "Access points in monitor mode"
+  ],
+  "answer": 0,
+  "explanation": "Cloud-managed APs get their settings over the internet from one dashboard, and no controller is needed on site.",
+  "source": "original"
+ },
+ {
+  "id": "m3-001",
+  "topic": 3,
+  "subtopic": "First hop redundancy",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command shows which router is active for an HSRP group?",
+  "options": [
+   "show standby brief",
+   "show ip route",
+   "show hsrp neighbors",
+   "show redundancy"
+  ],
+  "answer": 0,
+  "explanation": "HSRP commands on IOS use the word \"standby\". The brief view shows the group, priority, state and virtual address.",
+  "source": "original"
+ },
+ {
+  "id": "m3-002",
+  "topic": 3,
+  "subtopic": "First hop redundancy",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R1 and R2 both say they’re the HSRP active router for group 10. What is the most likely cause?",
+  "options": [
+   "They can’t receive each other’s hello messages",
+   "Both have the same virtual IP address",
+   "Both have preempt configured",
+   "R1 has a higher priority than R2"
+  ],
+  "answer": 0,
+  "explanation": "A router that hears no hellos assumes it’s alone and becomes active. Check the VLAN, the trunk and any ACL between them.",
+  "source": "original"
+ },
+ {
+  "id": "m3-003",
+  "topic": 3,
+  "subtopic": "First hop redundancy",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which first hop redundancy protocol can use the real interface address of a router as the virtual address?",
+  "options": [
+   "VRRP",
+   "HSRP",
+   "OSPF",
+   "LACP"
+  ],
+  "answer": 0,
+  "explanation": "VRRP allows it, and the router that owns the address gets priority 255. HSRP needs a separate virtual address.",
+  "source": "original"
+ },
+ {
+  "id": "m3-004",
+  "topic": 3,
+  "subtopic": "First hop redundancy",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Two routers should share the load for VLANs 10 and 20 using HSRP. How is that done?",
+  "options": [
+   "Make R1 active for VLAN 10 and R2 active for VLAN 20",
+   "Put both routers in the active state for each VLAN",
+   "Give both VLANs the same virtual address",
+   "Turn off preemption on both routers"
+  ],
+  "answer": 0,
+  "explanation": "Each HSRP group has one active router. Using different ones for different VLANs spreads the traffic.",
+  "source": "original"
+ },
+ {
+  "id": "m3-005",
+  "topic": 3,
+  "subtopic": "First hop redundancy",
+  "type": "single",
+  "difficulty": 2,
+  "question": "HSRP uses its default timers. How long does the standby router wait without hellos before it takes over?",
+  "options": [
+   "10 seconds",
+   "3 seconds",
+   "40 seconds",
+   "180 seconds"
+  ],
+  "answer": 0,
+  "explanation": "HSRP sends hellos every 3 seconds and has a hold time of 10 seconds.",
+  "source": "original"
+ },
+ {
+  "id": "m3-006",
+  "topic": 3,
+  "subtopic": "First hop redundancy",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What do hosts have to change when the HSRP active router fails?",
+  "options": [
+   "Nothing",
+   "Their default gateway",
+   "Their IP address",
+   "Their DNS server"
+  ],
+  "answer": 0,
+  "explanation": "The standby router takes over the same virtual IP and MAC address, so hosts keep using the same gateway.",
+  "source": "original"
+ },
+ {
+  "id": "m3-007",
+  "topic": 3,
+  "subtopic": "First hop redundancy",
+  "type": "single",
+  "difficulty": 3,
+  "question": "What will R2 do when R1, the active router, fails and later returns with priority 120?",
+  "exhibit": "R2# show standby brief\nInterface  Grp  Pri P State    Active      Standby   Virtual IP\nVl10       10   100 P Standby  10.0.10.2   local     10.0.10.1",
+  "options": [
+   "Take over, then give the role back only if R1 has preempt",
+   "Stay in standby the whole time",
+   "Take over and always keep the role, whatever R1 does",
+   "Take over, then always hand the role back to R1"
+  ],
+  "answer": 0,
+  "explanation": "R2 becomes active when R1’s hellos stop. R1 has the higher priority, but it takes the role back only if preempt is set on R1.",
+  "source": "original"
+ },
+ {
+  "id": "m3-008",
+  "topic": 3,
+  "subtopic": "Forwarding decisions",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which value does a router compare first when several routes match a destination?",
+  "options": [
+   "The prefix length",
+   "The administrative distance",
+   "The metric",
+   "The age of the route"
+  ],
+  "answer": 0,
+  "explanation": "The longest matching prefix always wins. Administrative distance and metric only decide between routes to the same prefix.",
+  "source": "original"
+ },
+ {
+  "id": "m3-009",
+  "topic": 3,
+  "subtopic": "Forwarding decisions",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Which next hop does the router use for a packet to 172.16.5.130?",
+  "exhibit": "S     172.16.0.0/16 [1/0] via 10.0.0.1\nO     172.16.5.0/24 [110/3] via 10.0.0.2\nO     172.16.5.128/26 [110/9] via 10.0.0.3\nS*    0.0.0.0/0 [1/0] via 10.0.0.4",
+  "options": [
+   "10.0.0.3",
+   "10.0.0.2",
+   "10.0.0.1",
+   "10.0.0.4"
+  ],
+  "answer": 0,
+  "explanation": "172.16.5.128/26 covers .128 to .191 and is the longest match. Its higher metric doesn’t matter, because the other routes are to different prefixes.",
+  "source": "original"
+ },
+ {
+  "id": "m3-010",
+  "topic": 3,
+  "subtopic": "Forwarding decisions",
+  "type": "single",
+  "difficulty": 2,
+  "question": "PC1 sends a packet to a server in another subnet. What destination MAC address does PC1 put in the frame?",
+  "options": [
+   "The MAC address of its default gateway",
+   "The MAC address of the server",
+   "FFFF.FFFF.FFFF",
+   "The MAC address of its switch"
+  ],
+  "answer": 0,
+  "explanation": "MAC addresses are only used on the local link. The IP packet inside is still addressed to the server.",
+  "source": "original"
+ },
+ {
+  "id": "m3-011",
+  "topic": 3,
+  "subtopic": "Forwarding decisions",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A router has routes to 10.0.0.0/8 and 10.4.0.0/16. The interface for 10.4.0.0/16 goes down. Where do packets for 10.4.1.1 go?",
+  "options": [
+   "They follow the 10.0.0.0/8 route",
+   "They are dropped until the interface returns",
+   "They are queued on the router",
+   "They go back to the sender"
+  ],
+  "answer": 0,
+  "explanation": "When the /16 is removed from the table, the /8 is the longest match that remains.",
+  "source": "original"
+ },
+ {
+  "id": "m3-012",
+  "topic": 3,
+  "subtopic": "Forwarding decisions",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does an IPv4 router recalculate each time it forwards a packet?",
+  "options": [
+   "The header checksum",
+   "The TCP sequence number",
+   "The source port",
+   "The payload length"
+  ],
+  "answer": 0,
+  "explanation": "The TTL goes down by one, so the IPv4 header checksum has to be worked out again.",
+  "source": "original"
+ },
+ {
+  "id": "m3-013",
+  "topic": 3,
+  "subtopic": "Forwarding decisions",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A router holds two OSPF routes to 10.8.0.0/16 with equal cost. How does it send traffic, by default?",
+  "options": [
+   "It shares flows across both paths",
+   "It uses the oldest route only",
+   "It sends every packet twice",
+   "It uses the lower next-hop address only"
+  ],
+  "answer": 0,
+  "explanation": "This is equal-cost multipath. Packets of one flow normally stay on one path so they arrive in order.",
+  "source": "original"
+ },
+ {
+  "id": "m3-014",
+  "topic": 3,
+  "subtopic": "Forwarding decisions",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What does a router do with a packet when it has a default route and no better match?",
+  "options": [
+   "Sends it to the default route’s next hop",
+   "Drops it",
+   "Floods it out of every interface",
+   "Returns it to the sender"
+  ],
+  "answer": 0,
+  "explanation": "A default route, 0.0.0.0/0, matches every address, but only wins when nothing longer matches.",
+  "source": "original"
+ },
+ {
+  "id": "m3-015",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command shows the hello and dead timers, the cost and the DR for one interface?",
+  "options": [
+   "show ip ospf interface gi0/0",
+   "show ip ospf neighbor",
+   "show ip route ospf",
+   "show ip protocols"
+  ],
+  "answer": 0,
+  "explanation": "The interface view has nearly everything needed to compare two neighbors.",
+  "source": "original"
+ },
+ {
+  "id": "m3-016",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 3,
+  "question": "These routers share a link and won’t become neighbors. What should you change?",
+  "exhibit": "R1: Gi0/0 10.1.1.1/24, Area 0, Hello 10, Dead 40, Router ID 1.1.1.1\nR2: Gi0/0 10.1.1.2/24, Area 0, Hello 10, Dead 40, Router ID 1.1.1.1",
+  "options": [
+   "R2’s router ID",
+   "R2’s area",
+   "The hello timer on R1",
+   "The mask on R2"
+  ],
+  "answer": 0,
+  "explanation": "Every router in an OSPF domain needs its own router ID. Here both use 1.1.1.1.",
+  "source": "original"
+ },
+ {
+  "id": "m3-017",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 2,
+  "question": "You change a router’s \"router-id\" while OSPF is running. When does the new ID take effect?",
+  "options": [
+   "After you restart the OSPF process or reload",
+   "Immediately",
+   "After the dead timer ends",
+   "When a neighbor sends a hello"
+  ],
+  "answer": 0,
+  "explanation": "OSPF keeps its ID until \"clear ip ospf process\" or a reload.",
+  "source": "original"
+ },
+ {
+  "id": "m3-018",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does the OSPF state FULL mean?",
+  "options": [
+   "The two routers have the same link-state database",
+   "The neighbor table has no more room",
+   "The link is using all of its bandwidth",
+   "Only hellos have been exchanged"
+  ],
+  "answer": 0,
+  "explanation": "In FULL, the routers have finished exchanging link-state information.",
+  "source": "original"
+ },
+ {
+  "id": "m3-019",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R1 has these OSPF settings. Which interfaces run OSPF in area 0?",
+  "exhibit": "interface Gi0/0 ... ip address 10.1.0.1 255.255.255.0\ninterface Gi0/1 ... ip address 10.1.4.1 255.255.255.0\ninterface Gi0/2 ... ip address 10.2.0.1 255.255.255.0\nrouter ospf 1\n network 10.1.0.0 0.0.7.255 area 0",
+  "options": [
+   "Gi0/0 and Gi0/1",
+   "Gi0/0 only",
+   "All three",
+   "Gi0/2 only"
+  ],
+  "answer": 0,
+  "explanation": "The wildcard 0.0.7.255 matches 10.1.0.0 to 10.1.7.255, which includes the first two interfaces.",
+  "source": "original"
+ },
+ {
+  "id": "m3-020",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A DR and BDR are working on a LAN, and the DR fails. What happens?",
+  "options": [
+   "The BDR becomes DR, and a new BDR is elected",
+   "Every router starts a new DR election with the BDR excluded",
+   "OSPF stops until the DR returns",
+   "The router with the lowest router ID becomes DR"
+  ],
+  "answer": 0,
+  "explanation": "The BDR already has full relationships with the others, so it can take over at once.",
+  "source": "original"
+ },
+ {
+  "id": "m3-021",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What kind of routing protocol is OSPF?",
+  "options": [
+   "Link-state",
+   "Distance vector",
+   "Path vector",
+   "Static"
+  ],
+  "answer": 0,
+  "explanation": "OSPF routers share information about links, and each one works out the shortest paths itself.",
+  "source": "original"
+ },
+ {
+  "id": "m3-022",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 3,
+  "question": "An OSPF interface has \"ip ospf cost 5\" and \"bandwidth 1000\". Which cost does OSPF use?",
+  "options": [
+   "5",
+   "100",
+   "1",
+   "105"
+  ],
+  "answer": 0,
+  "explanation": "A cost set by hand on the interface always beats the one worked out from bandwidth.",
+  "source": "original"
+ },
+ {
+  "id": "m3-023",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R4 should be the DR on a LAN, so you raise its OSPF priority to 200. R1 is still the DR an hour later. What do you do?",
+  "options": [
+   "Restart OSPF on the DR and BDR so a new election is held",
+   "Lower R4’s router ID",
+   "Wait for the dead timer to run out",
+   "Move R4 to another area"
+  ],
+  "answer": 0,
+  "explanation": "The DR keeps its job even when a router with a higher priority appears. A new election happens only when the current DR and BDR go away.",
+  "source": "original"
+ },
+ {
+  "id": "m3-024",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which OSPF interface priority means a router can never become DR or BDR?",
+  "options": [
+   "0",
+   "1",
+   "100",
+   "255"
+  ],
+  "answer": 0,
+  "explanation": "Priority 0 takes the router out of the election. The default is 1.",
+  "source": "original"
+ },
+ {
+  "id": "m3-025",
+  "topic": 3,
+  "subtopic": "OSPFv2",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R1 learns 10.9.0.0/16 through two OSPF neighbors. The path through R2 has cost 11, and the path through R3 has cost 30. What does \"show ip route\" list?",
+  "options": [
+   "Only the path through R2",
+   "Both paths, with traffic split evenly",
+   "Both paths, with R3 marked as a backup",
+   "Only the path through R3"
+  ],
+  "answer": 0,
+  "explanation": "Only the lowest-cost path goes in the routing table. If R2 fails, OSPF works out the path through R3 again.",
+  "source": "original"
+ },
+ {
+  "id": "m3-026",
+  "topic": 3,
+  "subtopic": "Routing table",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What does the code C mean in \"show ip route\"?",
+  "options": [
+   "The network is directly connected",
+   "The route came from CDP",
+   "The route is the cheapest",
+   "The route was cleared"
+  ],
+  "answer": 0,
+  "explanation": "When an interface is up and has an address, its network appears with a C and its own address with an L.",
+  "source": "original"
+ },
+ {
+  "id": "m3-027",
+  "topic": 3,
+  "subtopic": "Routing table",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What prefix length does a local (L) route have in IPv4?",
+  "options": [
+   "/32",
+   "/24",
+   "/30",
+   "/0"
+  ],
+  "answer": 0,
+  "explanation": "A local route is for one address only: the interface’s own.",
+  "source": "original"
+ },
+ {
+  "id": "m3-028",
+  "topic": 3,
+  "subtopic": "Routing table",
+  "type": "single",
+  "difficulty": 3,
+  "question": "How did the router learn the route to 10.20.0.0/16, and what is its cost?",
+  "exhibit": "O IA  10.20.0.0/16 [110/65] via 10.1.1.2, 00:03:10, Gi0/1",
+  "options": [
+   "From another OSPF area, with cost 65",
+   "From the same OSPF area, with cost 110",
+   "From a static route, with cost 65",
+   "From another OSPF area, with cost 110"
+  ],
+  "answer": 0,
+  "explanation": "\"O IA\" is an OSPF inter-area route. In the brackets, 110 is the administrative distance and 65 is the cost.",
+  "source": "original"
+ },
+ {
+  "id": "m3-029",
+  "topic": 3,
+  "subtopic": "Routing table",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command shows only the static routes in the table?",
+  "options": [
+   "show ip route static",
+   "show ip static brief",
+   "show running-config route",
+   "show ip protocols static"
+  ],
+  "answer": 0,
+  "explanation": "You can add a protocol name after \"show ip route\", such as static, connected or ospf.",
+  "source": "original"
+ },
+ {
+  "id": "m3-030",
+  "topic": 3,
+  "subtopic": "Routing table",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which route source is trusted most by default?",
+  "options": [
+   "Directly connected",
+   "Static",
+   "OSPF",
+   "EIGRP"
+  ],
+  "answer": 0,
+  "explanation": "Connected routes have administrative distance 0. Static is 1, EIGRP is 90 and OSPF is 110.",
+  "source": "original"
+ },
+ {
+  "id": "m3-031",
+  "topic": 3,
+  "subtopic": "Routing table",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You run \"show ip route 10.7.7.7\" and see \"Known via ospf 1, distance 110\" for 10.7.0.0/16. What does this mean?",
+  "options": [
+   "Packets to 10.7.7.7 will use the 10.7.0.0/16 route",
+   "10.7.7.7 is the router’s own address",
+   "10.7.7.7 is an OSPF neighbor",
+   "There is no route to 10.7.7.7"
+  ],
+  "answer": 0,
+  "explanation": "Given an address, the command shows the best match that the router would use for it.",
+  "source": "original"
+ },
+ {
+  "id": "m3-032",
+  "topic": 3,
+  "subtopic": "Routing table",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What is the default administrative distance of internal EIGRP?",
+  "options": [
+   "90",
+   "110",
+   "100",
+   "170"
+  ],
+  "answer": 0,
+  "explanation": "Internal EIGRP is 90, and routes brought into EIGRP from outside are 170.",
+  "source": "original"
+ },
+ {
+  "id": "m3-033",
+  "topic": 3,
+  "subtopic": "Static routing",
+  "type": "single",
+  "difficulty": 3,
+  "question": "You add \"ip route 10.5.0.0 255.255.0.0 10.0.0.9 5\", and OSPF also knows 10.5.0.0/16. Which one is in the routing table?",
+  "options": [
+   "The static route, with distance 5",
+   "The OSPF route, because it’s dynamic",
+   "Both routes",
+   "Neither, because they conflict"
+  ],
+  "answer": 0,
+  "explanation": "The lower distance wins. For a backup to OSPF, the static route’s distance would have to be above 110.",
+  "source": "original"
+ },
+ {
+  "id": "m3-034",
+  "topic": 3,
+  "subtopic": "Static routing",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command removes a static route to 10.4.0.0/16 via 10.0.0.2?",
+  "options": [
+   "no ip route 10.4.0.0 255.255.0.0 10.0.0.2",
+   "clear ip route 10.4.0.0",
+   "delete ip route 10.4.0.0/16",
+   "ip route 10.4.0.0 255.255.0.0 null"
+  ],
+  "answer": 0,
+  "explanation": "In IOS, you put \"no\" in front of the original command. \"clear ip route\" only refreshes the table.",
+  "source": "original"
+ },
+ {
+  "id": "m3-035",
+  "topic": 3,
+  "subtopic": "Static routing",
+  "type": "single",
+  "difficulty": 1,
+  "question": "When is a static route a good choice?",
+  "options": [
+   "For a small site with only one way out",
+   "For a large network that changes often",
+   "When links need to be measured by speed",
+   "When routers must find each other automatically"
+  ],
+  "answer": 0,
+  "explanation": "With one exit, a default static route is simple and never changes. Larger networks are easier with a routing protocol.",
+  "source": "original"
+ },
+ {
+  "id": "m3-036",
+  "topic": 3,
+  "subtopic": "Static routing",
+  "type": "multi",
+  "difficulty": 3,
+  "question": "Which TWO commands create a default route on R1?",
+  "options": [
+   "ip route 0.0.0.0 0.0.0.0 198.51.100.1",
+   "ipv6 route ::/0 2001:db8:f::1",
+   "ip default-network 255.255.255.255",
+   "ip route 255.255.255.255 0.0.0.0 198.51.100.1"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "A default route matches everything: 0.0.0.0/0 in IPv4 and ::/0 in IPv6.",
+  "source": "original"
+ },
+ {
+  "id": "m3-037",
+  "topic": 3,
+  "subtopic": "Static routing",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command creates a route to the single host 10.6.6.6?",
+  "options": [
+   "ip route 10.6.6.6 255.255.255.255 10.0.0.2",
+   "ip route 10.6.6.6 0.0.0.0 10.0.0.2",
+   "ip route 10.6.6.0 255.255.255.0 10.0.0.2",
+   "ip host 10.6.6.6 10.0.0.2"
+  ],
+  "answer": 0,
+  "explanation": "A host route uses a /32 mask. \"ip host\" only links a name to an address.",
+  "source": "original"
+ },
+ {
+  "id": "m3-038",
+  "topic": 3,
+  "subtopic": "Static routing",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R1’s floating static route never appears, even in \"show ip route static\". The main OSPF route is working. Is something wrong?",
+  "options": [
+   "No, it appears only when the OSPF route is gone",
+   "Yes, the static route should be marked with an *",
+   "Yes, its distance must be lower than 110",
+   "No, static routes are never shown in the table"
+  ],
+  "answer": 0,
+  "explanation": "The routing table holds only the best route to a prefix. The floating route waits in the configuration.",
+  "source": "original"
+ },
+ {
+  "id": "m3-039",
+  "topic": 3,
+  "subtopic": "Static routing",
+  "type": "single",
+  "difficulty": 3,
+  "question": "PC1 on R1’s LAN can’t reach the internet. R1’s routing table is below. What should you add?",
+  "exhibit": "Gateway of last resort is not set\nC   192.168.1.0/24 is directly connected, Gi0/0\nL   192.168.1.1/32 is directly connected, Gi0/0\nC   203.0.113.0/30 is directly connected, Gi0/1\nL   203.0.113.2/32 is directly connected, Gi0/1",
+  "options": [
+   "ip route 0.0.0.0 0.0.0.0 203.0.113.1",
+   "ip route 0.0.0.0 0.0.0.0 203.0.113.2",
+   "ip route 192.168.1.0 255.255.255.0 203.0.113.1",
+   "ip default-gateway 192.168.1.1"
+  ],
+  "answer": 0,
+  "explanation": "There’s no default route. The next hop has to be the provider’s end of the /30, which is 203.0.113.1.",
+  "source": "original"
+ },
+ {
+  "id": "m4-001",
+  "topic": 4,
+  "subtopic": "DHCP & DNS",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which DHCP message does a client send to say which offer it has chosen?",
+  "options": [
+   "Request",
+   "Discover",
+   "Offer",
+   "Acknowledge"
+  ],
+  "answer": 0,
+  "explanation": "The order is Discover, Offer, Request, Acknowledge. The Request is a broadcast, so other servers know they weren’t chosen.",
+  "source": "original"
+ },
+ {
+  "id": "m4-002",
+  "topic": 4,
+  "subtopic": "DHCP & DNS",
+  "type": "single",
+  "difficulty": 3,
+  "question": "On which router interface do you enter \"ip helper-address 10.9.9.9\"?",
+  "options": [
+   "The one facing the clients",
+   "The one facing the DHCP server",
+   "Any loopback interface",
+   "Every interface on the router"
+  ],
+  "answer": 0,
+  "explanation": "The router has to hear the clients’ broadcasts. It then sends them to the server as unicast packets.",
+  "source": "original"
+ },
+ {
+  "id": "m4-003",
+  "topic": 4,
+  "subtopic": "DHCP & DNS",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Some users get an address from the wrong subnet and lose their connection. What is a likely cause?",
+  "options": [
+   "Someone connected an unauthorized DHCP server",
+   "The DNS server is offline",
+   "The NTP server is wrong",
+   "The switch has PortFast enabled"
+  ],
+  "answer": 0,
+  "explanation": "A home router plugged into the office LAN will answer DHCP requests. DHCP snooping stops it.",
+  "source": "original"
+ },
+ {
+  "id": "m4-004",
+  "topic": 4,
+  "subtopic": "DHCP & DNS",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What does DNS do?",
+  "options": [
+   "Turns names into IP addresses",
+   "Gives devices their IP addresses",
+   "Turns private addresses into public ones",
+   "Keeps clocks in step"
+  ],
+  "answer": 0,
+  "explanation": "DNS answers questions such as \"what is the address of www.example.com?\". DHCP hands out addresses.",
+  "source": "original"
+ },
+ {
+  "id": "m4-005",
+  "topic": 4,
+  "subtopic": "DHCP & DNS",
+  "type": "multi",
+  "difficulty": 2,
+  "question": "Which TWO settings does a DHCP server commonly give to clients along with an address?",
+  "options": [
+   "The default gateway",
+   "The DNS server",
+   "The MAC address",
+   "The hostname of the switch"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "The client also gets a mask and a lease time. Its MAC address comes from the network card.",
+  "source": "original"
+ },
+ {
+  "id": "m4-006",
+  "topic": 4,
+  "subtopic": "DHCP & DNS",
+  "type": "single",
+  "difficulty": 3,
+  "question": "This pool is active, but clients in the subnet can’t reach the internet by name or address. What is missing?",
+  "exhibit": "ip dhcp pool STAFF\n network 192.168.30.0 255.255.255.0\n dns-server 8.8.8.8",
+  "options": [
+   "A default-router line",
+   "An excluded address",
+   "A lease line",
+   "A second network line"
+  ],
+  "answer": 0,
+  "explanation": "Without a default gateway, clients can only reach their own subnet, so they can’t reach 8.8.8.8 either.",
+  "source": "original"
+ },
+ {
+  "id": "m4-007",
+  "topic": 4,
+  "subtopic": "DHCP & DNS",
+  "type": "single",
+  "difficulty": 2,
+  "question": "On Windows, which command shows a PC’s address, gateway, DNS server and DHCP server?",
+  "options": [
+   "ipconfig /all",
+   "netstat -a",
+   "tracert",
+   "arp -a"
+  ],
+  "answer": 0,
+  "explanation": "Plain \"ipconfig\" shows the address, mask and gateway. Adding \"/all\" gives the rest.",
+  "source": "original"
+ },
+ {
+  "id": "m4-008",
+  "topic": 4,
+  "subtopic": "NAT",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Why do most companies use NAT at the internet edge?",
+  "options": [
+   "So many private addresses can share a few public ones",
+   "To encrypt web traffic",
+   "To make routing tables larger",
+   "To give each PC a public address"
+  ],
+  "answer": 0,
+  "explanation": "Private addresses can’t be routed on the internet, and public IPv4 addresses are scarce.",
+  "source": "original"
+ },
+ {
+  "id": "m4-009",
+  "topic": 4,
+  "subtopic": "NAT",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command shows current translations?",
+  "options": [
+   "show ip nat translations",
+   "show ip route nat",
+   "show nat status",
+   "show ip interface nat"
+  ],
+  "answer": 0,
+  "explanation": "It lists the inside local, inside global and outside addresses. \"show ip nat statistics\" gives counters.",
+  "source": "original"
+ },
+ {
+  "id": "m4-010",
+  "topic": 4,
+  "subtopic": "NAT",
+  "type": "single",
+  "difficulty": 3,
+  "question": "NAT is set up, but Gi0/0 (LAN) has \"ip nat outside\" and Gi0/1 (internet) has \"ip nat inside\". What happens?",
+  "options": [
+   "Inside users’ traffic isn’t translated as intended",
+   "NAT works, because the labels are only notes",
+   "The router reloads",
+   "Every user gets a public address"
+  ],
+  "answer": 0,
+  "explanation": "The router translates based on the inside and outside labels. With them swapped, LAN traffic doesn’t match the rule.",
+  "source": "original"
+ },
+ {
+  "id": "m4-011",
+  "topic": 4,
+  "subtopic": "NAT",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which NAT type maps one private address to one public address for good?",
+  "options": [
+   "Static NAT",
+   "Dynamic NAT",
+   "PAT",
+   "NAT overload"
+  ],
+  "answer": 0,
+  "explanation": "Static NAT suits servers that must be reachable from outside. PAT is another name for overload.",
+  "source": "original"
+ },
+ {
+  "id": "m4-012",
+  "topic": 4,
+  "subtopic": "NAT",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Which line shows PAT at work?",
+  "exhibit": "Pro  Inside global         Inside local        Outside global\ntcp  203.0.113.5:40001     10.1.1.10:51000     198.51.100.7:443\ntcp  203.0.113.5:40002     10.1.1.11:51000     198.51.100.7:443",
+  "options": [
+   "Both, because two hosts share one public address with different ports",
+   "Only the first, because it uses port 40001",
+   "Neither, because the outside address is the same",
+   "Neither, because PAT works only with UDP"
+  ],
+  "answer": 0,
+  "explanation": "The router gives each inside host its own port on 203.0.113.5 and uses it to sort the replies.",
+  "source": "original"
+ },
+ {
+  "id": "m4-013",
+  "topic": 4,
+  "subtopic": "NAT",
+  "type": "multi",
+  "difficulty": 2,
+  "question": "Which TWO things are needed for \"ip nat inside source list 1 interface Gi0/1 overload\" to work?",
+  "options": [
+   "An access list 1 that permits the inside addresses",
+   "\"ip nat inside\" and \"ip nat outside\" on the interfaces",
+   "A pool named Gi0/1",
+   "A static route for every inside host"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "The list picks which addresses to translate, and the interface labels tell the router which side is which.",
+  "source": "original"
+ },
+ {
+  "id": "m4-014",
+  "topic": 4,
+  "subtopic": "NAT",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A dynamic NAT pool runs from 203.0.113.17 to 203.0.113.22 with netmask 255.255.255.248. How many inside hosts can use it at once without overload?",
+  "options": [
+   "6",
+   "8",
+   "5",
+   "14"
+  ],
+  "answer": 0,
+  "explanation": "The range .17 to .22 has 6 addresses, and without overload each host needs its own.",
+  "source": "original"
+ },
+ {
+  "id": "m4-015",
+  "topic": 4,
+  "subtopic": "NTP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "R1 is an NTP client of 10.1.1.1. Which command gives it a second server but prefers the first?",
+  "options": [
+   "ntp server 10.1.1.1 prefer, plus ntp server 10.1.1.2",
+   "ntp master 1, plus ntp server 10.1.1.2",
+   "ntp peer 10.1.1.1 only",
+   "clock set 10.1.1.1 10.1.1.2"
+  ],
+  "answer": 0,
+  "explanation": "\"prefer\" makes the router pick that server when both are usable.",
+  "source": "original"
+ },
+ {
+  "id": "m4-016",
+  "topic": 4,
+  "subtopic": "NTP",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What does NTP keep in step across the network?",
+  "options": [
+   "Clocks",
+   "Configurations",
+   "Routing tables",
+   "MAC address tables"
+  ],
+  "answer": 0,
+  "explanation": "With the same time everywhere, log entries from different devices can be lined up.",
+  "source": "original"
+ },
+ {
+  "id": "m4-017",
+  "topic": 4,
+  "subtopic": "NTP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Log entries from R1 and R2 for the same failure are exactly two hours apart. NTP is synchronized on both. What is the likely cause?",
+  "options": [
+   "The time zone is set differently on each",
+   "They use different stratum levels",
+   "One uses UDP and the other uses TCP",
+   "Their NTP keys don’t match"
+  ],
+  "answer": 0,
+  "explanation": "NTP sends UTC. Each router shows it using its own \"clock timezone\" setting, so a mismatch there shifts the times.",
+  "source": "original"
+ },
+ {
+  "id": "m4-018",
+  "topic": 4,
+  "subtopic": "NTP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What stratum is a server that gets its time directly from an atomic or GPS clock?",
+  "options": [
+   "1",
+   "0",
+   "2",
+   "16"
+  ],
+  "answer": 0,
+  "explanation": "The reference clock itself is stratum 0, and the server attached to it is stratum 1.",
+  "source": "original"
+ },
+ {
+  "id": "m4-019",
+  "topic": 4,
+  "subtopic": "NTP",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command sets the clock by hand from privileged EXEC mode?",
+  "options": [
+   "clock set 14:30:00 6 May 2026",
+   "ntp clock 14:30:00",
+   "time set 14:30:00 6 May 2026",
+   "clock timezone 14 30"
+  ],
+  "answer": 0,
+  "explanation": "It works for a lab, but the clock can drift and some devices forget it on restart. Use NTP in a real network.",
+  "source": "original"
+ },
+ {
+  "id": "m4-020",
+  "topic": 4,
+  "subtopic": "NTP",
+  "type": "single",
+  "difficulty": 3,
+  "question": "R3 can ping its NTP server, but never syncs. An ACL sits between them. Which traffic must it allow?",
+  "options": [
+   "UDP port 123",
+   "TCP port 123",
+   "UDP port 161",
+   "TCP port 179"
+  ],
+  "answer": 0,
+  "explanation": "Ping uses ICMP, so it proves nothing about NTP. NTP needs UDP 123.",
+  "source": "original"
+ },
+ {
+  "id": "m4-021",
+  "topic": 4,
+  "subtopic": "QoS",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What does QoS do on a busy link?",
+  "options": [
+   "Decides which traffic goes first",
+   "Adds bandwidth to the link",
+   "Encrypts important traffic",
+   "Finds a shorter path"
+  ],
+  "answer": 0,
+  "explanation": "QoS can’t create bandwidth. It chooses who waits and who is dropped when there isn’t enough.",
+  "source": "original"
+ },
+ {
+  "id": "m4-022",
+  "topic": 4,
+  "subtopic": "QoS",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which DSCP value does EF have in decimal?",
+  "options": [
+   "46",
+   "34",
+   "0",
+   "8"
+  ],
+  "answer": 0,
+  "explanation": "Expedited Forwarding is 101110 in binary, which is 46. It’s normally used for voice.",
+  "source": "original"
+ },
+ {
+  "id": "m4-023",
+  "topic": 4,
+  "subtopic": "QoS",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Why should a switch trust markings from an IP phone but not from the PC behind it?",
+  "options": [
+   "A user could mark their own traffic as high priority",
+   "PCs can’t send marked packets",
+   "Phones encrypt their markings",
+   "PC traffic has no IP header"
+  ],
+  "answer": 0,
+  "explanation": "The trust boundary is the point where you start believing the markings. It’s usually the phone or the access switch.",
+  "source": "original"
+ },
+ {
+  "id": "m4-024",
+  "topic": 4,
+  "subtopic": "QoS",
+  "type": "multi",
+  "difficulty": 3,
+  "question": "Which TWO are typical targets for good voice quality?",
+  "options": [
+   "Packet loss of 1 percent or less",
+   "Jitter of 30 ms or less",
+   "One-way delay of 500 ms or less",
+   "Packet loss of 10 percent or less"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "The usual targets are one-way delay up to 150 ms, jitter up to 30 ms and loss up to 1 percent.",
+  "source": "original"
+ },
+ {
+  "id": "m4-025",
+  "topic": 4,
+  "subtopic": "QoS",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What is the difference between classification and marking?",
+  "options": [
+   "Classification identifies traffic, and marking writes a value into it",
+   "Classification drops traffic, and marking delays it",
+   "Classification happens on servers, and marking on phones",
+   "They are two names for the same thing"
+  ],
+  "answer": 0,
+  "explanation": "A device first decides what the traffic is, then sets a value such as DSCP so the next devices don’t have to work it out again.",
+  "source": "original"
+ },
+ {
+  "id": "m4-026",
+  "topic": 4,
+  "subtopic": "QoS",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A priority queue for voice has a limit of 1 Mbps. During congestion, voice reaches 1.5 Mbps. What happens to the extra?",
+  "options": [
+   "It is dropped",
+   "It moves to the default queue",
+   "It is sent first anyway",
+   "It is stored until the congestion ends"
+  ],
+  "answer": 0,
+  "explanation": "In low latency queuing, the priority queue is policed during congestion so that it can’t starve the rest. Size it for the calls you expect.",
+  "source": "original"
+ },
+ {
+  "id": "m4-027",
+  "topic": 4,
+  "subtopic": "QoS",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Traffic isn’t marked and matches no class in a policy. Which class handles it?",
+  "options": [
+   "class-default",
+   "The priority class",
+   "The EF class",
+   "None, so it’s dropped"
+  ],
+  "answer": 0,
+  "explanation": "Anything left over goes into class-default, which usually gets best-effort treatment.",
+  "source": "original"
+ },
+ {
+  "id": "m4-028",
+  "topic": 4,
+  "subtopic": "SNMP & Syslog",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which syslog severity number is the most serious?",
+  "options": [
+   "0",
+   "1",
+   "7",
+   "10"
+  ],
+  "answer": 0,
+  "explanation": "The scale runs from 0 (emergency) to 7 (debugging). Lower is worse.",
+  "source": "original"
+ },
+ {
+  "id": "m4-029",
+  "topic": 4,
+  "subtopic": "SNMP & Syslog",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which transport and port does a syslog server normally listen on?",
+  "options": [
+   "UDP 514",
+   "TCP 22",
+   "UDP 161",
+   "UDP 69"
+  ],
+  "answer": 0,
+  "explanation": "Syslog uses UDP 514 by default. SNMP polling uses UDP 161.",
+  "source": "original"
+ },
+ {
+  "id": "m4-030",
+  "topic": 4,
+  "subtopic": "SNMP & Syslog",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command sends a router’s log messages to the server 10.5.5.5?",
+  "options": [
+   "logging host 10.5.5.5",
+   "snmp-server host 10.5.5.5",
+   "logging buffered 10.5.5.5",
+   "syslog 10.5.5.5"
+  ],
+  "answer": 0,
+  "explanation": "\"logging trap\" then sets which severities are sent. \"logging buffered\" keeps messages in the router’s memory.",
+  "source": "original"
+ },
+ {
+  "id": "m4-031",
+  "topic": 4,
+  "subtopic": "SNMP & Syslog",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A server collects interface counters from 400 switches every five minutes. Which SNMP message does it send?",
+  "options": [
+   "Get or GetBulk",
+   "Trap",
+   "Set",
+   "Inform"
+  ],
+  "answer": 0,
+  "explanation": "The manager asks with Get messages. Traps and informs go the other way, from the device to the manager.",
+  "source": "original"
+ },
+ {
+  "id": "m4-032",
+  "topic": 4,
+  "subtopic": "SNMP & Syslog",
+  "type": "single",
+  "difficulty": 3,
+  "question": "\"snmp-server community Net0ps RW\" is on every switch. What is the main risk?",
+  "options": [
+   "Anyone who learns the string can change the switches",
+   "The switches can’t be polled",
+   "Traps will be sent too often",
+   "The string works only with SNMPv3"
+  ],
+  "answer": 0,
+  "explanation": "RW allows changes, and SNMPv1 and v2c send the string in clear text. Use RO with an ACL, or SNMPv3.",
+  "source": "original"
+ },
+ {
+  "id": "m4-033",
+  "topic": 4,
+  "subtopic": "SNMP & Syslog",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A log line starts with \"%LINEPROTO-5-UPDOWN\". What does the 5 mean?",
+  "options": [
+   "The severity, Notification",
+   "The interface number",
+   "Five events happened",
+   "The message is repeated every 5 seconds"
+  ],
+  "answer": 0,
+  "explanation": "The format is facility, severity, then a short name. Level 5 is Notification.",
+  "source": "original"
+ },
+ {
+  "id": "m4-034",
+  "topic": 4,
+  "subtopic": "SNMP & Syslog",
+  "type": "single",
+  "difficulty": 2,
+  "question": "You set \"logging console critical\". Which messages appear on the console?",
+  "options": [
+   "Levels 0, 1 and 2",
+   "Level 2 only",
+   "Levels 2 to 7",
+   "Levels 3 to 7"
+  ],
+  "answer": 0,
+  "explanation": "Critical is level 2. You get the level you choose and everything more serious.",
+  "source": "original"
+ },
+ {
+  "id": "m4-035",
+  "topic": 4,
+  "subtopic": "SSH & file transfer",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which TCP port does SSH use?",
+  "options": [
+   "22",
+   "23",
+   "21",
+   "443"
+  ],
+  "answer": 0,
+  "explanation": "Telnet uses 23 and FTP control uses 21. Each service listens on its own port.",
+  "source": "original"
+ },
+ {
+  "id": "m4-036",
+  "topic": 4,
+  "subtopic": "SSH & file transfer",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command checks a device’s SSH version and settings?",
+  "options": [
+   "show ip ssh",
+   "show ssh keys",
+   "show crypto status",
+   "show line ssh"
+  ],
+  "answer": 0,
+  "explanation": "\"show ip ssh\" gives the version, timeout and number of tries. \"show ssh\" lists current sessions.",
+  "source": "original"
+ },
+ {
+  "id": "m4-037",
+  "topic": 4,
+  "subtopic": "SSH & file transfer",
+  "type": "multi",
+  "difficulty": 3,
+  "question": "\"copy tftp: flash:\" fails with a timeout. Ping to the server works. Which TWO could be the cause?",
+  "options": [
+   "The TFTP service isn’t running on the server",
+   "A firewall blocks UDP port 69",
+   "The router has no enable secret",
+   "The server uses a private IP address"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Ping shows that the path works, so check the service and the port it uses.",
+  "source": "original"
+ },
+ {
+  "id": "m4-038",
+  "topic": 4,
+  "subtopic": "SSH & file transfer",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Before you copy a new IOS image to a router, what should you check first?",
+  "options": [
+   "That flash has enough free space",
+   "That NAT is turned off",
+   "That every VLAN is active",
+   "That the clock is at stratum 1"
+  ],
+  "answer": 0,
+  "explanation": "\"show flash:\" lists the files and the free space.",
+  "source": "original"
+ },
+ {
+  "id": "m4-039",
+  "topic": 4,
+  "subtopic": "SSH & file transfer",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command keeps a copy of the running configuration on the device itself, for use after a restart?",
+  "options": [
+   "copy running-config startup-config",
+   "copy startup-config running-config",
+   "show running-config",
+   "reload"
+  ],
+  "answer": 0,
+  "explanation": "The startup configuration is in NVRAM, which keeps its contents without power. The second option goes the wrong way.",
+  "source": "original"
+ },
+ {
+  "id": "m4-040",
+  "topic": 4,
+  "subtopic": "SSH & file transfer",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does FTP use TCP port 21 for?",
+  "options": [
+   "Commands and login",
+   "The file data",
+   "Encryption keys",
+   "Finding the server"
+  ],
+  "answer": 0,
+  "explanation": "Port 21 is the control connection. In active mode, the server sends data from port 20.",
+  "source": "original"
+ },
+ {
+  "id": "m4-041",
+  "topic": 4,
+  "subtopic": "SSH & file transfer",
+  "type": "single",
+  "difficulty": 3,
+  "question": "An admin wants SSH to use stronger keys. Which command makes a 2048-bit key pair?",
+  "options": [
+   "crypto key generate rsa modulus 2048",
+   "ip ssh version 2048",
+   "username admin key 2048",
+   "transport input ssh 2048"
+  ],
+  "answer": 0,
+  "explanation": "The modulus is the key length. \"ip ssh version 2\" is a separate step that turns off version 1.",
+  "source": "original"
+ },
+ {
+  "id": "m5-001",
+  "topic": 5,
+  "subtopic": "AAA & VPNs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which part of AAA decides what a user may do after they log in?",
+  "options": [
+   "Authorization",
+   "Authentication",
+   "Accounting",
+   "Availability"
+  ],
+  "answer": 0,
+  "explanation": "Authentication checks who you are, authorization decides what you may do, and accounting records what you did.",
+  "source": "original"
+ },
+ {
+  "id": "m5-002",
+  "topic": 5,
+  "subtopic": "AAA & VPNs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which VPN type suits one employee working from home?",
+  "options": [
+   "Remote access",
+   "Site-to-site",
+   "GRE",
+   "MPLS"
+  ],
+  "answer": 0,
+  "explanation": "A remote access VPN protects traffic from one device, usually with software on the laptop. Site-to-site VPNs join whole networks.",
+  "source": "original"
+ },
+ {
+  "id": "m5-003",
+  "topic": 5,
+  "subtopic": "AAA & VPNs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "The TACACS+ server is unreachable, and admins can’t log in to R1 at all. Which line would have avoided this?",
+  "options": [
+   "aaa authentication login default group tacacs+ local",
+   "aaa authentication login default group tacacs+",
+   "aaa accounting exec default start-stop group tacacs+",
+   "aaa authorization exec default none"
+  ],
+  "answer": 0,
+  "explanation": "With \"local\" as a second method, the router checks its own usernames when no server answers.",
+  "source": "original"
+ },
+ {
+  "id": "m5-004",
+  "topic": 5,
+  "subtopic": "AAA & VPNs",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What does a VPN do for traffic that crosses the internet?",
+  "options": [
+   "Protects it inside an encrypted tunnel",
+   "Makes it travel faster",
+   "Hides it from the company’s own firewall",
+   "Removes the need for a password"
+  ],
+  "answer": 0,
+  "explanation": "The packets still cross a public network, but others can’t read them.",
+  "source": "original"
+ },
+ {
+  "id": "m5-005",
+  "topic": 5,
+  "subtopic": "AAA & VPNs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "In IPsec, which protocol sets up the keys and agrees on the security settings?",
+  "options": [
+   "IKE",
+   "ESP",
+   "AH",
+   "GRE"
+  ],
+  "answer": 0,
+  "explanation": "IKE negotiates first, then ESP or AH protects the data. AH doesn’t encrypt.",
+  "source": "original"
+ },
+ {
+  "id": "m5-006",
+  "topic": 5,
+  "subtopic": "AAA & VPNs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Two sites have an IPsec tunnel, and \"show crypto ipsec sa\" shows packets encrypted but none decrypted. What does that suggest?",
+  "options": [
+   "Traffic leaves this side, but nothing returns",
+   "The tunnel is working in both directions",
+   "The keys on this side are missing",
+   "The local LAN is disconnected"
+  ],
+  "answer": 0,
+  "explanation": "This router is sending into the tunnel. Check routing, ACLs and the crypto settings on the far side.",
+  "source": "original"
+ },
+ {
+  "id": "m5-007",
+  "topic": 5,
+  "subtopic": "ACLs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which range of numbers is for standard IPv4 ACLs?",
+  "options": [
+   "1 to 99",
+   "100 to 199",
+   "200 to 299",
+   "2000 to 2699"
+  ],
+  "answer": 0,
+  "explanation": "Standard ACLs also use 1300 to 1999. Extended ones use 100 to 199 and 2000 to 2699.",
+  "source": "original"
+ },
+ {
+  "id": "m5-008",
+  "topic": 5,
+  "subtopic": "ACLs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "This list is applied inbound on the LAN interface. What can host 10.1.1.20 do?",
+  "exhibit": "access-list 110 deny   tcp host 10.1.1.20 any eq 80\naccess-list 110 permit tcp 10.1.1.0 0.0.0.255 any eq 443\naccess-list 110 permit udp 10.1.1.0 0.0.0.255 any eq 53",
+  "options": [
+   "Open HTTPS sites but not HTTP sites",
+   "Open HTTP and HTTPS sites",
+   "Open nothing at all",
+   "Ping any address"
+  ],
+  "answer": 0,
+  "explanation": "HTTP is denied by the first line. HTTPS and DNS are permitted, and everything else, such as ping, meets the implicit deny.",
+  "source": "original"
+ },
+ {
+  "id": "m5-009",
+  "topic": 5,
+  "subtopic": "ACLs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "You add a permit line to a named ACL, but it goes to the end, after a deny that already matches. How do you put it first?",
+  "options": [
+   "Give it a lower sequence number",
+   "Enter the line twice",
+   "Add the word \"first\"",
+   "Apply the ACL outbound"
+  ],
+  "answer": 0,
+  "explanation": "In named ACLs you can start a line with a number, such as \"5 permit ...\". Lines are checked from the lowest number up.",
+  "source": "original"
+ },
+ {
+  "id": "m5-010",
+  "topic": 5,
+  "subtopic": "ACLs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "An outbound ACL on R1’s Gi0/1 denies all ICMP. R1 itself pings a host through Gi0/1. What happens?",
+  "options": [
+   "The ping is sent, because the ACL doesn’t filter R1’s own packets",
+   "The ping is dropped by the ACL",
+   "The ACL is removed",
+   "The interface goes down"
+  ],
+  "answer": 0,
+  "explanation": "An outbound ACL checks packets passing through the router, not those the router creates.",
+  "source": "original"
+ },
+ {
+  "id": "m5-011",
+  "topic": 5,
+  "subtopic": "ACLs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which entry allows only the 16 addresses from 10.3.3.32 to 10.3.3.47?",
+  "options": [
+   "permit 10.3.3.32 0.0.0.15",
+   "permit 10.3.3.32 0.0.0.16",
+   "permit 10.3.3.32 255.255.255.240",
+   "permit 10.3.3.32 0.0.0.31"
+  ],
+  "answer": 0,
+  "explanation": "A block of 16 needs a wildcard of 15. ACLs use wildcard masks, not subnet masks.",
+  "source": "original"
+ },
+ {
+  "id": "m5-012",
+  "topic": 5,
+  "subtopic": "ACLs",
+  "type": "multi",
+  "difficulty": 1,
+  "question": "Which TWO things can an extended ACL match that a standard ACL can’t?",
+  "options": [
+   "Destination address",
+   "Port number",
+   "Source address",
+   "The word \"any\""
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "A standard ACL looks at the source address only.",
+  "source": "original"
+ },
+ {
+  "id": "m5-013",
+  "topic": 5,
+  "subtopic": "ACLs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "An ACL should block guests in 10.50.0.0/16 from 10.0.0.0/8 but allow the internet. Which order works?",
+  "options": [
+   "deny ip 10.50.0.0 0.0.255.255 10.0.0.0 0.255.255.255, then permit ip any any",
+   "permit ip any any, then deny ip 10.50.0.0 0.0.255.255 10.0.0.0 0.255.255.255",
+   "deny ip any any, then permit ip 10.50.0.0 0.0.255.255 any",
+   "deny ip 10.0.0.0 0.255.255.255 any, then permit ip any any"
+  ],
+  "answer": 0,
+  "explanation": "The specific deny has to come before the general permit. The last choice blocks the guests from everything, because they’re also in 10.0.0.0/8.",
+  "source": "original"
+ },
+ {
+  "id": "m5-014",
+  "topic": 5,
+  "subtopic": "ACLs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command shows how many packets have matched each line of an ACL?",
+  "options": [
+   "show access-lists",
+   "show ip interface brief",
+   "show running-config",
+   "debug ip routing"
+  ],
+  "answer": 0,
+  "explanation": "Each line shows its match count, which tells you whether traffic is hitting it.",
+  "source": "original"
+ },
+ {
+  "id": "m5-015",
+  "topic": 5,
+  "subtopic": "Device access & passwords",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which password type does \"enable secret\" use by default on older IOS versions, shown as a 5 in the configuration?",
+  "options": [
+   "MD5 hash",
+   "Clear text",
+   "Reversible encryption",
+   "SHA-1 hash"
+  ],
+  "answer": 0,
+  "explanation": "Type 5 is MD5. Newer choices are type 8 (PBKDF2 with SHA-256) and type 9 (scrypt), which are much harder to crack.",
+  "source": "original"
+ },
+ {
+  "id": "m5-016",
+  "topic": 5,
+  "subtopic": "Device access & passwords",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which of these is the strongest password?",
+  "options": [
+   "Copper-Lantern-River-92",
+   "Password123!",
+   "cisco",
+   "Admin2026"
+  ],
+  "answer": 0,
+  "explanation": "Length helps most, and unrelated words are hard to guess. The others are common or follow a pattern that attackers try first.",
+  "source": "original"
+ },
+ {
+  "id": "m5-017",
+  "topic": 5,
+  "subtopic": "Device access & passwords",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A company makes users type a password and then approve a prompt on their phone. Which two factors are these?",
+  "options": [
+   "Something you know and something you have",
+   "Something you know and something you are",
+   "Two things you know",
+   "Two things you have"
+  ],
+  "answer": 0,
+  "explanation": "The password is known, and the phone is an object the user has.",
+  "source": "original"
+ },
+ {
+  "id": "m5-018",
+  "topic": 5,
+  "subtopic": "Device access & passwords",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Any user on this switch reaches privileged mode right after login. Which line causes it?",
+  "exhibit": "username kai privilege 15 secret 9 $9$...\nline vty 0 4\n privilege level 15\n login local\n transport input ssh",
+  "options": [
+   "\"privilege level 15\" under the VTY lines",
+   "\"login local\" under the VTY lines",
+   "\"transport input ssh\" under the VTY lines",
+   "\"secret 9\" on the username"
+  ],
+  "answer": 0,
+  "explanation": "It gives every remote session level 15, whoever logs in. Remove it and set levels for each user.",
+  "source": "original"
+ },
+ {
+  "id": "m5-019",
+  "topic": 5,
+  "subtopic": "Device access & passwords",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command shows a warning to people before they log in?",
+  "options": [
+   "banner motd",
+   "hostname",
+   "description",
+   "service timestamps"
+  ],
+  "answer": 0,
+  "explanation": "Use it to say that only authorized users may connect. Don’t write anything that sounds like a welcome.",
+  "source": "original"
+ },
+ {
+  "id": "m5-020",
+  "topic": 5,
+  "subtopic": "Device access & passwords",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Why should each admin have their own username instead of sharing one?",
+  "options": [
+   "So the logs show who made each change",
+   "So passwords can be shorter",
+   "So SSH can be turned off",
+   "So the device starts faster"
+  ],
+  "answer": 0,
+  "explanation": "With a shared account you can’t tell who did what, and you can’t remove one person’s access.",
+  "source": "original"
+ },
+ {
+  "id": "m5-021",
+  "topic": 5,
+  "subtopic": "Device access & passwords",
+  "type": "single",
+  "difficulty": 3,
+  "question": "An old employee’s account was deleted, but they can still log in to a router. The VTY lines have \"password lab\" and \"login\". Why?",
+  "options": [
+   "The lines ask for a shared password, not a username",
+   "Deleted accounts work until a reload",
+   "SSH keeps passwords for 30 days",
+   "The console password is used instead"
+  ],
+  "answer": 0,
+  "explanation": "\"login\" checks the line password that everyone shares. Use \"login local\" or AAA, and change the password.",
+  "source": "original"
+ },
+ {
+  "id": "m5-022",
+  "topic": 5,
+  "subtopic": "Layer 2 security",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which feature limits how many MAC addresses can use a switch port?",
+  "options": [
+   "Port security",
+   "DHCP snooping",
+   "Root guard",
+   "Storm control"
+  ],
+  "answer": 0,
+  "explanation": "You set a maximum and choose what happens when it’s exceeded.",
+  "source": "original"
+ },
+ {
+  "id": "m5-023",
+  "topic": 5,
+  "subtopic": "Layer 2 security",
+  "type": "single",
+  "difficulty": 3,
+  "question": "What will happen if a new laptop with a different MAC address is plugged into this port?",
+  "exhibit": "Port Security              : Enabled\nPort Status                : Secure-up\nViolation Mode             : Restrict\nMaximum MAC Addresses      : 1\nTotal MAC Addresses        : 1\nSticky MAC Addresses       : 1\nSecurity Violation Count   : 0",
+  "options": [
+   "Its frames are dropped and counted, and the port stays up",
+   "The port goes into err-disabled",
+   "Its address replaces the old one",
+   "Its frames are dropped with no record"
+  ],
+  "answer": 0,
+  "explanation": "Restrict drops the frames, raises the violation count and can send a log message. Shutdown would disable the port, and protect keeps no record.",
+  "source": "original"
+ },
+ {
+  "id": "m5-024",
+  "topic": 5,
+  "subtopic": "Layer 2 security",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Dynamic ARP Inspection is on. Which ports are normally trusted?",
+  "options": [
+   "Links to other switches",
+   "Ports for user PCs",
+   "Ports for guest devices",
+   "All ports with PortFast"
+  ],
+  "answer": 0,
+  "explanation": "Untrusted ports are checked against the snooping table. Uplinks are trusted because the next switch has already checked its own users.",
+  "source": "original"
+ },
+ {
+  "id": "m5-025",
+  "topic": 5,
+  "subtopic": "Layer 2 security",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does an attacker gain with ARP spoofing?",
+  "options": [
+   "Traffic meant for another device, such as the gateway",
+   "The switch’s enable password",
+   "A higher spanning-tree priority",
+   "More bandwidth on their port"
+  ],
+  "answer": 0,
+  "explanation": "False ARP replies tie the attacker’s MAC address to someone else’s IP address, so victims send traffic to the attacker.",
+  "source": "original"
+ },
+ {
+  "id": "m5-026",
+  "topic": 5,
+  "subtopic": "Layer 2 security",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What should you do with switch ports nobody uses?",
+  "options": [
+   "Shut them down and put them in an unused VLAN",
+   "Make them trunks",
+   "Leave them in VLAN 1",
+   "Give them PortFast only"
+  ],
+  "answer": 0,
+  "explanation": "An open, active port in the default VLAN gives anyone who walks in a way onto the network.",
+  "source": "original"
+ },
+ {
+  "id": "m5-027",
+  "topic": 5,
+  "subtopic": "Layer 2 security",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Users on a switch with DHCP snooping lose service after someone adds \"ip dhcp snooping limit rate 5\" to the uplink. Why?",
+  "options": [
+   "Too many DHCP packets on the uplink made it err-disabled",
+   "The uplink stopped being a trunk",
+   "Clients may now renew only 5 times",
+   "The DHCP server refuses more than 5 clients"
+  ],
+  "answer": 0,
+  "explanation": "A port that goes over its rate limit is shut down. Rate limits belong on user ports, not on an uplink that carries everyone’s DHCP traffic.",
+  "source": "original"
+ },
+ {
+  "id": "m5-028",
+  "topic": 5,
+  "subtopic": "Layer 2 security",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which command makes a port learn the current device’s MAC address and add it to the running configuration?",
+  "options": [
+   "switchport port-security mac-address sticky",
+   "switchport port-security maximum 1",
+   "switchport port-security aging time 1",
+   "mac address-table static"
+  ],
+  "answer": 0,
+  "explanation": "Sticky addresses still need to be saved, or they are lost at the next restart.",
+  "source": "original"
+ },
+ {
+  "id": "m5-029",
+  "topic": 5,
+  "subtopic": "Threats & security programs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What is the difference between a vulnerability and an exploit?",
+  "options": [
+   "A vulnerability is a weakness, and an exploit is a way to use it",
+   "A vulnerability is an attacker, and an exploit is a victim",
+   "A vulnerability is in hardware, and an exploit is in software",
+   "They mean the same thing"
+  ],
+  "answer": 0,
+  "explanation": "A threat is the danger that someone will use the exploit. Mitigation is what you do to lower that risk.",
+  "source": "original"
+ },
+ {
+  "id": "m5-030",
+  "topic": 5,
+  "subtopic": "Threats & security programs",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Files on a PC are locked, and a message demands payment to open them. What is this?",
+  "options": [
+   "Ransomware",
+   "Spyware",
+   "A worm",
+   "Phishing"
+  ],
+  "answer": 0,
+  "explanation": "Ransomware encrypts data and asks for money. Tested offline backups are the best way to recover.",
+  "source": "original"
+ },
+ {
+  "id": "m5-031",
+  "topic": 5,
+  "subtopic": "Threats & security programs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which malware spreads across a network by itself, without anyone opening a file?",
+  "options": [
+   "Worm",
+   "Trojan",
+   "Virus",
+   "Keylogger"
+  ],
+  "answer": 0,
+  "explanation": "A virus needs a host file that someone runs, and a Trojan pretends to be something useful. A worm copies itself.",
+  "source": "original"
+ },
+ {
+  "id": "m5-032",
+  "topic": 5,
+  "subtopic": "Threats & security programs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Attackers put malware on a website that staff of one company visit often. What is this called?",
+  "options": [
+   "Watering hole attack",
+   "Smishing",
+   "Tailgating",
+   "Brute-force attack"
+  ],
+  "answer": 0,
+  "explanation": "Instead of chasing the victims, the attacker waits at a place they already trust.",
+  "source": "original"
+ },
+ {
+  "id": "m5-033",
+  "topic": 5,
+  "subtopic": "Threats & security programs",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What is the aim of a security awareness program?",
+  "options": [
+   "To help staff recognize and report threats",
+   "To replace the firewall",
+   "To test how fast the network is",
+   "To record every website staff visit"
+  ],
+  "answer": 0,
+  "explanation": "Many attacks start with a person, so regular training and practice messages lower the risk.",
+  "source": "original"
+ },
+ {
+  "id": "m5-034",
+  "topic": 5,
+  "subtopic": "Threats & security programs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "An attacker sends small DNS requests with the victim’s address as the source, and large replies hit the victim. What kind of attack is this?",
+  "options": [
+   "Reflection and amplification",
+   "ARP poisoning",
+   "VLAN hopping",
+   "Password spraying"
+  ],
+  "answer": 0,
+  "explanation": "The DNS servers reflect the traffic, and it’s amplified because replies are much larger than requests.",
+  "source": "original"
+ },
+ {
+  "id": "m5-035",
+  "topic": 5,
+  "subtopic": "Threats & security programs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "An attacker tries one common password on hundreds of accounts to avoid lockouts. What is this called?",
+  "options": [
+   "Password spraying",
+   "Dictionary attack on one account",
+   "Tailgating",
+   "Pharming"
+  ],
+  "answer": 0,
+  "explanation": "Only one or two tries per account stay under the lockout limit. Multi-factor authentication helps stop it.",
+  "source": "original"
+ },
+ {
+  "id": "m5-036",
+  "topic": 5,
+  "subtopic": "Wireless security",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which Wi-Fi security choice is the strongest for a new home network?",
+  "options": [
+   "WPA3",
+   "WEP",
+   "WPA",
+   "Open"
+  ],
+  "answer": 0,
+  "explanation": "WPA3 resists offline password guessing. If a device doesn’t support it, WPA2 with AES is the next choice.",
+  "source": "original"
+ },
+ {
+  "id": "m5-037",
+  "topic": 5,
+  "subtopic": "Wireless security",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which encryption does WPA2 use to protect data?",
+  "options": [
+   "AES in CCMP mode",
+   "RC4 with a static key",
+   "DES",
+   "MD5"
+  ],
+  "answer": 0,
+  "explanation": "WEP used RC4. MD5 is a hash and doesn’t encrypt.",
+  "source": "original"
+ },
+ {
+  "id": "m5-038",
+  "topic": 5,
+  "subtopic": "Wireless security",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A laptop finds a company SSID with a strong signal, but the login page looks odd. The AP isn’t on the company’s list. What is this?",
+  "options": [
+   "An evil twin",
+   "An autonomous AP",
+   "A mesh AP",
+   "A hidden SSID"
+  ],
+  "answer": 0,
+  "explanation": "An evil twin copies a real network name to trick people into connecting. The company’s controller can detect it as a rogue AP.",
+  "source": "original"
+ },
+ {
+  "id": "m5-039",
+  "topic": 5,
+  "subtopic": "Wireless security",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Why isn’t hiding the SSID a good security measure?",
+  "options": [
+   "The name can still be seen in other wireless frames",
+   "Hidden networks can’t use encryption",
+   "It lets anyone join without a password",
+   "It slows down the wired network"
+  ],
+  "answer": 0,
+  "explanation": "Clients and APs still send the name when they connect, and free tools can read it.",
+  "source": "original"
+ },
+ {
+  "id": "m5-040",
+  "topic": 5,
+  "subtopic": "Wireless security",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What protects guests from each other on open guest Wi-Fi?",
+  "options": [
+   "Client isolation",
+   "A longer SSID",
+   "A higher transmit power",
+   "Channel bonding"
+  ],
+  "answer": 0,
+  "explanation": "With client isolation (peer-to-peer blocking), devices on the WLAN can’t talk directly to each other.",
+  "source": "original"
+ },
+ {
+  "id": "m5-041",
+  "topic": 5,
+  "subtopic": "Wireless security",
+  "type": "single",
+  "difficulty": 3,
+  "question": "What must be set on the controller for WPA2-Enterprise but not for WPA2-Personal?",
+  "options": [
+   "The address and shared secret of a RADIUS server",
+   "A pre-shared key",
+   "The channel number",
+   "The AP’s console password"
+  ],
+  "answer": 0,
+  "explanation": "In Enterprise mode, the controller asks a RADIUS server to check each user.",
+  "source": "original"
+ },
+ {
+  "id": "m6-001",
+  "topic": 6,
+  "subtopic": "Automation & AI",
+  "type": "single",
+  "difficulty": 2,
+  "question": "A script changed 300 switches in five minutes and included one wrong line. What is the lesson?",
+  "options": [
+   "Test on a few devices before a full rollout",
+   "Never automate changes",
+   "Use a slower computer",
+   "Turn off logging during changes"
+  ],
+  "answer": 0,
+  "explanation": "Automation repeats mistakes as fast as it repeats correct work. Test in a lab, roll out in stages and plan how to undo the change.",
+  "source": "original"
+ },
+ {
+  "id": "m6-002",
+  "topic": 6,
+  "subtopic": "Automation & AI",
+  "type": "single",
+  "difficulty": 1,
+  "question": "Which of these is an example of generative AI in network work?",
+  "options": [
+   "Writing a first draft of a configuration from a description",
+   "Alerting when a link reaches 90 percent",
+   "Counting packets on an interface",
+   "Restarting a switch at midnight"
+  ],
+  "answer": 0,
+  "explanation": "Generative AI creates something new, such as text or code. The others are simple rules or measurements.",
+  "source": "original"
+ },
+ {
+  "id": "m6-003",
+  "topic": 6,
+  "subtopic": "Automation & AI",
+  "type": "multi",
+  "difficulty": 2,
+  "question": "Which TWO are good uses of machine learning in network operations?",
+  "options": [
+   "Finding unusual traffic patterns",
+   "Forecasting when capacity will run out",
+   "Giving every device a MAC address",
+   "Replacing damaged cables"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Machine learning is good at finding patterns in large amounts of data.",
+  "source": "original"
+ },
+ {
+  "id": "m6-004",
+  "topic": 6,
+  "subtopic": "Automation & AI",
+  "type": "single",
+  "difficulty": 3,
+  "question": "An AI tool trained only on office traffic flags the new factory network as suspicious all day. Why?",
+  "options": [
+   "Its training data didn’t include that kind of traffic",
+   "Factory networks don’t use IP",
+   "AI tools can’t read traffic counters",
+   "The tool is using supervised learning"
+  ],
+  "answer": 0,
+  "explanation": "A model knows only what it has seen. It needs data from the new site before its idea of \"normal\" is useful there.",
+  "source": "original"
+ },
+ {
+  "id": "m6-005",
+  "topic": 6,
+  "subtopic": "Automation & AI",
+  "type": "single",
+  "difficulty": 2,
+  "question": "How does automation reduce outages caused by people?",
+  "options": [
+   "The same tested steps run the same way every time",
+   "It stops anyone from logging in",
+   "It removes the need for backups",
+   "It hides errors from the logs"
+  ],
+  "answer": 0,
+  "explanation": "Typing by hand on many devices leads to small differences and mistakes.",
+  "source": "original"
+ },
+ {
+  "id": "m6-006",
+  "topic": 6,
+  "subtopic": "Automation & AI",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does \"human in the loop\" mean when AI suggests network changes?",
+  "options": [
+   "A person approves the change before it’s made",
+   "A person types every command the AI reads",
+   "The AI works only during office hours",
+   "The AI is trained by one person"
+  ],
+  "answer": 0,
+  "explanation": "The AI can save time, but someone who understands the network stays responsible for the result.",
+  "source": "original"
+ },
+ {
+  "id": "m6-007",
+  "topic": 6,
+  "subtopic": "Configuration management",
+  "type": "single",
+  "difficulty": 1,
+  "question": "What does Ansible use to connect to most network devices?",
+  "options": [
+   "SSH",
+   "An agent on each device",
+   "SNMP traps",
+   "A console cable"
+  ],
+  "answer": 0,
+  "explanation": "Ansible is agentless, so nothing needs to be installed on the devices.",
+  "source": "original"
+ },
+ {
+  "id": "m6-008",
+  "topic": 6,
+  "subtopic": "Configuration management",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What is the main difference between Terraform and Ansible in common use?",
+  "options": [
+   "Terraform creates infrastructure, and Ansible configures what exists",
+   "Terraform is for wireless, and Ansible is for wired networks",
+   "Terraform needs agents, and Ansible needs a controller",
+   "Terraform uses XML, and Ansible uses HTML"
+  ],
+  "answer": 0,
+  "explanation": "There’s some overlap, but Terraform is best known for building resources such as cloud networks, and Ansible for setting up devices.",
+  "source": "original"
+ },
+ {
+  "id": "m6-009",
+  "topic": 6,
+  "subtopic": "Configuration management",
+  "type": "single",
+  "difficulty": 3,
+  "question": "What will this task do if VLAN 20 already exists with the name SALES?",
+  "exhibit": "- name: Add VLAN\n  cisco.ios.ios_vlans:\n    config:\n      - vlan_id: 20\n        name: SALES\n    state: merged",
+  "options": [
+   "Nothing, and it reports \"ok\"",
+   "Create a second VLAN 20",
+   "Delete VLAN 20 and create it again",
+   "Stop with an error"
+  ],
+  "answer": 0,
+  "explanation": "The module compares what you asked for with what’s there. If they match, it changes nothing. That’s idempotence.",
+  "source": "original"
+ },
+ {
+  "id": "m6-010",
+  "topic": 6,
+  "subtopic": "Configuration management",
+  "type": "multi",
+  "difficulty": 2,
+  "question": "Which TWO tools normally use an agent on the managed system?",
+  "options": [
+   "Puppet",
+   "Chef",
+   "Ansible",
+   "Terraform"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Puppet and Chef agents check in with a server. Ansible and Terraform work from outside.",
+  "source": "original"
+ },
+ {
+  "id": "m6-011",
+  "topic": 6,
+  "subtopic": "Configuration management",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What is a \"source of truth\" in network automation?",
+  "options": [
+   "The one place that says how the network should be set up",
+   "The router with the most routes",
+   "The fastest server",
+   "The first backup ever made"
+  ],
+  "answer": 0,
+  "explanation": "It could be a Git repository or an inventory database. Tools compare devices with it and correct the differences.",
+  "source": "original"
+ },
+ {
+  "id": "m6-012",
+  "topic": 6,
+  "subtopic": "Configuration management",
+  "type": "single",
+  "difficulty": 3,
+  "question": "Terraform’s state file is lost, but the cloud network it built still exists. What is the main problem?",
+  "options": [
+   "Terraform no longer knows it manages those resources",
+   "The network stops forwarding",
+   "The resources are deleted automatically",
+   "Terraform can’t read HCL files"
+  ],
+  "answer": 0,
+  "explanation": "The state file links your code to real resources. Without it, Terraform may try to create everything again.",
+  "source": "original"
+ },
+ {
+  "id": "m6-013",
+  "topic": 6,
+  "subtopic": "Controller-based networking",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which plane does OSPF belong to?",
+  "options": [
+   "Control plane",
+   "Data plane",
+   "Management plane",
+   "Overlay plane"
+  ],
+  "answer": 0,
+  "explanation": "The control plane builds the tables, and the data plane uses them to forward packets.",
+  "source": "original"
+ },
+ {
+  "id": "m6-014",
+  "topic": 6,
+  "subtopic": "Controller-based networking",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which interface does a controller use to send instructions to switches?",
+  "options": [
+   "Southbound",
+   "Northbound",
+   "Eastbound",
+   "Console"
+  ],
+  "answer": 0,
+  "explanation": "Picture the controller in the middle: apps are to the north, and network devices are to the south.",
+  "source": "original"
+ },
+ {
+  "id": "m6-015",
+  "topic": 6,
+  "subtopic": "Controller-based networking",
+  "type": "multi",
+  "difficulty": 1,
+  "question": "Which TWO belong to the management plane?",
+  "options": [
+   "SSH",
+   "SNMP",
+   "Forwarding a frame",
+   "Spanning tree"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "The management plane is how people and tools control and watch the device. Spanning tree is control plane.",
+  "source": "original"
+ },
+ {
+  "id": "m6-016",
+  "topic": 6,
+  "subtopic": "Controller-based networking",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A VXLAN tunnel runs between two switches over a routed network. What do routers in the middle see?",
+  "options": [
+   "Normal IP packets with UDP inside",
+   "Untagged Ethernet frames",
+   "802.1Q trunks",
+   "GRE packets with no IP header"
+  ],
+  "answer": 0,
+  "explanation": "VXLAN wraps the original frame in UDP, IP and a new Ethernet header, so any IP network can carry it.",
+  "source": "original"
+ },
+ {
+  "id": "m6-017",
+  "topic": 6,
+  "subtopic": "Controller-based networking",
+  "type": "single",
+  "difficulty": 2,
+  "question": "How does Cisco SD-Access apply security policy to users?",
+  "options": [
+   "By group, wherever the user connects",
+   "By the port number of their switch",
+   "By the length of their cable",
+   "By the order in which they log in"
+  ],
+  "answer": 0,
+  "explanation": "Users are placed in groups with scalable group tags, so the policy follows them and doesn’t depend on their IP address.",
+  "source": "original"
+ },
+ {
+  "id": "m6-018",
+  "topic": 6,
+  "subtopic": "Controller-based networking",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does a network controller give you that logging in to each switch doesn’t?",
+  "options": [
+   "One view of the whole network",
+   "Faster cables",
+   "More MAC addresses",
+   "A longer DHCP lease"
+  ],
+  "answer": 0,
+  "explanation": "The controller knows about every device and link, so it can show health, push changes and find faults centrally.",
+  "source": "original"
+ },
+ {
+  "id": "m6-019",
+  "topic": 6,
+  "subtopic": "JSON & data formats",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which JSON is valid?",
+  "options": [
+   "{\"mtu\": 1500, \"up\": true}",
+   "{\"mtu\": 1500, \"up\": True}",
+   "{'mtu': 1500, 'up': true}",
+   "{\"mtu\": 1500 \"up\": true}"
+  ],
+  "answer": 0,
+  "explanation": "JSON needs double quotes, lowercase true and a comma between pairs. True with a capital letter is Python.",
+  "source": "original"
+ },
+ {
+  "id": "m6-020",
+  "topic": 6,
+  "subtopic": "JSON & data formats",
+  "type": "single",
+  "difficulty": 3,
+  "question": "This JSON is stored in \"data\". Which Python expression gives 10.0.2.1?",
+  "exhibit": "{\n  \"routers\": [\n    {\"name\": \"R1\", \"ips\": [\"10.0.1.1\", \"10.0.1.2\"]},\n    {\"name\": \"R2\", \"ips\": [\"10.0.2.1\", \"10.0.2.2\"]}\n  ]\n}",
+  "options": [
+   "data[\"routers\"][1][\"ips\"][0]",
+   "data[\"routers\"][2][\"ips\"][1]",
+   "data[\"routers\"][\"R2\"][\"ips\"][0]",
+   "data[1][\"ips\"][0]"
+  ],
+  "answer": 0,
+  "explanation": "Lists count from 0. R2 is item 1 in the list, and its first address is item 0.",
+  "source": "original"
+ },
+ {
+  "id": "m6-021",
+  "topic": 6,
+  "subtopic": "JSON & data formats",
+  "type": "single",
+  "difficulty": 1,
+  "question": "In JSON, what do curly braces { } hold?",
+  "options": [
+   "An object made of key and value pairs",
+   "An ordered list",
+   "A comment",
+   "A single number"
+  ],
+  "answer": 0,
+  "explanation": "Square brackets hold lists. JSON has no comments.",
+  "source": "original"
+ },
+ {
+  "id": "m6-022",
+  "topic": 6,
+  "subtopic": "JSON & data formats",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which value in this JSON is a string?",
+  "exhibit": "{\"id\": 12, \"name\": \"12\", \"active\": false, \"tags\": null}",
+  "options": [
+   "The value of \"name\"",
+   "The value of \"id\"",
+   "The value of \"active\"",
+   "The value of \"tags\""
+  ],
+  "answer": 0,
+  "explanation": "Quotes make it a string, even though it looks like a number.",
+  "source": "original"
+ },
+ {
+  "id": "m6-023",
+  "topic": 6,
+  "subtopic": "JSON & data formats",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What makes YAML popular for files that people write by hand?",
+  "options": [
+   "It uses indentation and very little punctuation",
+   "It can’t contain mistakes",
+   "It is a binary format",
+   "It needs no structure"
+  ],
+  "answer": 0,
+  "explanation": "YAML is easy to read, but the spacing has meaning, so a wrong indent changes the data.",
+  "source": "original"
+ },
+ {
+  "id": "m6-024",
+  "topic": 6,
+  "subtopic": "JSON & data formats",
+  "type": "single",
+  "difficulty": 3,
+  "question": "How many items are in the \"neighbors\" list, and what is the type of \"area\"?",
+  "exhibit": "{\"ospf\": {\"area\": \"0\", \"neighbors\": [\"2.2.2.2\", \"3.3.3.3\", \"4.4.4.4\"]}}",
+  "options": [
+   "3 items, string",
+   "3 items, number",
+   "1 item, string",
+   "2 items, object"
+  ],
+  "answer": 0,
+  "explanation": "There are three quoted values in the brackets. The 0 is in quotes, so it’s a string.",
+  "source": "original"
+ },
+ {
+  "id": "m6-025",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "Which HTTP method replaces a resource completely?",
+  "options": [
+   "PUT",
+   "PATCH",
+   "GET",
+   "POST"
+  ],
+  "answer": 0,
+  "explanation": "PUT sends the full new version. PATCH changes only the parts you send.",
+  "source": "original"
+ },
+ {
+  "id": "m6-026",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "An API call returns 404. What is the most likely cause?",
+  "options": [
+   "The URL points to something that doesn’t exist",
+   "The token has expired",
+   "The server has crashed",
+   "The data was saved"
+  ],
+  "answer": 0,
+  "explanation": "404 is \"not found\". An expired token gives 401, and a server fault gives a code in the 500s.",
+  "source": "original"
+ },
+ {
+  "id": "m6-027",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "This request should create a user but returns 400. What should you check?",
+  "exhibit": "POST /api/v1/users\nContent-Type: application/json\n\n{\"name\": \"ana\", \"role\": }",
+  "options": [
+   "The JSON in the body",
+   "The DNS record of the server",
+   "The HTTP method",
+   "The server’s disk space"
+  ],
+  "answer": 0,
+  "explanation": "400 means the server couldn’t understand the request. Here \"role\" has no value, so the JSON isn’t valid.",
+  "source": "original"
+ },
+ {
+  "id": "m6-028",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "multi",
+  "difficulty": 1,
+  "question": "Which TWO formats do REST APIs commonly return?",
+  "options": [
+   "JSON",
+   "XML",
+   "MP4",
+   "CSS"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "JSON is the most common today. Some APIs also offer XML.",
+  "source": "original"
+ },
+ {
+  "id": "m6-029",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 2,
+  "question": "What does the Content-Type header describe?",
+  "options": [
+   "The format of the data you’re sending",
+   "The format you want back",
+   "Who you are",
+   "How long the reply may take"
+  ],
+  "answer": 0,
+  "explanation": "Accept says which format you want back. Authorization usually says who you are.",
+  "source": "original"
+ },
+ {
+  "id": "m6-030",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "single",
+  "difficulty": 3,
+  "question": "A script gets status 429 from a controller after many quick requests. What should it do?",
+  "options": [
+   "Wait, then send requests more slowly",
+   "Send the same request faster",
+   "Log in with another account",
+   "Switch from GET to DELETE"
+  ],
+  "answer": 0,
+  "explanation": "429 means \"too many requests\". The reply often says how long to wait.",
+  "source": "original"
+ },
+ {
+  "id": "m6-031",
+  "topic": 6,
+  "subtopic": "REST APIs",
+  "type": "multi",
+  "difficulty": 2,
+  "question": "Which TWO HTTP methods are normally safe to repeat with the same result?",
+  "options": [
+   "GET",
+   "PUT",
+   "POST",
+   "CONNECT"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "GET only reads, and PUT sets the same final state each time. Repeating a POST can create a second copy.",
+  "source": "original"
+ }
+]

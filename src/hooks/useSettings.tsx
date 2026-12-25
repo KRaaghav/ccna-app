@@ -43,8 +43,6 @@ export const DEFAULT_SETTINGS: Settings = {
   pipPlace: null,
 };
 
-const KEY = 'uplink.settings.v1';
-
 interface Ctx {
   settings: Settings;
   loaded: boolean;
@@ -53,26 +51,27 @@ interface Ctx {
 
 const SettingsContext = createContext<Ctx | null>(null);
 
-export function SettingsProvider({ children }: { children: React.ReactNode }) {
+/** `storageKey` is different for each account. Mount with a matching `key` so nothing carries over. */
+export function SettingsProvider({ storageKey, children }: { storageKey: string; children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(KEY)
+    AsyncStorage.getItem(storageKey)
       .then((raw) => {
         if (raw) setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(raw) });
       })
       .catch(() => {}) // fall back to defaults
       .finally(() => setLoaded(true));
-  }, []);
+  }, [storageKey]);
 
   const update = useCallback(async (patch: Partial<Settings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
-      AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
+      AsyncStorage.setItem(storageKey, JSON.stringify(next)).catch(() => {});
       return next;
     });
-  }, []);
+  }, [storageKey]);
 
   const value = useMemo(() => ({ settings, loaded, update }), [settings, loaded, update]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

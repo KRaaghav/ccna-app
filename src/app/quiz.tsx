@@ -25,7 +25,7 @@ import { checkSubnetAnswer, generateSubnetProblem, SubnetProblem } from '../lib/
 import { AttemptRecord, Question, QuizMode, Topic, UserResponse } from '../lib/types';
 import { duration, GUTTER, PAGE, radius, space, type, useTheme } from '../theme';
 
-const RIGHT = ['Correct!', 'Nice one!', 'Exactly right!', 'You know this!', 'Spot on!'];
+const RIGHT = ['Correct', 'That’s right', 'Exactly right', 'You know this one'];
 const WRONG = ['Not quite', 'Almost', 'Good try', 'Now you’ll remember it'];
 
 export default function QuizScreen() {
@@ -274,7 +274,7 @@ export default function QuizScreen() {
 
   if (questions.length === 0) {
     const empty: Partial<Record<QuizMode, [string, string]>> = {
-      mistakes: ['Nothing to review', 'You haven’t missed anything yet. Nice work!'],
+      mistakes: ['Nothing to review', 'You haven’t missed any questions yet.'],
       bookmarks: ['No bookmarks yet', 'Tap the bookmark icon after answering a question to save it here.'],
     };
     const [t, b] = empty[mode] ?? ['No questions yet', 'There are no questions for this quiz right now.'];
@@ -347,7 +347,7 @@ export default function QuizScreen() {
                   style={{ backgroundColor: subnetResult ? colors.successSoft : colors.dangerSoft, padding: space.md, borderRadius: radius.lg, gap: 6 }}
                 >
                   <Txt variant="title3" tone={subnetResult ? 'success' : 'danger'}>
-                    {subnetResult ? 'Correct!' : `Answer: ${subnet.answer}`}
+                    {subnetResult ? 'Correct' : `Answer: ${subnet.answer}`}
                   </Txt>
                   {!subnetResult && subnet.steps.map((s, i) => <Txt key={i} variant="callout">{`${i + 1}. ${s}`}</Txt>)}
                 </Animated.View>

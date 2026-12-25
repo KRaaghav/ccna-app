@@ -1,7 +1,7 @@
 // Chips, segmented control, tags and switches.
 
 import React from 'react';
-import { Switch, View } from 'react-native';
+import { Platform, Switch, View } from 'react-native';
 import { radius, space, useTheme } from '../../theme';
 import { Icon, IconName } from './Icon';
 import { Pressy } from './Pressy';
@@ -62,7 +62,7 @@ export function Segmented<T extends string | number>({
             onPress={() => onChange(o.value)}
             pressScale={0.96}
             accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            accessibilityState={{ selected, checked: selected }}
             accessibilityLabel={o.label}
             style={{
               flex: 1,
@@ -70,8 +70,8 @@ export function Segmented<T extends string | number>({
               borderRadius: radius.sm + 1,
               alignItems: 'center',
               backgroundColor: selected ? colors.surface : 'transparent',
-              borderWidth: 2,
-              borderColor: selected ? colors.accent : 'transparent',
+              borderWidth: 1,
+              borderColor: selected ? colors.textTertiary : 'transparent',
             }}
           >
             <Txt variant="subhead" weight={selected ? '700' : '600'} maxFontSizeMultiplier={1.5} center>
@@ -120,6 +120,7 @@ export function Toggle({ value, onValueChange, label }: { value: boolean; onValu
       trackColor={{ true: colors.accent, false: colors.border }}
       thumbColor="#FFFFFF"
       ios_backgroundColor={colors.border}
+      {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : null)}
       accessibilityLabel={label}
     />
   );

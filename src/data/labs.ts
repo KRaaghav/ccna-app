@@ -247,7 +247,7 @@ export const LABS: Lab[] = [
     ],
     hints: [
       'Standard ACLs match only the source, so put them near the destination.',
-      '"access-list 10 deny host 192.168.1.50" then "access-list 10 permit any" — the order matters!',
+      '"access-list 10 deny host 192.168.1.50" then "access-list 10 permit any" in that order, because the first match wins.',
       'Apply it: "interface g0/1" then "ip access-group 10 out".',
       'Without "permit any", the hidden "deny any" at the end blocks everyone.',
     ],

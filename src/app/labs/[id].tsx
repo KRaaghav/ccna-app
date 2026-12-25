@@ -24,6 +24,7 @@ import { useSettings } from '../../hooks/useSettings';
 import { aiConfigured, aiErrorMessage, labHint } from '../../lib/ai';
 import { getLabsDone, logActivity, markLabDone } from '../../lib/db';
 import { IosSession } from '../../lib/ios/cli';
+import { showAlert } from '../../lib/alert';
 import { runningConfig } from '../../lib/ios/show';
 import { DeviceState } from '../../lib/ios/types';
 import { LOOK, wayIn } from '../../lib/labHelp';
@@ -290,7 +291,13 @@ function LabBench({ id }: { id: string }) {
           kind="secondary"
           icon="refresh"
           title="Start over"
-          onPress={() => {
+          onPress={() =>
+            showAlert('Start this lab over?', 'Every device goes back to how it was at the beginning.', [
+              { text: 'Cancel', style: 'cancel' },
+              {
+                text: 'Start over',
+                style: 'destructive',
+                onPress: () => {
             setResetKey((k) => k + 1);
             setLines({});
             setTick((t) => t + 1);
@@ -298,7 +305,10 @@ function LabBench({ id }: { id: string }) {
             setCoach(null);
             setStepFrom({});
             setHintsShown(0);
-          }}
+                },
+              },
+            ])
+          }
         />
       </View>
 

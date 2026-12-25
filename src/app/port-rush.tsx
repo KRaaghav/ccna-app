@@ -203,7 +203,7 @@ export default function PortRush() {
             ) : (
               <>
                 <Txt variant="title1" color={colors.onRack} center accessibilityRole="header">
-                  {record ? 'New best score!' : 'Time!'}
+                  {record ? 'New best score' : 'Time’s up'}
                 </Txt>
                 <CountUp to={score} variant="largeTitle" color={colors.cta} style={{ fontSize: 80, lineHeight: 88 }} maxFontSizeMultiplier={1.1} />
                 <Txt variant="headline" color={colors.onRack} center>

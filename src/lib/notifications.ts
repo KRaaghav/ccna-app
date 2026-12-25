@@ -21,7 +21,7 @@ export async function enableDailyReminder(hour: number, minute: number): Promise
   await Notifications.scheduleNotificationAsync({
     content: {
       title: 'Time to study',
-      body: 'A few questions keep your streak alive. Your daily challenge is waiting!',
+      body: 'Your daily challenge is ready. It takes about five minutes.',
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,

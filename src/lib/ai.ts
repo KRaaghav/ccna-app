@@ -21,7 +21,7 @@ export class AiError extends Error {
 }
 
 export const AI_MESSAGES: Record<AiErrorKind, string> = {
-  limit: "You've used today's AI requests. They reset tomorrow — everything else in the app still works!",
+  limit: "You've used today's AI requests. They reset tomorrow. Everything else in the app still works.",
   offline: "Can't reach the AI right now. Check your connection — the rest of the app works offline.",
   unavailable: 'The AI tutor is taking a break. Try again in a bit.',
   config: 'AI isn’t set up in this copy of Uplink. Pip still answers from the study notes.',

@@ -73,7 +73,7 @@ The first iOS build asks to sign in with your Apple ID and creates the certifica
 - **Subtitle (iOS, 30 characters):** Quizzes, subnetting & labs
 - **Short description (Android, 80 characters):** Free CCNA 200-301 prep: exams, subnetting, flashcards, IOS labs and an AI tutor.
 - **Description:**
-  > Study for the CCNA 200-301 faster, and have more fun doing it. Uplink is free, with no ads, no paywall and no account.
+  > Study for the CCNA 200-301 faster, and have more fun doing it. Uplink is free, with no ads and no paywall.
   >
   > • 186 original practice questions across all 6 exam sections
   > • A practice exam for every section, plus a 100-question timed mock exam weighted like the real test
@@ -94,7 +94,7 @@ The first iOS build asks to sign in with your Apple ID and creates the certifica
 
 ## 8. Privacy and ratings forms 🧑
 - **Apple App Privacy:** choose **“Data Not Collected”**. Progress stays on the device. The random install ID used for the AI limit isn’t linked to identity or used for tracking, and AI request content isn’t stored. Read Apple’s definitions yourself and answer honestly.
-- **Google Data safety:** “No data collected”, the same reasoning. Data is encrypted in transit (HTTPS). If the form asks, there’s nothing to delete because there are no accounts.
+- **Google Data safety:** “No data collected”, the same reasoning. Data is encrypted in transit (HTTPS). Accounts exist only on the device and can be deleted in the app under Settings, Account.
 - **Age rating:** 4+ (Apple) / Everyone (IARC questionnaire on Google). The AI chat is limited to networking, but answer the questionnaire’s “user-generated content / chat” questions truthfully.
 - **Apple review notes:** “No login required. AI features call our own server; the app works fully offline without them.”
 

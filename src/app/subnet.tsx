@@ -182,7 +182,7 @@ export default function SubnetTrainer() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
             <Icon name={sprint.progress >= sprint.target ? 'checkCircle' : 'flag'} solid={sprint.progress >= sprint.target} color={sprint.progress >= sprint.target ? colors.success : colors.accent} />
             <Txt variant="headline" style={{ flex: 1 }}>
-              {sprint.progress >= sprint.target ? 'Sprint done!' : 'Daily sprint'}
+              {sprint.progress >= sprint.target ? 'Sprint finished' : 'Daily sprint'}
             </Txt>
             <Txt variant="subhead" tone="secondary" style={{ fontVariant: ['tabular-nums'] }}>
               {sprint.progress} of {sprint.target}

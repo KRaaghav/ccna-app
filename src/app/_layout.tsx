@@ -6,11 +6,13 @@ import { Overpass_700Bold } from '@expo-google-fonts/overpass/700Bold';
 import { Overpass_900Black } from '@expo-google-fonts/overpass/900Black';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
-import { ErrorBoundaryProps, Stack, useSegments } from 'expo-router';
+import { ErrorBoundaryProps, router, Stack, useRootNavigationState, useSegments } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
+import { Login } from '../components/account/Login';
+import { AccountProvider, useAccount } from '../hooks/useAccount';
 import { SideNav } from '../components/SideNav';
 import { DialogHost } from '../components/DialogHost';
 import { Button, Txt } from '../components/ui';
@@ -18,7 +20,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../hooks/useSettings';
 import { startWebApp } from '../lib/webApp';
 import { maintainStreak, migrate } from '../lib/db';
-import { font, PAGE, space, useTheme } from '../theme';
+import { dark, font, light, PAGE, space, useTheme } from '../theme';
 
 // Show reminder banners even if the app is open.
 Notifications.setNotificationHandler({
@@ -60,6 +62,7 @@ const TITLES: Record<string, string> = {
   subnet: 'Subnet Trainer',
   flashcards: 'Flashcards',
   settings: 'Settings',
+  account: 'Account',
   about: 'About',
   plan: 'Study Plan',
   pomodoro: 'Focus Timer',
@@ -87,6 +90,7 @@ const NARROW = ['tutor', 'ride/[id]', 'port-rush', 'onboarding'];
 const TAB_NAMES: Record<string, string> = { index: 'Home', practice: 'Study', lab: 'Labs', cards: 'Cards', progress: 'Progress' };
 
 function Shell() {
+  const { session } = useAccount();
   const { colors, isDark } = useTheme();
   const { loaded } = useSettings();
   // The browser tab says which page you're on.
@@ -111,6 +115,15 @@ function Shell() {
   // If a font fails to load, carry on with the system font.
   const [fontsLoaded, fontError] = useFonts({ Overpass_400Regular, Overpass_600SemiBold, Overpass_700Bold, Overpass_900Black });
   if (!started || !loaded || (!fontsLoaded && !fontError)) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+  if (!session) {
+    return (
+      <>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <Login />
+        <DialogHost />
+      </>
+    );
+  }
   if (dbError) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, padding: space.xl, justifyContent: 'center', gap: space.md }}>
@@ -125,7 +138,7 @@ function Shell() {
     );
   }
   return (
-    <SQLiteProvider key={attempt} databaseName="uplink.db" onInit={initDb} onError={onDbError}>
+    <SQLiteProvider key={attempt} databaseName={session.db} onInit={initDb} onError={onDbError}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.background }}>
       <SideNav />
@@ -154,17 +167,43 @@ function Shell() {
       </Stack>
       </View>
       </View>
+      <IntroFirst />
       <DialogHost />
     </SQLiteProvider>
+  );
+}
+
+/** A new account sees the intro first, whatever page the address points to. */
+function IntroFirst() {
+  const { settings } = useSettings();
+  const ready = !!useRootNavigationState()?.key;
+  const first = useSegments()[0];
+  useEffect(() => {
+    if (ready && !settings.onboarded && first !== 'onboarding') router.replace('/onboarding');
+  }, [ready, settings.onboarded, first]);
+  return null;
+}
+
+/** Each account has its own settings and database. The key starts fresh when the account changes. */
+function Session() {
+  const { loaded, session, store } = useAccount();
+  // Settings aren't open yet, so go by the device's own light or dark mode.
+  const isDark = useColorScheme() === 'dark';
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: (isDark ? dark : light).background }} />;
+  const key = session?.settingsKey ?? store.guest.settingsKey;
+  return (
+    <SettingsProvider key={`${store.current}:${key}`} storageKey={key}>
+      <Shell />
+    </SettingsProvider>
   );
 }
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <SettingsProvider>
-        <Shell />
-      </SettingsProvider>
+      <AccountProvider>
+        <Session />
+      </AccountProvider>
     </SafeAreaProvider>
   );
 }

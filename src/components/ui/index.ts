@@ -3,6 +3,7 @@ export type { ButtonKind } from './Button';
 export { Card, CardButton } from './Card';
 export { Chip, Segmented, Tag, Toggle } from './Controls';
 export { EmptyState, Skeleton, SkeletonScreen } from './Feedback';
+export { Field } from './Field';
 export { Icon } from './Icon';
 export type { IconName } from './Icon';
 export { IconBadge, ListGroup, ListRow, SectionHeader } from './List';

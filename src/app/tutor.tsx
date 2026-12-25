@@ -244,7 +244,7 @@ export default function Tutor() {
             ]}
           />
           <View style={{ backgroundColor: input.trim() && !loading ? colors.accent : colors.surfaceMuted, borderRadius: 22 }}>
-            <IconButton icon="send" label="Send message" color={input.trim() && !loading ? colors.onAccent : colors.textTertiary} onPress={() => send()} />
+            <IconButton icon="send" label="Send message" disabled={!input.trim() || loading} color={input.trim() && !loading ? colors.onAccent : colors.textTertiary} onPress={() => send()} />
           </View>
         </View>
       </KeyboardAvoidingView>

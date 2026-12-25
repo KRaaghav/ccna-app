@@ -217,7 +217,7 @@ export default function Home() {
             {daysLeft === null ? '—' : Math.max(0, daysLeft)}
           </Txt>
           <Txt variant="subhead" tone="secondary">
-            {daysLeft === null ? 'Set exam date' : daysLeft === 0 ? 'Exam day!' : 'days to exam'}
+            {daysLeft === null ? 'Set exam date' : daysLeft === 0 ? 'Exam day' : 'days to exam'}
           </Txt>
         </CardButton>
         <CardButton onPress={() => router.push('/badges')} accessibilityLabel={`Level ${lvl.level}, ${lvl.into} of ${lvl.needed} XP`} style={{ flex: 1 }}>
@@ -236,23 +236,16 @@ export default function Home() {
  />
 <Columns
  left={<>
-      <Pressy
-        onPress={() => router.push('/tutor')}
-        pressScale={0.98}
-        accessibilityLabel="Ask Pip, your study helper"
-        style={{ marginHorizontal: -GUTTER, backgroundColor: colors.cta, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.md }}
-      >
-        <Mascot size={74} mood={studiedToday ? 'cheer' : 'happy'} />
+      <CardButton onPress={() => router.push('/tutor')} accessibilityLabel="Ask Pip, your study helper" style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Mascot size={60} mood={studiedToday ? 'cheer' : 'happy'} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt variant="title2" color={colors.onCta}>
-            Stuck? Ask Pip
-          </Txt>
-          <Txt variant="subhead" color={colors.onCta}>
-            Get any topic explained simply
+          <Txt variant="title3">Ask Pip</Txt>
+          <Txt variant="subhead" tone="secondary">
+            Ask about any topic, command or port
           </Txt>
         </View>
-        <Icon name="arrowRight" solid size={24} color={colors.onCta} />
-      </Pressy>
+        <Icon name="chevronRight" size={20} color={colors.textSecondary} />
+      </CardButton>
 
       <QuietPanel />
 
@@ -273,9 +266,9 @@ export default function Home() {
 
       <SectionHeader title="Tools" />
       <ListGroup>
-        <ListRow icon="map" iconColor={colors.topics[0]} title="Study plan" subtitle="Week by week, built around your exam date" onPress={() => router.push('/plan')} />
-        <ListRow icon="clock" iconColor={colors.topics[1]} title="Focus timer" subtitle="25-minute Pomodoro sessions" onPress={() => router.push('/pomodoro')} />
-        <ListRow icon="trophy" iconColor={colors.topics[2]} title="Badges" subtitle="Milestones you’ve earned" onPress={() => router.push('/badges')} />
+        <ListRow icon="map" title="Study plan" subtitle="Week by week, built around your exam date" onPress={() => router.push('/plan')} />
+        <ListRow icon="clock" title="Focus timer" subtitle="25-minute Pomodoro sessions" onPress={() => router.push('/pomodoro')} />
+        <ListRow icon="trophy" title="Badges" subtitle="Milestones you’ve earned" onPress={() => router.push('/badges')} />
       </ListGroup>
 </>}
  />

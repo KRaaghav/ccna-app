@@ -11,7 +11,7 @@ import { Txt } from './Text';
 
 export type ButtonKind = 'primary' | 'secondary' | 'tertiary' | 'destructive' | 'success' | 'danger';
 
-const EDGE = 5;
+const EDGE = 3;
 
 export function Button({
   title,
@@ -79,15 +79,15 @@ export function Button({
       onPress={() => onPress?.()}
       style={[{ alignSelf: full ? 'stretch' : 'flex-start' }, style]}
     >
-      <View style={{ borderRadius: radius.md + 2, backgroundColor: edge, paddingBottom: flat ? 0 : EDGE }}>
+      <View style={{ borderRadius: radius.md, backgroundColor: edge, paddingBottom: flat ? 0 : EDGE }}>
         <Animated.View
           style={[
             {
-              minHeight: size === 'lg' ? 52 : 42,
+              minHeight: size === 'lg' ? 50 : 42,
               paddingHorizontal: size === 'lg' ? space.xl : space.md,
               paddingVertical: space.xs,
-              borderRadius: radius.md + 2,
-              borderWidth: outlined ? 2 : 0,
+              borderRadius: radius.md,
+              borderWidth: outlined ? 1 : 0,
               borderColor: colors.border,
               backgroundColor: face,
               flexDirection: 'row',
@@ -103,7 +103,7 @@ export function Button({
           ) : (
             <>
               {icon && <Icon name={icon} solid size={20} color={ink} />}
-              <Txt variant={size === 'lg' ? 'headline' : 'subhead'} weight={size === 'lg' ? '800' : '700'} color={ink} maxFontSizeMultiplier={1.6} numberOfLines={2} center style={{ flexShrink: 1 }}>
+              <Txt variant={size === 'lg' ? 'headline' : 'subhead'} weight="700" color={ink} maxFontSizeMultiplier={1.6} numberOfLines={2} center style={{ flexShrink: 1 }}>
                 {title}
               </Txt>
               {iconRight && <Icon name={iconRight} solid size={18} color={ink} />}
@@ -122,17 +122,20 @@ export function IconButton({
   onPress,
   solid,
   color,
+  disabled,
 }: {
   icon: IconName;
   label: string;
   onPress: () => void;
   solid?: boolean;
   color?: string;
+  disabled?: boolean;
 }) {
   const { colors } = useTheme();
   return (
     <Pressy
       onPress={onPress}
+      disabled={disabled}
       accessibilityLabel={label}
       pressScale={0.85}
       style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}

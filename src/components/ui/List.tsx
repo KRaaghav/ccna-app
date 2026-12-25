@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { View } from 'react-native';
-import { inkOn, radius, shade, space, useTheme } from '../../theme';
+import { inkOn, radius, space, useTheme } from '../../theme';
 import { Icon, IconName } from './Icon';
 import { Pressy } from './Pressy';
 import { Txt } from './Text';
@@ -27,7 +27,7 @@ export function SectionHeader({ title, body, action, ink }: { title: string; /**
   );
 }
 
-export function ListGroup({ children }: { children: React.ReactNode }) {
+export function ListGroup({ children, inset = 50 }: { children: React.ReactNode; /** Where the dividers start. */ inset?: number }) {
   const { colors } = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
   return (
@@ -35,14 +35,14 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
       style={{
         backgroundColor: colors.surface,
         borderRadius: radius.lg,
-        borderWidth: 2,
+        borderWidth: 1,
         borderColor: colors.border,
         overflow: 'hidden',
       }}
     >
       {items.map((child, i) => (
         <View key={i}>
-          {i > 0 && <View style={{ height: 2, backgroundColor: colors.border, marginLeft: 66 }} />}
+          {i > 0 && <View style={{ height: 1, backgroundColor: colors.border, marginLeft: inset }} />}
           {child}
         </View>
       ))}
@@ -50,7 +50,7 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Solid icon on a colored key-cap tile with a darker bottom edge. */
+/** Solid icon on a colored tile. */
 export function IconBadge({ name, color, size = 38 }: { name: IconName; color?: string; size?: number }) {
   const { colors } = useTheme();
   const c = color ?? colors.accent;
@@ -61,8 +61,6 @@ export function IconBadge({ name, color, size = 38 }: { name: IconName; color?: 
         height: size,
         borderRadius: size / 3.6,
         backgroundColor: c,
-        borderBottomWidth: 3,
-        borderBottomColor: shade(c),
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -95,8 +93,8 @@ export function ListRow({
 }) {
   const { colors } = useTheme();
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 56 }}>
-      {icon && <IconBadge name={icon} color={iconColor} />}
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 52 }}>
+      {icon && <Icon name={icon} solid size={22} color={iconColor ?? colors.textSecondary} />}
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="headline">{title}</Txt>
         {subtitle ? (

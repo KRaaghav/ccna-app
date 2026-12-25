@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import {
   Button,
+  Card,
   Columns,
   Screen,
   SectionHeader,
@@ -28,7 +29,7 @@ import { SECTION_EXAM } from '../../lib/quizSession';
 import { Level, parseExamRef } from '../../lib/mockExam';
 import { dueReviews, SMART } from '../../lib/review';
 import { QuizMode } from '../../lib/types';
-import { enter, GUTTER, space, useTheme } from '../../theme';
+import { enter, space, useTheme } from '../../theme';
 
 const start = (mode: QuizMode, extra: Record<string, string> = {}) => router.push({ pathname: '/quiz', params: { mode, ...extra } });
 
@@ -63,7 +64,7 @@ export default function Study() {
   const total = Object.values(data.counts).reduce((a, b) => a + b, 0);
 
   return (
-    <Screen tab wide title="Study" subtitle={`${total} questions, all original`}>
+    <Screen tab wide title="Study" subtitle={`${total.toLocaleString('en-US')} questions, all original`}>
       <Columns
  left={<>
       <Departures
@@ -83,13 +84,13 @@ export default function Study() {
         })}
       />
 
-      <Animated.View entering={enter(1)} style={{ marginHorizontal: -GUTTER, backgroundColor: colors.cta, padding: space.lg, gap: space.sm }}>
+      <Card style={{ gap: space.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="title1" color={colors.onCta}>
+            <Txt variant="title2">
               Catch-up quiz
             </Txt>
-            <Txt variant="callout" color={colors.onCta}>
+            <Txt variant="callout" tone="secondary">
               {data.due
                 ? `${SMART.size} questions. The first ${Math.min(data.due, SMART.maxReviews)} are ones you got wrong on an earlier day. The rest are from the topics you score lowest on.`
                 : `${SMART.size} questions from the topics you score lowest on. Anything you get wrong comes back here tomorrow.`}
@@ -97,9 +98,8 @@ export default function Study() {
           </View>
           <Mascot size={84} mood="thinking" />
         </View>
-        <Button kind="secondary" title="Start catch-up quiz" icon="play" onPress={() => start('smart')} />
+        <Button title="Start catch-up quiz" icon="play" onPress={() => start('smart')} />
         <HowItWorks
-          ink={colors.onCta}
           points={[
             'Get a question wrong anywhere in Uplink, and it shows up here the next day.',
             'Get it right, and it comes back after 3 days, then 7, then 21. The growing gaps are what make it stick.',
@@ -107,7 +107,7 @@ export default function Study() {
             'The other questions come from topics with your lowest scores. Topics that count for more of the exam come first.',
           ]}
         />
-      </Animated.View>
+      </Card>
 
       <SectionHeader title="Mixed quiz" body="Random questions from all six sections, in the same proportions as the real exam. You see the answer and why after each one." />
       <Animated.View entering={enter(1)} style={{ gap: space.sm }}>
@@ -118,7 +118,7 @@ export default function Study() {
           options={[10, 25, 50].map((n) => ({ value: n, label: `${n} questions` }))}
         />
         <Segmented label="How hard" value={mixedLevel} onChange={setMixedLevel} options={[{ value: 'easier', label: 'Easier' }, { value: 'like', label: 'Like the CCNA' }, { value: 'harder', label: 'Harder' }]} />
-        <Button title={`Start ${mixedCount}-question quiz`} icon="swap" onPress={() => start('mixed', { count: String(mixedCount), level: mixedLevel })} />
+        <Button kind="secondary" title={`Start ${mixedCount}-question quiz`} icon="swap" onPress={() => start('mixed', { count: String(mixedCount), level: mixedLevel })} />
       </Animated.View>
 
       <SectionHeader title="Pick what to work on" />

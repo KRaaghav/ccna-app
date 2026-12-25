@@ -21,11 +21,11 @@ function DrawnLine({ id, color, delay }: { id: Topic; color: string; delay: numb
   return <AnimatedPath d={pathOf(LINES[id].points)} stroke={color} strokeWidth={11} strokeLinejoin="round" fill="none" strokeDasharray={`${length} ${length}`} animatedProps={props} />;
 }
 
-export function DrawnMap() {
+export function DrawnMap({ max = Infinity }: { max?: number }) {
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   // Leaves room for the words and buttons on short phones.
-  const w = Math.min(width - 48, (Math.min(height * 0.42, height - 440) * MAP_W) / MAP_H);
+  const w = Math.min(max, width - 48, (Math.min(height * 0.42, height - 440) * MAP_W) / MAP_H);
   return (
     <View accessible={false}>
       <Svg width={w} height={(w * MAP_H) / MAP_W} viewBox={`0 0 ${MAP_W} ${MAP_H}`}>
