@@ -16,6 +16,7 @@ import { fillTypo, formatAnswer } from '../../lib/scoring';
 import { Question, UserResponse } from '../../lib/types';
 import { duration, radius, space, useTheme } from '../../theme';
 import { Button, Icon, IconButton, Txt } from '../ui';
+import { WrongHelp } from './WrongHelp';
 
 export function describeResponse(q: Question, r: UserResponse | null): string {
   if (r === null || r === undefined) return '(no answer)';
@@ -100,7 +101,7 @@ export function AnswerFeedback({
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
         <Txt variant="headline" style={{ flex: 1 }} accessibilityRole="header">
-          {correct ? 'Why it’s right' : `Answer: ${q.type === 'order' || q.type === 'match' ? '' : formatAnswer(q)}`}
+          {correct ? 'Why it’s right' : q.type === 'order' ? 'The right order' : q.type === 'match' ? 'How they pair up' : `Answer: ${formatAnswer(q)}`}
         </Txt>
         <IconButton
           icon="bookmark"
@@ -117,6 +118,7 @@ export function AnswerFeedback({
       )}
       {!correct && (q.type === 'order' || q.type === 'match') && <Txt variant="callout" weight="700">{formatAnswer(q)}</Txt>}
       <Txt variant="callout">{q.explanation}</Txt>
+      {!correct && <WrongHelp question={q} response={response} />}
       {ai && (
         <Animated.View entering={FadeInDown} style={{ backgroundColor: colors.aiSoft, borderRadius: radius.md, padding: space.sm, gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

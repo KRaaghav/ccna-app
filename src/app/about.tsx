@@ -58,7 +58,7 @@ export default function About() {
         <ListRow icon="code" title="Source code" subtitle="github.com/KRaaghav/ccna-app" onPress={() => openLink(SOURCE_URL)} />
       </ListGroup>
       <Txt variant="footnote" tone="secondary" center>
-        Made by a student who passed the CCNA, to make studying faster and less boring.
+        Made by a student who passed the CCNA, to make studying faster and less boring. The music was written for Uplink.
       </Txt>
     </Screen>
   );

@@ -3,11 +3,11 @@
 import React from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion, ZoomIn } from 'react-native-reanimated';
-import { FlashDeck } from '../lib/types';
+import type { DeckId } from '../lib/cardDeck';
 import { inkOn, radius, shade, space, useTheme } from '../theme';
 import { Icon, IconName, Pressy, ProgressBar, Txt } from './ui';
 
-export const DECK_ICONS: Record<FlashDeck, IconName> = {
+export const DECK_ICONS: Record<DeckId, IconName> = {
   subnetting: 'calculator',
   ipv6: 'globe',
   ports: 'server',
@@ -23,16 +23,17 @@ export const DECK_ICONS: Record<FlashDeck, IconName> = {
   config: 'wrench',
   acronyms: 'book',
   terms: 'document',
+  mistakes: 'refresh',
 };
 
 /** A deck: a taller pile the more cards are due. */
-export function DeckTile({ id, title, due, fresh, learned, total, color, onPress }: { id: FlashDeck; title: string; due: number; fresh: number; learned: number; total: number; color: string; onPress: () => void }) {
+export function DeckTile({ id, title, due, fresh, learned, total, color, wide = false, onPress }: { id: DeckId; title: string; due: number; fresh: number; learned: number; total: number; color: string; wide?: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const layers = due + fresh === 0 ? 0 : due + fresh < 8 ? 1 : 2;
   const ink = inkOn(color);
   return (
-    <Pressy onPress={onPress} sink={3} accessibilityLabel={`${title}. ${due} due, ${fresh} new. ${learned} of ${total} learned.`} style={{ flexBasis: '46%', flexGrow: 1, maxWidth: '49%', paddingTop: 12, justifyContent: 'flex-start' }}>
+    <Pressy onPress={onPress} sink={3} accessibilityLabel={`${title}. ${due} due, ${fresh} new. ${learned} of ${total} learned.`} style={{ flexBasis: '46%', flexGrow: 1, maxWidth: wide ? '100%' : '49%', paddingTop: 12, justifyContent: 'flex-start' }}>
       {Array.from({ length: layers }, (_, i) => (
         <View key={i} style={{ position: 'absolute', top: 12 - (i + 1) * 6, left: (i + 1) * 7, right: (i + 1) * 7, height: 40, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, zIndex: -i - 1 }} />
       ))}

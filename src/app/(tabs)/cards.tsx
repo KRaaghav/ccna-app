@@ -10,7 +10,8 @@ import { Button, Screen, SectionHeader, SkeletonScreen, Txt } from '../../compon
 import { DECKS } from '../../data/decks';
 import flashcards from '../../data/flashcards.json';
 import { useFocusLoad } from '../../hooks/useLoad';
-import { getCardStates } from '../../lib/db';
+import { mistakeCards, MISTAKES } from '../../lib/cardDeck';
+import { getCardStates, getMistakeIds, getQuestions } from '../../lib/db';
 import { isLearned, SESSION, sortCards } from '../../lib/srs';
 import { FlashDeck } from '../../lib/types';
 import { enter, GUTTER, space, useTheme } from '../../theme';
@@ -18,7 +19,13 @@ import { enter, GUTTER, space, useTheme } from '../../theme';
 export default function Cards() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
-  const { data: states } = useFocusLoad(() => getCardStates(db));
+  const { data } = useFocusLoad(async () => {
+    const [cardStates, ids] = await Promise.all([getCardStates(db), getMistakeIds(db)]);
+    return { states: cardStates, mine: ids.length ? mistakeCards(await getQuestions(db, { ids })) : [] };
+  });
+  const states = data?.states;
+  const mine = data?.mine ?? [];
+  const mineSorted = states ? sortCards(mine, states) : undefined;
 
   const stats = (deck?: FlashDeck) => {
     const cards = flashcards.filter((c) => !deck || c.deck === deck);
@@ -64,6 +71,26 @@ export default function Cards() {
               'Know it twice in a row and it counts as learned. You’ll still see it now and then, so it sticks.',
             ]}
           />
+          <SectionHeader title="Your mistakes" body="Made for you from questions you got wrong. Get the question right in a quiz and its card goes away." />
+          {mine.length ? (
+            <View style={{ flexDirection: 'row' }}>
+              <DeckTile
+                id={MISTAKES}
+                title="Questions you missed"
+                wide
+                due={mineSorted?.review.length ?? 0}
+                fresh={mineSorted?.fresh.length ?? 0}
+                learned={states ? mine.filter((c) => isLearned(states.get(c.id))).length : 0}
+                total={mine.length}
+                color={colors.cta}
+                onPress={() => router.push({ pathname: '/flashcards', params: { deck: MISTAKES } })}
+              />
+            </View>
+          ) : (
+            <Txt variant="callout" tone="secondary">
+              Nothing here yet. Miss a question in any quiz and it turns up here as a card.
+            </Txt>
+          )}
           <SectionHeader title="Decks" body="Study one subject at a time." />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {DECKS.map((d, i) => {

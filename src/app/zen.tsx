@@ -19,6 +19,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NightScene, QUIET } from '../components/quiet/NightScene';
+import { QuietSoundButton } from '../components/Sound';
 import { LightStatusBar } from '../components/LightStatusBar';
 import { MascotSays } from '../components/Mascot';
 import { Button, IconButton, Pressy, Segmented, Txt } from '../components/ui';
@@ -210,7 +211,7 @@ export default function Zen() {
           <Txt variant="headline" color={MIST} center style={{ flex: 1 }}>
             Breathe
           </Txt>
-          <View style={{ width: 44 }} />
+          <QuietSoundButton color={MIST} />
         </View>
 
         <Pressable

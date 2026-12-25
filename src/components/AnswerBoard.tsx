@@ -12,6 +12,7 @@ import { formatAnswer } from '../lib/scoring';
 import { Question, UserResponse } from '../lib/types';
 import { inkOn, radius, space, useTheme } from '../theme';
 import { describeResponse } from './quiz/AnswerFeedback';
+import { showsParts, WrongHelp } from './quiz/WrongHelp';
 import { Button, Icon, IconButton, Pressy, Txt } from './ui';
 
 export interface BoardItem {
@@ -96,9 +97,10 @@ export function AnswerBoard({ items, bookmarks: initial, onScrollTo }: { items: 
             </Txt>
           </ScrollView>
         ) : null}
-        {!item.correct && item.response !== undefined && <Line ok={false} label={item.response === null ? 'You ran out of time' : 'Your answer'} text={item.response === null ? 'No answer' : describeResponse(q, item.response)} />}
+        {!item.correct && item.response !== undefined && !showsParts(q, item.response) && <Line ok={false} label={item.response === null ? 'You ran out of time' : 'Your answer'} text={item.response === null ? 'No answer' : describeResponse(q, item.response)} />}
         <Line ok label={item.correct ? 'You got it' : 'Right answer'} text={formatAnswer(q)} />
         <Txt variant="callout">{q.explanation}</Txt>
+        {!item.correct && <WrongHelp question={q} response={item.response} />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
           {nextMissed >= 0 && <Button size="md" full={false} title="Next missed" iconRight="arrowRight" onPress={() => go(nextMissed)} />}
           {topic && <Button size="md" full={false} kind="secondary" icon="book" title="Key points" onPress={() => router.push({ pathname: '/topic/[id]', params: { id: topic.id } })} />}

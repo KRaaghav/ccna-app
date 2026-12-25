@@ -14,6 +14,7 @@ import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { Login } from '../components/account/Login';
 import { AccountProvider, useAccount } from '../hooks/useAccount';
 import { SideNav } from '../components/SideNav';
+import { SoundKeeper } from '../components/Sound';
 import { DialogHost } from '../components/DialogHost';
 import { Button, Txt } from '../components/ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -168,6 +169,7 @@ function Shell() {
       </Stack>
       </View>
       </View>
+      <SoundKeeper />
       <IntroFirst />
       <DialogHost />
     </SQLiteProvider>

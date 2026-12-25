@@ -2,6 +2,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { GearId } from '../lib/locker';
+import type { QuietSound } from '../lib/soundtrack';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -16,6 +17,12 @@ export interface Settings {
   reminderMinute: number;
   haptics: boolean;
   eli15: boolean;
+  /** Quiet music while you study. */
+  music: boolean;
+  /** What plays in the Quiet car. null follows the music setting. */
+  quietSound: QuietSound | null;
+  /** Flashcards that work both ways show the answer first. */
+  cardsSwapped: boolean;
   onboarded: boolean;
   /** What Pip is wearing. */
   pipHat: GearId | null;
@@ -35,6 +42,9 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderMinute: 0,
   haptics: true,
   eli15: false,
+  music: true,
+  quietSound: null,
+  cardsSwapped: false,
   onboarded: false,
   pipHat: null,
   pipExtra: null,

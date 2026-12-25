@@ -50,10 +50,12 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - **Catch-up quiz:** a yellow band on Study. Home suggests it when five or more missed questions are due.
 - **Subnet trainer:** its own keypad, the address split into network and host bits (only when asked), and a picture of the block after each answer. VLSM answers show the range carved up to scale.
 - **Intro:** the map draws itself, you plug SSH into its port, then light your flame. The steps are stops on a line.
-- **Cards:** decks are stacks of cards, taller when more are due.
+- **Cards:** decks are stacks of cards, taller when more are due. The back of a card has the answer and one memory tip that adds something, never the answer again in other words.
+- **Wrong answers:** say what the choice you made really is before anything else. Longer answers are marked part by part. Never scold.
+- **Music:** original pieces only, no vocals, quiet enough to read over. Silent in exams. It never interrupts the person's own music, and Home always has the off button.
 - **Progress:** readiness as a train heading for the pass mark, and a study calendar in flame colors. The strength map has one bar per topic, and tapping a bar names it.
 - **Pip's locker:** gear is unlocked only by studying. Nothing can be bought. Five slots: hat, face, held, paint, place. Every locked item says exactly how to earn it.
-- **Quiet car:** always night, in light and dark mode. Things fade slowly, nothing counts down at you, sound starts off, and no button is urgent. With reduced motion on, the view stands still.
+- **Quiet car:** always night, in light and dark mode. Things fade slowly, nothing counts down at you, the sound choice is one tap away, and no button is urgent. With reduced motion on, the view stands still.
 - **Mock exams:** A to D are fixed sets, so scores can be compared. Easier exams never count toward readiness.
 - **Wide windows:** from 1000 px the tab bar becomes a transit line down the side. Reading columns stop at 760 px; Home and Study use two.
 - **Web dialogs:** `showAlert` draws the app's own dialog, never the browser's.

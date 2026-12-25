@@ -13,6 +13,8 @@ interface Made {
   right: string | string[];
   wrong: string[];
   why: string;
+  /** Why a wrong choice is wrong. `i` is its place in `wrong`. */
+  not: (choice: string, i: number) => string;
   difficulty?: 2 | 3;
 }
 interface Template {
@@ -45,6 +47,7 @@ const TEMPLATES: Template[] = [
         exhibit: `IPv4 Address. . . . . : ${host}\nSubnet Mask . . . . . : ${prefixToMask(p)}\nDefault Gateway . . . : (empty)`,
         right: host === gw ? add(gw, 1) : gw,
         wrong: [s.broadcast, add(s.broadcast, 2), add(s.network, -2)],
+        not: (x) => (x === s.broadcast ? `${x} is this subnet’s broadcast address, so no device can use it.` : `${x} is in a different subnet, so the PC can’t reach it directly.`),
         why: `${prefixToMask(p)} is a /${p}, so the PC’s subnet is ${s.network} to ${s.broadcast}. The gateway has to be a usable address in that range. The first and last addresses are the network and broadcast addresses.`,
       };
     },
@@ -61,6 +64,7 @@ const TEMPLATES: Template[] = [
         question: `${base}/24 is split in order with no gaps. LAN A needs ${hosts(a)} hosts, LAN B needs ${hosts(b)} and LAN C needs ${hosts(c)}. Each gets the smallest subnet that fits. Which subnet does LAN C get?`,
         right: `${third}/${c}`,
         wrong: [`${third}/${c - 1}`, `${add(base, 2 ** (32 - a))}/${c}`, `${add(third, 2 ** (32 - c))}/${c}`, `${third}/${c === 30 ? 28 : c + 1}`],
+        not: (x) => (x === `${third}/${c - 1}` ? `This starts in the right place, but a /${c - 1} is bigger than LAN C needs.` : x === `${add(base, 2 ** (32 - a))}/${c}` ? 'LAN B already uses that address.' : x.startsWith(`${third}/`) ? 'Check the size against the number of hosts LAN C needs.' : `This leaves a gap. The first free address is ${third}.`),
         why: `LAN A takes a /${a} (${2 ** (32 - a)} addresses) and LAN B a /${b} (${2 ** (32 - b)}), so the next free address is ${third}. LAN C fits in a /${c}, which has ${2 ** (32 - c) - 2} usable addresses.`,
       };
     },
@@ -87,6 +91,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Interface   IP address         Mask\n${rows.map((r) => `${pad(r.i, 12)}${pad(r.ip, 19)}${prefixToMask(r.p)}`).join('\n')}`,
         right: hit.i,
         wrong: rows.filter((r) => r !== hit).map((r) => r.i),
+        not: (x) => { const r = rows.find((q) => q.i === x)!; const n = subnetInfo(r.ip, r.p); return `${x} covers ${n.network} to ${n.broadcast}, and ${fresh} is outside that.`; },
         why: `${hit.i} is a /${hit.p}, which covers ${s.network} to ${s.broadcast}. ${fresh} is inside that range. Two interfaces on one router can’t share address space.`,
       };
     },
@@ -103,6 +108,7 @@ const TEMPLATES: Template[] = [
         question: `An interface with MAC address ${m} builds its link-local address with EUI-64. What is the address?`,
         right,
         wrong: [tidy(`${hex.slice(0, 6)}fffe${hex.slice(6)}`), tidy(`${flip}${hex.slice(2)}fffe`), tidy(`fffe${flip}${hex.slice(2)}`)],
+        not: (_, i) => ['This forgets to flip the seventh bit of the first byte.', 'FFFE goes in the middle of the MAC address, not at the end.', 'FFFE goes in the middle of the MAC address, not at the start.'][i],
         why: 'EUI-64 splits the MAC address in half, puts FFFE in the middle and flips the seventh bit of the first byte. Leading zeros in each group are dropped.',
       };
     },
@@ -124,6 +130,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Vlan    Mac Address       Type        Ports\n----    -----------       --------    -----\n${macs.map((m, k) => `${pad(vlan, 8)}${pad(m, 18)}DYNAMIC     ${ports[k]}`).join('\n')}`,
         right,
         wrong: [only, drop, flood, `It sends it out of every port, including ${ports[0]}`].filter((x) => x !== right),
+        not: (x) => (x === only ? (kind === 1 ? `The table puts ${dst} on ${ports[0]}, not ${ports[1]}.` : kind === 2 ? `${dst} isn’t in the table, so the switch has no single port to pick.` : 'A broadcast is for every device in the VLAN, not one.') : x === drop ? 'A switch drops a frame like this only when the destination is on the port it came in on.' : x === flood ? 'Flooding is for broadcasts and for addresses missing from the table. This address is in the table.' : 'A switch never sends a frame back out of the port it came in on.'),
         why: kind === 0 ? `The table lists ${dst} on ${ports[1]}, so the frame goes there and nowhere else.` : kind === 1 ? `${dst} is on ${ports[0]}, the same port the frame came in on. The device already heard it, so the switch filters the frame.` : kind === 2 ? `${dst} isn’t in the table. Unknown destinations are flooded to every other port in the VLAN.` : 'ffff.ffff.ffff is the broadcast address. Broadcasts go to every other port in the VLAN.',
         difficulty: 2,
       };
@@ -142,6 +149,7 @@ const TEMPLATES: Template[] = [
         question: `Which address is inside 2001:db8:${site}:${h(start)}::/${p}?`,
         right: at(start + step - 1),
         wrong: [at(start + step), at(start - 1), at(start * 16)],
+        not: (_, i) => [`This is one past the end. The prefix stops at ${h(start + step - 1)}.`, `This is just before the start, ${h(start)}.`, `The digits look alike, but ${h(start * 16)} is a much bigger number than ${h(start)}.`][i],
         why: `A /${p} leaves ${64 - p} bits for subnets, so it covers ${step} /64 networks: ${h(start)} to ${h(start + step - 1)} in the fourth group. Count in hexadecimal.`,
       };
     },
@@ -160,6 +168,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Switch   Priority   MAC address\n${rows.map((r) => `${pad(r.name, 9)}${pad(r.p, 11)}${r.m}`).join('\n')}`,
         right: win.name,
         wrong: rows.filter((r) => r !== win).map((r) => r.name),
+        not: (x) => { const r = rows.find((q) => q.name === x)!; return fail && r === rank[0] ? 'This is the switch that lost power.' : r.p > win.p ? `Its priority, ${r.p}, is higher than ${win.name}’s ${win.p}. The lowest wins.` : `It ties with ${win.name} on priority, but its MAC address is higher.`; },
         why: `The lowest priority wins, and a tie goes to the lowest MAC address. The order here is ${rank.map((r) => r.name).join(', ')}.${fail ? ` ${rank[0].name} was the root, so ${win.name} is next.` : ''}`,
       };
     },
@@ -182,6 +191,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Port    Links on the way to the root\n${paths.map((p) => `${pad(p.port, 8)}${p.hops.join(' > ')}`).join('\n')}`,
         right: `${best[0].port}, cost ${best[0].cost}`,
         wrong: best.slice(1).map((p) => `${p.port}, cost ${p.cost}`),
+        not: (_, i) => `${best[i + 1].port} adds up to ${best[i + 1].cost}, which is more than ${best[0].cost}.`,
         why: `The root port has the lowest total cost, not the fewest hops. The costs are 19 for 100 Mbps, 4 for 1 Gbps and 2 for 10 Gbps, so ${best[0].port} adds up to ${best[0].cost}.`,
       };
     },
@@ -199,6 +209,7 @@ const TEMPLATES: Template[] = [
         exhibit: `SW1: switchport trunk allowed vlan ${a.join(',')}\nSW2: switchport trunk allowed vlan ${b.join(',')}`,
         right: both.join(', '),
         wrong: [a.join(', '), b.join(', '), sort(uniq([...a, ...b])).join(', ')],
+        not: (_, i) => ['This is SW1’s list. SW2 doesn’t allow all of these.', 'This is SW2’s list. SW1 doesn’t allow all of these.', 'This joins the two lists. A VLAN has to be on both of them.'][i],
         why: `A VLAN has to be allowed at both ends. Only ${both.join(' and ')} are on both lists.`,
         difficulty: 2,
       };
@@ -218,6 +229,7 @@ const TEMPLATES: Template[] = [
         exhibit: `S*    0.0.0.0/0 [1/0] via ${def}\n${rows.map((r) => `O     ${r.n}/${r.p} [110/${randInt(2, 40, rng)}] via ${r.via}`).join('\n')}`,
         right: match[0].via,
         wrong: uniq([rows.find((r) => r.p === 27)!.via, match[1].via, def, rows.find((r) => r.p === 24 && r.n === near[0].network)!.via]).filter((x) => x !== match[0].via),
+        not: (x) => { const r = rows.find((q) => q.via === x); return !r ? 'This is the default route. It’s only used when nothing else matches.' : inside(dst, r.n, r.p) ? `${r.n}/${r.p} does match, but ${match[0].n}/${match[0].p} is more specific.` : `${r.n}/${r.p} doesn’t include ${dst}.`; },
         why: `${dst} matches ${match.map((r) => `${r.n}/${r.p}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}. The longest prefix wins, so the packet goes to ${match[0].via}. The default route is used only when nothing else matches.`,
       };
     },
@@ -237,6 +249,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Source    Distance   Metric\n${all.map((r) => `${pad(r.k, 10)}${pad(r.d, 11)}${r.m}`).join('\n')}`,
         right: say(win),
         wrong: all.filter((r) => r !== win).map(say),
+        not: (x) => { const r = all.find((q) => say(q) === x)!; return r.d < win.d ? 'This is the route that disappeared.' : `Its distance is ${r.d}, and ${win.k}’s is ${win.d}. The lowest wins, whatever the metric is.`; },
         why: `For the same prefix, the lowest administrative distance wins. The order is ${rank.map((r) => `${r.k} (${r.d})`).join(', ')}. Metrics are only compared inside one protocol.`,
         difficulty: second ? 3 : 2,
       };
@@ -260,6 +273,7 @@ const TEMPLATES: Template[] = [
         exhibit: `${ways.map((w) => `${pad(w.t, 18)}${w.l.join(', ')}`).join('\n')}\n${pad('R4 LAN port', 18)}${lan}`,
         right: String(best[0].c),
         wrong: uniq([best[0].c - COST[lan], best[1].c, best[2].c, best[0].c + 1]).map(String).filter((x) => x !== String(best[0].c)),
+        not: (x) => { const w = best.slice(1).find((q) => String(q.c) === x); return x === String(best[0].c - COST[lan]) ? 'This leaves out R4’s LAN port. The last port counts too.' : w ? `This is the cost of going ${w.t}, which isn’t the cheapest way.` : 'Close, but add the ports again.'; },
         why: `Cost is 100,000 divided by the speed in Mbps: 1000 for 100 Mbps, 100 for 1 Gbps and 10 for 10 Gbps. The best way is ${best[0].t}. Add every outgoing port, including R4’s LAN port, to get ${best[0].c}.`,
       };
     },
@@ -278,6 +292,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Router   Priority   Router ID\n${rows.map((r) => `${pad(r.n, 9)}${pad(r.p, 11)}${[r.id, r.id, r.id, r.id].join('.')}`).join('\n')}`,
         right: win.n,
         wrong: rows.filter((r) => r !== win).map((r) => r.n),
+        not: (x) => { const r = rows.find((q) => q.n === x)!; return r.p === 0 ? 'Its priority is 0, so it can never be chosen.' : bdr && r === rank[0] ? 'It becomes the DR, not the BDR.' : r.p < win.p ? `Its priority, ${r.p}, is lower than ${win.n}’s ${win.p}.` : `It ties with ${win.n} on priority, but its router ID is lower.`; },
         why: `The highest priority wins, then the highest router ID. Priority 0 can never be chosen. The order is ${rank.map((r) => r.n).join(', ')}.`,
       };
     },
@@ -300,6 +315,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Interface            IP address       Status\n${rows.map((r) => `${pad(r.n, 21)}${pad(r.ip, 17)}${r.up ? 'up' : 'administratively down'}`).join('\n')}`,
         right: win.ip,
         wrong: rows.filter((r) => r !== win).map((r) => r.ip),
+        not: (x) => { const r = rows.find((q) => q.ip === x)!; return !r.up ? 'That interface is turned off, so OSPF ignores it.' : loops && !r.n.startsWith('Loop') ? 'This is on a physical interface. Those only count when no loopback is up.' : `${win.ip} is a higher address.`; },
         why: loops ? 'Without a router-id command, OSPF takes the highest address on a loopback that is up. Physical interfaces only count when no loopback is up.' : 'Both loopbacks are down, so OSPF falls back to the highest address on a physical interface that is up.',
       };
     },
@@ -318,6 +334,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Interface   IP address\n${rows.map((r) => `${pad(r.i, 12)}${r.ip}`).join('\n')}`,
         right: on.map((r) => r.i),
         wrong: rows.filter((r) => !on.includes(r)).map((r) => r.i),
+        not: (x) => `${x} is ${rows.find((q) => q.i === x)!.ip}, which is outside ${start} to ${subnetInfo(start, p).broadcast}.`,
         why: `The wildcard ${wildcardFromPrefix(p)} matches ${start} to ${subnetInfo(start, p).broadcast}. OSPF runs on every interface whose address is in that range.`,
       };
     },
@@ -337,6 +354,7 @@ const TEMPLATES: Template[] = [
         exhibit: `R1\n standby 1 priority ${hi}\n${pre1 ? ' standby 1 preempt\n' : ''}${track ? ' standby 1 track Gi0/1 decrement 10\n' : ''}R2\n standby 1 priority ${lo}${pre2 ? '\n standby 1 preempt' : ''}`,
         right: opts[kind],
         wrong: opts.filter((_, k) => k !== kind),
+        not: (x) => (x.slice(0, 2) === opts[kind].slice(0, 2) ? `Right router, wrong reason. ${['R2 does have preempt.', 'R2’s priority is still lower than R1’s.', 'R1 does have preempt.', 'R1’s priority is now the lower one.'][kind]}` : ['R1 has preempt and the higher priority, so it takes over again.', 'R1 has the higher priority, but without preempt it has to wait.', 'Tracking dropped R1 below R2, and R2 has preempt.', 'R2 has no preempt, so it can’t take over while R1 still answers.'][kind]),
         why: ['R1 returns with the higher priority, and preempt lets it take the active role back.', 'A higher priority isn’t enough. Without preempt, R1 waits until R2 fails.', `Tracking lowers R1 from ${hi} to ${hi - 10}, which is below R2’s ${lo}. R2 has preempt, so it takes over.`, `R1 drops to ${hi - 10}, below R2’s ${lo}, but R2 has no preempt, so it doesn’t take over while R1 is still answering.`][kind],
       };
     },
@@ -352,6 +370,7 @@ const TEMPLATES: Template[] = [
         exhibit: `ip dhcp excluded-address ${n}.1 ${n}.${a}\nip dhcp excluded-address ${n}.${a + 1} ${n}.${b}\nip dhcp excluded-address ${n}.200 ${n}.254\n!\nip dhcp pool LAN\n network ${n}.0 255.255.255.0\n default-router ${n}.1`,
         right: `${n}.${b + 1}`,
         wrong: [`${n}.${a + 1}`, `${n}.2`, `${n}.${b}`],
+        not: (_, i) => ['The second line starts here, so this address is held back too.', 'The first line holds this one back.', 'This is the last address the second line holds back.'][i],
         why: `The first two lines together hold back .1 to .${b}. IOS hands out the lowest free address, so the first client gets .${b + 1}.`,
         difficulty: 2,
       };
@@ -368,6 +387,7 @@ const TEMPLATES: Template[] = [
         question: `A router has "logging trap ${i < 4 ? NAMES[level] : level}". Which message reaches the syslog server?`,
         right: MSG[ok],
         wrong: MSG.slice(level + 1),
+        not: (x) => { const n = Number(/-(\d)-/.exec(x)![1]); return `This is level ${n}, which is less serious than level ${level}, so it isn’t sent.`; },
         why: `${NAMES[level][0].toUpperCase()}${NAMES[level].slice(1)} is level ${level}. The router sends that level and everything more serious, which means lower numbers. The digit in each message is its level.`,
       };
     },
@@ -386,6 +406,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Pro  Inside global          Inside local           Outside global\n${rows.map((r) => `tcp  ${pad(`${pub}:${r.g}`, 23)}${pad(`${r.h}:${r.l}`, 23)}${web}:443`).join('\n')}`,
         right: t.h,
         wrong: hosts.filter((h) => h !== t.h),
+        not: (x) => { const r = rows.find((q) => q.h === x)!; return r.l === t.g ? `Its own port is ${r.l}, but the router changed it to ${r.g}. Replies are matched on the inside global column.` : `This host’s inside global port is ${r.g}, not ${t.g}.`; },
         why: `Everyone shares ${pub}, so the port tells them apart. Port ${t.g} in the inside global column belongs to ${t.h}.`,
         difficulty: 2,
       };
@@ -415,6 +436,7 @@ const TEMPLATES: Template[] = [
         exhibit: `ip access-list extended USERS-IN\n${lines.map((l) => ` ${l.s} ${l.a} ${l.t}`).join('\n')}`,
         right,
         wrong: shuffle([...lines.map(say), hidden].filter((x) => x !== right), rng).slice(0, 3),
+        not: (x) => { const l = lines.find((q) => say(q) === x); return !l ? 'A line higher up already matches, so the check never gets to the end.' : l.m ? `Line ${l.s} would match, but line ${hit!.s} comes first.` : `Line ${l.s} doesn’t match this source, port and protocol.`; },
         why: hit ? `Lines are checked from the top, and the first match decides. Line ${hit.s} is the first to match this source and port, so nothing below it is read.` : 'No line matches this source, protocol and port. Every access list ends with a hidden line that denies everything.',
       };
     },
@@ -429,6 +451,7 @@ const TEMPLATES: Template[] = [
         question: `Which line permits exactly the addresses ${s.network} to ${s.broadcast}?`,
         right: `access-list 15 permit ${s.network} ${w(p)}`,
         wrong: [`access-list 15 permit ${s.network} ${w(p + 1)}`, `access-list 15 permit ${s.network} ${w(p - 1)}`, `access-list 15 permit ${s.network} ${prefixToMask(p)}`],
+        not: (_, i) => ['This covers only half of the range.', 'This covers twice as many addresses as you were asked for.', 'This is a subnet mask. Access lists use a wildcard mask.'][i],
         why: `The range has ${2 ** (32 - p)} addresses, which is a /${p}. Its mask is ${prefixToMask(p)}, and the wildcard is that mask subtracted from 255.255.255.255: ${w(p)}.`,
       };
     },
@@ -446,6 +469,7 @@ const TEMPLATES: Template[] = [
         exhibit: `{\n  "hostname": "SW${randInt(1, 40, rng)}",\n  "interfaces": [\n${ifs.map((x) => `    {"name": "${x.name}", "vlans": [${x.vlans.join(', ')}]}`).join(',\n')}\n  ]\n}`,
         right: String(right),
         wrong: uniq(near).filter((x) => x !== right).slice(0, 3).map(String),
+        not: (x) => { const f = ifs.findIndex((q) => q.vlans.includes(Number(x))); return `This is item ${ifs[f].vlans.indexOf(Number(x))} in ${ifs[f].name}’s list. ${f === a ? 'Lists count from 0, not 1.' : `Item ${a} in "interfaces" is ${ifs[a].name}.`}`; },
         why: `Lists count from 0. Item ${a} in "interfaces" is ${ifs[a].name}, and item ${b} in its "vlans" list is ${right}.`,
         difficulty: 2,
       };
@@ -466,6 +490,7 @@ const TEMPLATES: Template[] = [
         exhibit: `devices = [\n${rows.map((r) => `  {"name": "${r.n}", "up": ${r.up ? 'True' : 'False'}, "ports": ${r.v}}`).join(',\n')}\n]\ntotal = 0\nfor d in devices:\n    if d["up"]:\n        total = total + ${count ? '1' : 'd["ports"]'}\nprint(total)`,
         right: String(right),
         wrong,
+        not: (x) => (Number(x) === sum(rows) ? 'This counts every device, even the ones that are down.' : Number(x) === sum(rows.filter((r) => !r.up)) ? 'This counts the devices where "up" is False.' : 'Go through the list again, one device at a time, and add only when "up" is True.'),
         why: `The loop looks at each device and only adds when "up" is True. That is ${on.map((r) => r.n).join(', ')}, so it prints ${right}.`,
       };
     },
@@ -483,6 +508,7 @@ const TEMPLATES: Template[] = [
         question: `A PC has the address ${me}/${p}. Which destination can it reach without using its default gateway?`,
         right: near,
         wrong: [add(s.broadcast, randInt(2, 9, rng)), add(s.network, -randInt(2, 9, rng)), add(s.broadcast, size + 3)],
+        not: (x) => `${x} is outside ${s.network} to ${s.broadcast}, so the PC has to use its gateway.`,
         why: `The PC’s subnet is ${s.network} to ${s.broadcast}. ${near} is inside it, so the PC sends straight to that device. Everything else goes to the gateway.`,
         difficulty: 2,
       };
@@ -504,6 +530,7 @@ const TEMPLATES: Template[] = [
         question: `${s.network}/${base} is divided into /${p} subnets. What is the network address of the ${nth} subnet, counting from the first?`,
         right,
         wrong: [add(s.network, k * size), add(right, size / 2), add(s.network, (k - 2) * size)],
+        not: (_, i) => ['This is one subnet too far. The first subnet starts at the beginning, not one step in.', 'This is halfway through a subnet, not at the start of one.', 'This is one subnet too early.'][i],
         why: `A /${p} has ${size} addresses. The first subnet starts at ${s.network}, so the ${nth} starts ${k - 1} x ${size} addresses later, at ${right}.`,
       };
     },
@@ -527,6 +554,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Interface      IP-Address       Status                  Protocol\n${order.map((k, n) => `${pad(names[n], 15)}${pad(`10.${randInt(1, 200, rng)}.${n}.1`, 17)}${pad(k.s, 24)}${k.p}`).join('\n')}`,
         right: want.a,
         wrong: KINDS.filter((k) => k !== want).map((k) => k.a),
+        not: (x) => { const k = KINDS.find((q) => q.a === x)!; return `That would show as ${k.s}/${k.p}. Here it’s ${want.s}/${want.p}.`; },
         why: want.w,
         difficulty: 2,
       };
@@ -544,6 +572,7 @@ const TEMPLATES: Template[] = [
         question: `A PoE switch can supply ${budget} W in total. It already powers ${phones} phones at 7 W each and ${cams} cameras at 15 W each. How many access points that need 30 W can you add?`,
         right: String(right),
         wrong: [right + 1, right - 1, Math.floor(budget / 30)].map(String),
+        not: (x) => (Number(x) === right + 1 ? `${right + 1} access points need ${(right + 1) * 30} W, and only ${left} W is left.` : Number(x) === right - 1 ? 'There’s enough power left for one more.' : 'This forgets the power the phones and cameras already use.'),
         why: `The phones use ${phones * 7} W and the cameras ${cams * 15} W, which leaves ${left} W. Divide by 30 W and round down to get ${right}.`,
         difficulty: 2,
       };
@@ -562,6 +591,7 @@ const TEMPLATES: Template[] = [
         question: `What is the shortest correct form of 2001:0db8:${a}:00${mid}:0000:0000:0000:000${small}?`,
         right,
         wrong: [`2001:db8:${a}:${mid[0]}::${small}`, `2001:db8:${a}:${mid}:${small}`, `2001:db8::${mid}::${small}`],
+        not: (_, i) => [`This drops the zero at the end of ${mid}, which changes the number.`, 'This has only five groups. It needs a double colon to stand for the missing zeros.', 'A double colon can be used only once in an address.'][i],
         why: `Leading zeros in a group can go, but zeros at the end can’t, so 00${mid} becomes ${mid}. The three groups of zeros become one double colon.`,
         difficulty: 2,
       };
@@ -588,6 +618,7 @@ const TEMPLATES: Template[] = [
         exhibit: `SW1\n interface range Gi0/1 - 2\n  channel-group ${g} mode ${a}\nSW2\n interface range Gi0/1 - 2\n  channel-group ${g} mode ${b}`,
         right: ANS[k],
         wrong: ANS.filter((_, n) => n !== k),
+        not: (x) => ['LACP needs active or passive at both ends, and at least one active.', 'PAgP needs desirable or auto at both ends, and at least one desirable.', 'This needs "on" at both ends.', 'These two modes do work together.'][ANS.indexOf(x)],
         why,
         difficulty: 2,
       };
@@ -609,6 +640,7 @@ const TEMPLATES: Template[] = [
         exhibit: `VLAN Name             Status    Ports\n${[...vl].sort((a, b) => a - b).map((x) => `${pad(x, 5)}${pad(`VLAN00${x}`, 17)}active    ${pc.filter((c) => c.v === x).map((c) => c.p).join(', ')}`).join('\n')}\n\n${pc.map((c) => `${c.n} is on ${c.p}`).join('\n')}`,
         right,
         wrong: shuffle(others, rng).slice(0, 3),
+        not: (x) => { const [f, g] = x.split(' and ').map((n) => pc.find((c) => c.n === n)!); return `${f.n} is in VLAN ${f.v} and ${g.n} is in VLAN ${g.v}.`; },
         why: `${same[0].p} and ${same[1].p} are both in VLAN ${vl[0]}. The others are in different VLANs, and frames never cross between VLANs without a router, even if the addresses match.`,
         difficulty: 2,
       };
@@ -623,6 +655,7 @@ const TEMPLATES: Template[] = [
         question: `"show spanning-tree vlan ${vlan}" gives a bridge priority of ${set + vlan}. Which command was entered on the switch?`,
         right: `spanning-tree vlan ${vlan} priority ${set}`,
         wrong: [`spanning-tree vlan ${vlan} priority ${set + vlan}`, `spanning-tree vlan ${vlan} priority ${set + 4096}`, `spanning-tree vlan ${vlan} priority ${set === 4096 ? 0 : set - 4096}`],
+        not: (x, i) => (i === 0 ? 'This is the number the switch shows. It adds the VLAN number itself.' : `This would show as ${Number(x.split(' ').pop()) + vlan}.`),
         why: `The switch adds the VLAN number to the priority you set. ${set + vlan} minus ${vlan} is ${set}, which is a multiple of 4096 as it has to be.`,
       };
     },
@@ -641,6 +674,7 @@ const TEMPLATES: Template[] = [
         exhibit: via.map((v) => `ip route ${s.network} 255.255.255.0 ${v.ip}${v.d === 1 ? '' : ` ${v.d}`}`).join('\n'),
         right: `To ${win.ip} only`,
         wrong: [...via.filter((v) => v !== win).map((v) => `To ${v.ip} only`), 'To all three in turn'],
+        not: (x) => { const r = via.find((v) => x === `To ${v.ip} only`); return !r ? 'Routes share traffic only when their distances are equal. These are all different.' : r.d < win.d ? 'This is the link that went down.' : `Its distance is ${r.d}, and ${win.ip}’s is ${win.d}. The lowest wins.`; },
         why: `The number at the end is the administrative distance, and it is 1 when nothing is written. The lowest wins, so the order is ${rank.map((r) => `${r.ip} (${r.d})`).join(', ')}.`,
         difficulty: fail ? 3 : 2,
       };
@@ -659,6 +693,7 @@ const TEMPLATES: Template[] = [
         question: `Which single route covers 10.${o}.${start}.0/24 through 10.${o}.${start + n - 1}.0/24 and nothing else?`,
         right,
         wrong: [`10.${o}.${start}.0/${p + 1}`, `10.${o}.${start - (start % (n * 2))}.0/${p - 1}`, `10.${o}.0.0/16`],
+        not: (_, i) => ['This covers only half of the networks.', 'This covers twice as many networks as you were asked for.', `This covers everything that starts with 10.${o}.`][i],
         why: `There are ${n} networks, and ${n} is 2 to the power of ${bits}, so the prefix is ${bits} bits shorter than /24. A shorter prefix would include networks you weren’t asked for.`,
       };
     },
@@ -683,6 +718,7 @@ const TEMPLATES: Template[] = [
         exhibit: `${show('R1', randInt(1, 40, rng), a)}\n${show('R2', randInt(41, 100, rng), b)}`,
         right: ANS[kind],
         wrong: shuffle(ANS.filter((_, k) => k !== kind), rng).slice(0, 3),
+        not: (x) => (x === ANS[3] ? 'The router IDs are different, as they should be.' : 'Find that value for R1 and for R2. It’s the same on both.'),
         why: `${WHY[kind]} Compare the two outputs line by line, and only that value is wrong.`,
       };
     },
@@ -696,6 +732,7 @@ const TEMPLATES: Template[] = [
         question: `A packet is marked AF${c}${d}. What is that DSCP value as a decimal number?`,
         right: String(v),
         wrong: [c * 10 + d, 8 * d + 2 * c === v ? v + 4 : 8 * d + 2 * c, 8 * c + d].map(String).filter((x) => x !== String(v)).concat(String(v + 8)),
+        not: (x) => (Number(x) === c * 10 + d ? 'This reads the two digits as one number.' : Number(x) === 8 * c + d ? 'The drop number has to be multiplied by 2 as well.' : 'Check the sum: the class times 8, plus the drop number times 2.'),
         why: `Multiply the class by 8 and the drop number by 2, then add them: ${c} x 8 + ${d} x 2 = ${v}.`,
       };
     },
@@ -713,6 +750,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Server          Stratum   Reach\n${rows.map((x) => `${pad(x.ip, 16)}${pad(x.s, 10)}${x.r ? '377' : '0'}`).join('\n')}`,
         right: String(live[0].s + 1),
         wrong: uniq([live[0].s, rows[dead].s + 1, live[1].s + 1, live[0].s + 2]).filter((x) => x !== live[0].s + 1).map(String),
+        not: (x) => (Number(x) === live[0].s ? 'This is the best server’s own stratum. R1 is one step further away.' : Number(x) === rows[dead].s + 1 ? `This uses ${rows[dead].ip}, which never answered.` : Number(x) === live[1].s + 1 ? 'This uses a server that is further from the source than the best one.' : 'R1 adds one to the server’s stratum, not two.'),
         why: `A reach of 0 means the server never answered. The best one that does is ${live[0].ip} at stratum ${live[0].s}, and R1 is one step further from the source, so it is stratum ${live[0].s + 1}.`,
       };
     },
@@ -736,12 +774,16 @@ const TEMPLATES: Template[] = [
         exhibit: `Port Security              : Enabled\nPort Status                : Secure-up\nViolation Mode             : ${mode}\nMaximum MAC Addresses      : ${max}\nTotal MAC Addresses        : ${now}\nLast Source Address:Vlan   : ${mac(rng)}:${randInt(1, 9, rng) * 10}\nSecurity Violation Count   : 0`,
         right,
         wrong: Object.values(ANS).filter((x) => x !== right),
+        not: (x) => { const m = (['Shutdown', 'Restrict', 'Protect'] as const).find((k) => ANS[k] === x); return !full ? `Nothing is blocked until the port goes over its limit of ${max}.` : m ? `That’s what ${m} mode does. This port uses ${mode}.` : `The port is full. It already has ${now} of ${max} addresses.`; },
         why: full ? `The port already has ${now} of ${max} allowed addresses, so one more is a violation. ${mode} mode ${mode === 'Shutdown' ? 'turns the port off' : mode === 'Restrict' ? 'drops the extra frames and raises the counter' : 'drops the extra frames silently'}.` : `The port allows ${max} address${max === 1 ? '' : 'es'} and has learned ${now || 'none'}, so there is room for one more.`,
         difficulty: 2,
       };
     },
   },
 ];
+
+/** For each question, what's wrong with each wrong choice. */
+export const CHOICE_NOTES: Record<string, Record<string, string>> = {};
 
 function build(t: Template): Question[] {
   const out: Question[] = [];
@@ -758,6 +800,7 @@ function build(t: Template): Question[] {
       const text = `${m.question}|${m.exhibit ?? ''}`;
       if (right.length + wrong.length < 4 || seen.has(text)) continue;
       seen.add(text);
+      CHOICE_NOTES[`g-${t.id}-${k + 1}`] = Object.fromEntries(wrong.map((w) => [w, m.not(w, m.wrong.indexOf(w))]));
       out.push({
         id: `g-${t.id}-${k + 1}`,
         topic: t.topic,

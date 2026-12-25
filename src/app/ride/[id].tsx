@@ -11,6 +11,7 @@ import { Lost } from '../../components/Lost';
 import { Confetti } from '../../components/Confetti';
 import { LightStatusBar } from '../../components/LightStatusBar';
 import { Mascot } from '../../components/Mascot';
+import { WrongHelp } from '../../components/quiz/WrongHelp';
 import { QuestionView } from '../../components/quiz/QuestionView';
 import { Button, IconButton, SkeletonScreen, Txt } from '../../components/ui';
 import { topicById } from '../../data/blueprint';
@@ -191,8 +192,9 @@ export default function Ride() {
           <Animated.View key={at} entering={SlideInRight.duration(260)} style={{ gap: space.md }}>
             <QuestionView question={step.question} response={response} onChange={setResponse} revealed={revealed} />
             {revealed && (
-              <Animated.View entering={FadeInUp} style={{ borderLeftWidth: 9, borderLeftColor: color, paddingLeft: space.md }}>
+              <Animated.View entering={FadeInUp} style={{ borderLeftWidth: 9, borderLeftColor: color, paddingLeft: space.md, gap: space.sm }}>
                 <Txt variant="body">{step.question.explanation}</Txt>
+                {!ok && <WrongHelp question={step.question} response={response} />}
               </Animated.View>
             )}
           </Animated.View>

@@ -11,9 +11,10 @@ import { LightStatusBar } from '../components/LightStatusBar';
 import { Mascot } from '../components/Mascot';
 import { NightScene, QUIET } from '../components/quiet/NightScene';
 import { Icon, IconButton, IconName, Pressy, Txt } from '../components/ui';
-import { Ambient, playAmbient, stopAmbient } from '../lib/ambient';
 import { addQuiet } from '../lib/db';
 import { goBack } from '../lib/nav';
+import { quietChoice, QuietSound } from '../lib/soundtrack';
+import { useSettings } from '../hooks/useSettings';
 import { radius, space } from '../theme';
 
 const WELCOME = ['Find a seat.', 'Nothing is due in here.'];
@@ -27,8 +28,9 @@ const WINDOW_LINES = [
   'Rest is part of remembering.',
   'Breathe out a little longer than you breathe in.',
 ];
-const SOUNDS: { value: Ambient | null; label: string }[] = [
-  { value: null, label: 'Off' },
+const SOUNDS: { value: QuietSound; label: string }[] = [
+  { value: 'off', label: 'Off' },
+  { value: 'music', label: 'Music' },
   { value: 'rain', label: 'Rain' },
   { value: 'train', label: 'Train' },
 ];
@@ -41,7 +43,8 @@ export default function QuietCar() {
   const [step, setStep] = useState(0);
   const [watching, setWatching] = useState(false);
   const [line, setLine] = useState(0);
-  const [sound, setSound] = useState<Ambient | null>(null);
+  const { settings, update } = useSettings();
+  const sound = quietChoice(settings);
   const since = useRef(0);
 
   useEffect(() => {
@@ -49,7 +52,6 @@ export default function QuietCar() {
     const t = setTimeout(() => setStep((s) => s + 1), step === 0 ? 2600 : 3000);
     return () => clearTimeout(t);
   }, [step]);
-  useEffect(() => stopAmbient, []);
   useEffect(() => {
     if (!watching) return;
     const t = setInterval(() => setLine((n) => (n + 1) % WINDOW_LINES.length), 12000);
@@ -63,11 +65,6 @@ export default function QuietCar() {
   }, [reduce, sway]);
   const rock = useAnimatedStyle(() => ({ transform: [{ translateY: sway.get() * 2.5 }, { rotate: `${(sway.get() - 0.5) * 1.6}deg` }] }));
 
-  const pickSound = (s: Ambient | null) => {
-    setSound(s);
-    if (s) playAmbient(s);
-    else stopAmbient();
-  };
   const watch = () => {
     since.current = Date.now();
     setLine(0);
@@ -134,11 +131,11 @@ export default function QuietCar() {
                   return (
                     <Pressy
                       key={s.label}
-                      onPress={() => pickSound(s.value)}
+                      onPress={() => update({ quietSound: s.value })}
                       accessibilityRole="radio"
                       accessibilityState={{ selected: on, checked: on }}
                       accessibilityLabel={`Sound: ${s.label}`}
-                      style={{ minWidth: 68, alignItems: 'center', borderRadius: radius.md, paddingHorizontal: space.sm, backgroundColor: on ? QUIET.warm : QUIET.wall }}
+                      style={{ minWidth: width < 350 ? 0 : 62, alignItems: 'center', borderRadius: radius.md, paddingHorizontal: width < 350 ? space.xs : space.sm, backgroundColor: on ? QUIET.warm : QUIET.wall }}
                     >
                       <Txt variant="subhead" weight="700" color={on ? '#2A1C10' : QUIET.mist}>
                         {s.label}

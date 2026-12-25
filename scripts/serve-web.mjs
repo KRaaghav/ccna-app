@@ -10,7 +10,7 @@ if (!existsSync(join(root, 'index.html'))) {
   console.error('No web build found. Run: npm run web:build');
   process.exit(1);
 }
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.wav': 'audio/wav' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.wav': 'audio/wav', '.m4a': 'audio/mp4' };
 createServer((req, res) => {
   try {
     const path = normalize(decodeURIComponent(req.url.split('?')[0]));

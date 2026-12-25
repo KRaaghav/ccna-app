@@ -15,11 +15,11 @@ No ads and no paywall.
 |---|---|
 | **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 1,148 original questions in total: 778 written one by one, and 370 scenarios (subnets, routing tables, spanning tree, access lists) whose answers are worked out by tested code. |
 | **Accounts** | Log in with a name and an optional password. Each account has its own progress and settings, so people can share a device. Everything stays on the device: there’s no server and no email. You can also carry on without an account. |
-| **Quiet car** | A calm place of its own: a night train window, breathing with the moon, Lantern Sky, or just looking out. Optional rain and train sounds, off by default. |
+| **Quiet car** | A calm place of its own: a night train window, breathing with the moon, Lantern Sky, or just looking out. Night music, rain or train sounds, or nothing. |
 | **Pip’s locker** | 32 things to earn by studying: hats, face and held items, paint colors, and places for Pip to stand. |
 | **Practice** | Mock exams A, B, C and D, each at three levels (easier than, like, or harder than the CCNA), plus a random mix. Each is 100 questions in 120 minutes, weighted like the real exam. Also Catch-up quiz, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
 | **Subnet trainer** | Random IPv4 problems (network, broadcast, first/last host, host count, mask, wildcard), plus VLSM and IPv6 drills (shortening, expanding, EUI-64). Three difficulty levels, an address keypad, a view of the network and host bits, a timer, best times, and a step-by-step worked solution when you miss. |
-| **Flashcards** | SM-2 spaced repetition. Decks: ports, OSI/TCP-IP, show commands, acronyms, administrative distance and key terms. Swipe right if you know it, left if you're still learning. |
+| **Flashcards** | SM-2 spaced repetition. 308 cards in 15 decks, each with a memory tip on the back, plus a deck made from questions you got wrong. Ports, acronyms and commands can be studied from either side. Swipe right if you know it, left if you're still learning. |
 | **Progress** | A strength map of all 36 topics, mastery per section, an accuracy chart, a readiness score, stats and badges. |
 | **Habits** | Daily goal, XP and levels, streaks with streak freezes, badges, a study plan built from your exam date, a Pomodoro timer and a daily reminder. |
 | **Command line sandbox** | A router and a switch with labelled buttons for Enter, Tab, `?` and the arrow keys, short forms and `show` commands. |
@@ -30,6 +30,8 @@ No ads and no paywall.
 | **Search** | One box for every topic, command, port, flashcard and lab. |
 | **Pick up where you left off** | Quizzes and exams are saved after every answer, clock included, so closing the app never loses one. |
 | **Answer review** | After a quiz, a board shows every question. Tap one to see your answer, the right answer and why. |
+| **Help with mistakes** | A wrong answer explains what your choice really means, goes through longer answers part by part, and gives the point from the notes that’s worth remembering. |
+| **Music** | Two calm pieces written for the app: one for studying and one for the Quiet car. They play along with your own music, stay silent during exams, and turn off with one tap. |
 | **AI tutor** | "Explain this" on every question, a CCNA-only chat with an "explain like I'm 15" option, AI-generated questions for weak topics, and a lab coach that gives hints. Limited to about 20 requests per day. |
 | **Your data** | Export and import a backup file, and import your own question files. |
 

@@ -10,40 +10,44 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import { Confetti } from '../components/Confetti';
 import { DECK_ICONS } from '../components/DeckStack';
 import { Mascot } from '../components/Mascot';
-import { Button, EmptyState, Icon, Pressy, ProgressBar, Screen, SkeletonScreen, Txt } from '../components/ui';
+import { Button, EmptyState, Icon, IconName, Pressy, ProgressBar, Screen, SkeletonScreen, Txt } from '../components/ui';
 import { useKeys } from '../hooks/useKeys';
+import { useSettings } from '../hooks/useSettings';
 import { DECKS } from '../data/decks';
 import flashcards from '../data/flashcards.json';
-import { getCardStates, saveCardState, undoCardReview } from '../lib/db';
+import { canSwap, DeckId, firstSentences, MISTAKES, mistakeCards, sides, StudyCard, withTip } from '../lib/cardDeck';
+import { getCardStates, getMistakeIds, getQuestions, saveCardState, undoCardReview } from '../lib/db';
 import { XP } from '../lib/scoring';
 import { intervalLabel, newCardState, pickSession, QUALITY, review, SESSION } from '../lib/srs';
-import { CardState, Flashcard, FlashDeck } from '../lib/types';
+import { CardState, Flashcard, TOPICS } from '../lib/types';
 import { inkOn, radius, space, useTheme } from '../theme';
 
 const SWIPE = 110;
 
 export default function FlashcardReview() {
-  const { deck } = useLocalSearchParams<{ deck?: FlashDeck }>();
+  const { deck } = useLocalSearchParams<{ deck?: DeckId }>();
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
-  const { width } = useWindowDimensions();
-  const [queue, setQueue] = useState<Flashcard[] | null>(null);
+  const { width, height } = useWindowDimensions();
+  const { settings, update } = useSettings();
+  const [queue, setQueue] = useState<StudyCard[] | null>(null);
   const [states, setStates] = useState<Map<string, CardState>>(new Map());
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(0);
   /** The last grade, so a slip can be taken back. */
-  const [last, setLast] = useState<{ queue: Flashcard[]; done: number; card: Flashcard; before: CardState | undefined } | null>(null);
+  const [last, setLast] = useState<{ queue: StudyCard[]; done: number; card: StudyCard; before: CardState | undefined } | null>(null);
   /** Cards missed at least once this session. */
-  const [tricky, setTricky] = useState<Flashcard[]>([]);
+  const [tricky, setTricky] = useState<StudyCard[]>([]);
   const [total, setTotal] = useState(0);
   const tx = useSharedValue(0);
   const flip = useSharedValue(0);
 
   useEffect(() => {
-    getCardStates(db).then((s) => {
+    getCardStates(db).then(async (s) => {
       setStates(s);
-      const cards = (flashcards as Flashcard[]).filter((c) => !deck || c.deck === deck);
+      const ids = deck === MISTAKES ? await getMistakeIds(db) : [];
+      const cards = deck === MISTAKES ? mistakeCards(ids.length ? await getQuestions(db, { ids }) : []) : (flashcards as Flashcard[]).filter((c) => !deck || c.deck === deck).map(withTip);
       const q = pickSession(cards, s, deck ? SESSION.freshInDeck : SESSION.fresh);
       setQueue(q);
       setTotal(q.length);
@@ -147,7 +151,7 @@ export default function FlashcardReview() {
   const knowStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, tx.get() / SWIPE)) }));
   const againStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, -tx.get() / SWIPE)) }));
 
-  const title = deck ? (DECKS.find((d) => d.id === deck)?.title ?? 'Flashcards') : 'Flashcards';
+  const title = deck === MISTAKES ? 'Your mistakes' : deck ? (DECKS.find((d) => d.id === deck)?.title ?? 'Flashcards') : 'Flashcards';
 
   if (!queue) {
     return (
@@ -179,6 +183,7 @@ export default function FlashcardReview() {
                     <Txt variant="callout" tone="secondary">
                       {c.back}
                     </Txt>
+                    {c.tip && <Txt variant="callout">{c.tip}</Txt>}
                   </View>
                 ))}
               </View>
@@ -192,9 +197,17 @@ export default function FlashcardReview() {
     );
   }
 
+  const { front, back } = sides(card, settings.cardsSwapped);
+  const swappable = !card.mine && canSwap(card.deck);
+  const small = width < 350;
+  // Long questions need more room than a port number, and a phone on its side has less.
+  const cardHeight = Math.max(300, Math.min(card.mine ? 460 : 380, height - 330));
+  // On a short screen, a long answer gets a shorter tip so nothing is cut off.
+  const tip = card.tip && cardHeight < 400 && back.length + card.tip.length > 150 ? firstSentences(card.tip, 90) : card.tip;
   const deckAt = DECKS.findIndex((d) => d.id === card.deck);
-  const deckTitle = DECKS[deckAt]?.title ?? 'Flashcards';
-  const deckColor = colors.topics[Math.max(0, deckAt) % 6];
+  const deckTitle = card.mine ? TOPICS[card.mine].name : (DECKS[deckAt]?.title ?? 'Flashcards');
+  const deckColor = card.mine ? colors.topics[card.mine - 1] : colors.topics[Math.max(0, deckAt) % 6];
+  const icon = DECK_ICONS[card.mine ? MISTAKES : card.deck];
   const againLabel = intervalLabel(review(prev, QUALITY.AGAIN));
   const knowLabel = intervalLabel(review(prev, QUALITY.KNOW));
   const face = {
@@ -204,8 +217,8 @@ export default function FlashcardReview() {
     right: 0,
     bottom: 0,
     borderRadius: radius.xl,
-    padding: space.xl,
-    paddingTop: space.xl + 52,
+    padding: small ? space.md : space.lg,
+    paddingTop: space.md + 52,
     overflow: 'hidden' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
@@ -236,6 +249,19 @@ export default function FlashcardReview() {
           <Txt variant="footnote" tone="secondary" weight="600" style={{ flex: 1 }}>
             {done} of {total} done
           </Txt>
+          {swappable && (
+            <Pressy
+              onPress={() => update({ cardsSwapped: !settings.cardsSwapped })}
+              hitSlop={8}
+              accessibilityLabel={settings.cardsSwapped ? 'Swap sides. Showing the answer first' : 'Swap sides. Showing the question first'}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, marginRight: last ? space.md : 0 }}
+            >
+              <Icon name="swap" size={17} color={colors.accent} />
+              <Txt variant="subhead" weight="700" tone="accent">
+                Swap sides
+              </Txt>
+            </Pressy>
+          )}
           {last && (
             <Pressy onPress={undo} hitSlop={8} accessibilityLabel="Undo last card" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36 }}>
               <Icon name="undo" size={17} color={colors.accent} />
@@ -250,30 +276,40 @@ export default function FlashcardReview() {
       <View style={{ flex: 1, justifyContent: 'center' }}>
         {/* The rest of the deck, with the next card peeking out. */}
         {queue.slice(1, 3).map((c, i) => (
-          <View key={c.id} style={{ position: 'absolute', alignSelf: 'center', left: (i + 1) * 12, right: (i + 1) * 12, height: 340, borderRadius: radius.xl, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border, backgroundColor: colors.surface, transform: [{ translateY: (i + 1) * 13 }], zIndex: -i - 1 }} />
+          <View key={c.id} style={{ position: 'absolute', alignSelf: 'center', left: (i + 1) * 12, right: (i + 1) * 12, height: cardHeight, borderRadius: radius.xl, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border, backgroundColor: colors.surface, transform: [{ translateY: (i + 1) * 13 }], zIndex: -i - 1 }} />
         ))}
-        <Animated.View {...responder.panHandlers} style={[{ height: 340 }, cardStyle]}>
+        <Animated.View {...responder.panHandlers} style={[{ height: cardHeight }, cardStyle]}>
           <Pressy
             onPress={toggleFlip}
             pressScale={0.98}
-            accessibilityLabel={flipped ? `Answer: ${card.back}` : `Question: ${card.front}`}
+            accessibilityLabel={flipped ? `Answer: ${back}. ${card.tip ?? ''}` : `Question: ${front}`}
             accessibilityHint="Double tap to flip. Swipe right if you know it, left if you’re still learning."
             style={{ flex: 1 }}
           >
             <Animated.View style={[face, { backgroundColor: colors.surface }, frontStyle]}>
-              <DeckStrip deck={card.deck} label={deckTitle} color={deckColor} />
-              <Txt variant="title1" center>
-                {card.front}
+              <DeckStrip icon={icon} label={deckTitle} color={deckColor} />
+              <Txt variant={front.length > 60 ? 'title3' : front.length > 24 ? 'title2' : 'title1'} center>
+                {front}
               </Txt>
             </Animated.View>
             <Animated.View style={[face, { backgroundColor: colors.surface }, backStyle]}>
-              <DeckStrip deck={card.deck} label="Answer" color={deckColor} />
-              <Txt variant="footnote" tone="secondary" center>
-                {card.front}
+              <DeckStrip icon={icon} label="Answer" color={deckColor} />
+              {front.length <= 60 && (cardHeight >= 400 || back.length + (tip?.length ?? 0) < 110) && (
+                <Txt variant="footnote" tone="secondary" center>
+                  {front}
+                </Txt>
+              )}
+              <Txt variant={back.length > 90 && cardHeight < 400 ? 'callout' : back.length > 60 || small ? 'title3' : 'title2'} weight="700" center>
+                {back}
               </Txt>
-              <Txt variant="title2" center>
-                {card.back}
-              </Txt>
+              {tip && (
+                <View style={{ alignSelf: 'stretch', flexDirection: 'row', gap: space.xs, marginTop: space.xs, padding: space.sm, borderRadius: radius.md, backgroundColor: colors.surfaceMuted }}>
+                  <Icon name="bulb" solid size={20} color={colors.warning} />
+                  <Txt variant={tip.length > 120 ? 'footnote' : 'callout'} style={{ flex: 1 }}>
+                    {tip}
+                  </Txt>
+                </View>
+              )}
             </Animated.View>
           </Pressy>
           <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 68, left: space.md, backgroundColor: colors.successSoft, borderRadius: radius.sm, paddingHorizontal: space.xs, paddingVertical: 4 }, knowStyle]}>
@@ -293,11 +329,11 @@ export default function FlashcardReview() {
 }
 
 /** The colored band across the top of a card, matching its deck. */
-function DeckStrip({ deck, label, color }: { deck: FlashDeck; label: string; color: string }) {
+function DeckStrip({ icon, label, color }: { icon: IconName; label: string; color: string }) {
   const ink = inkOn(color);
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 54, backgroundColor: color, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md }}>
-      <Icon name={DECK_ICONS[deck]} solid size={24} color={ink} />
+      <Icon name={icon} solid size={24} color={ink} />
       <Txt variant="headline" color={ink} numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ flex: 1 }}>
         {label}
       </Txt>
