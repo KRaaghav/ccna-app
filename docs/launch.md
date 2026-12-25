@@ -82,7 +82,7 @@ The first iOS build asks to sign in with your Apple ID and creates the certifica
   > • 36 study topics with key points and quick checks
   > • Subnetting trainer: IPv4, VLSM and IPv6 drills with step-by-step solutions
   > • Spaced-repetition flashcards for ports, commands, acronyms and more
-  > • A simulated Cisco IOS command line with 11 guided labs and 10 broken networks to fix
+  > • A simulated Cisco IOS command line with 15 guided labs and 10 broken networks to fix
   > • Pip, a built-in helper that answers questions about any topic
   > • Streaks, XP, badges, a daily challenge and a study plan built around your exam date
   > • Works offline (except the AI features), with dark mode and large-text support

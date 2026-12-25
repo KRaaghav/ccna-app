@@ -101,6 +101,7 @@ export const TOPICS_MAP: StudyTopic[] = [
     ],
 
     deck: 'ipv6',
+    labs: ['ipv6'],
   },
   {
     id: '1-wireless',
@@ -203,6 +204,7 @@ export const TOPICS_MAP: StudyTopic[] = [
     ],
 
     deck: 'switching',
+    labs: ['spanning-tree'],
   },
   {
     id: '2-wlan',
@@ -229,7 +231,7 @@ export const TOPICS_MAP: StudyTopic[] = [
       'HTTP/HTTPS give a web GUI. Disable HTTP and keep only HTTPS if you need the GUI.',
       'TACACS+ (TCP 49) and RADIUS (UDP 1812/1813) centralize login checks for many devices.',
     ],
-    labs: ['ssh'],
+    labs: ['first-setup', 'ssh'],
 
     deck: 'ports',
   },
@@ -334,6 +336,7 @@ export const TOPICS_MAP: StudyTopic[] = [
     ],
 
     deck: 'services',
+    labs: ['ntp-syslog'],
   },
   {
     id: '4-dhcp-dns',
@@ -363,6 +366,7 @@ export const TOPICS_MAP: StudyTopic[] = [
     ],
 
     deck: 'services',
+    labs: ['ntp-syslog'],
   },
   {
     id: '4-qos',
@@ -419,7 +423,7 @@ export const TOPICS_MAP: StudyTopic[] = [
       'Good password policy: length, complexity, no reuse. Multi-factor authentication adds something you have or are.',
       'Certificates prove identity using a trusted CA; biometrics use something you are.',
     ],
-    labs: ['ssh'],
+    labs: ['first-setup', 'ssh'],
 
     deck: 'security',
   },

@@ -1,8 +1,9 @@
 // The simulated IOS command line: modes, prompts and every supported command.
 
-import { intToIp, ipToInt, maskToPrefix, subnetInfo } from '../subnet';
+import { intToIp, ipToInt, isValidIPv4, maskToPrefix, subnetInfo } from '../subnet';
 import { isExtendedNumber, isStandardNumber, parseAclEntry } from './acl';
-import { createDevice, DeviceOptions, ensureIface, isPhysical, routeLookup } from './device';
+import { createDevice, DeviceOptions, ensureIface, isPhysical, reachesV6, routeLookup } from './device';
+import { parseV6, parseV6Prefix, v6Net } from './ipv6';
 import { expandRange, shortIfName } from './ifnames';
 import { arg, CmdNode, complete, helpFor, kw, parse, RunCtx, tokenize } from './parser';
 import * as show from './show';
@@ -260,8 +261,19 @@ export class IosSession {
             kw('ssh', 'Information on SSH', { run: () => show.showIpSsh(d) }),
           ],
         }),
+        kw('ipv6', 'IPv6 information', {
+          children: [
+            kw('interface', 'IPv6 interface status and configuration', {
+              children: [kw('brief', 'Brief summary of IPv6 status and configuration', { run: () => show.showIpv6IntBrief(d) })],
+            }),
+            kw('route', 'IPv6 routing table', { run: () => show.showIpv6Route(d) }),
+          ],
+        }),
+        kw('ntp', 'Network time protocol', { children: [kw('associations', 'NTP associations', { run: () => show.showNtp(d) })] }),
+        kw('logging', 'Show the contents of logging buffers', { run: () => show.showLogging(d) }),
         ...(isSwitch
           ? [
+              kw('spanning-tree', 'Spanning tree topology', { run: () => show.showSpanningTree(d) }),
               kw('vlan', 'VTP VLAN status', {
                 run: () => show.showVlanBrief(d),
                 children: [kw('brief', 'VTP all VLAN status in brief', { run: () => show.showVlanBrief(d) })],
@@ -293,10 +305,12 @@ export class IosSession {
 
     const ping = kw('ping', 'Send echo messages', {
       children: [
-        arg('ip', 'WORD', 'Ping destination address', {
+        arg('word', 'WORD', 'Ping destination address', {
           run: ({ args }) => {
+            const v6 = args[0].includes(':');
+            if (v6 ? !parseV6(args[0]) : !isValidIPv4(args[0])) return ['% Unrecognized host or address, or protocol not running.'];
             const own = Object.values(d.interfaces).some((i) => i.ip && i.ip !== 'dhcp' && i.ip.addr === args[0]);
-            const ok = own || routeLookup(d, args[0]) !== null;
+            const ok = v6 ? reachesV6(d, args[0]) : own || routeLookup(d, args[0]) !== null;
             return [
               'Type escape sequence to abort.',
               `Sending 5, 100-byte ICMP Echos to ${args[0]}, timeout is 2 seconds:`,
@@ -321,6 +335,7 @@ export class IosSession {
       return ['Building configuration...', '[OK]'];
     };
     const priv: CmdNode[] = [
+      kw('enable', 'Turn on privileged commands', { hidden: true, run: () => [] }),
       kw('configure', 'Enter configuration mode', {
         children: [
           kw('terminal', 'Configure from the terminal', {
@@ -433,13 +448,15 @@ export class IosSession {
                               run: ({ args, negate }) => {
                                 const ids = parseVlanList(args[0]);
                                 if (!ids) return ['% Bad VLAN list'];
+                                for (const v of ids) delete d.stpPriority[v];
                                 d.stpRootPrimary = negate ? d.stpRootPrimary.filter((v) => !ids.includes(v)) : [...new Set([...d.stpRootPrimary, ...ids])];
                               },
                             }),
+                            kw('secondary', 'Configure switch as secondary root', { run: ({ args, negate }) => this.stpPriority(args[0], negate ? null : 28672) }),
                           ],
                         }),
                         kw('priority', 'Set the bridge priority for the spanning tree', {
-                          children: [arg('num', '<0-61440>', 'bridge priority in increments of 4096', { min: 0, max: 61440, run: () => [] })],
+                          children: [arg('num', '<0-61440>', 'bridge priority in increments of 4096', { min: 0, max: 61440, run: ({ args, negate }) => this.stpPriority(args[0], negate ? null : Number(args[1])) })],
                         }),
                       ],
                     }),
@@ -649,7 +666,21 @@ export class IosSession {
               ],
             }),
             kw('ipv6', 'Global IPv6 configuration commands', {
-              children: [kw('unicast-routing', 'Enable unicast routing', { run: ({ negate }) => void (d.ipv6Routing = !negate) })],
+              children: [
+                kw('unicast-routing', 'Enable unicast routing', { run: ({ negate }) => void (d.ipv6Routing = !negate) }),
+                kw('route', 'Configure static routes', {
+                  children: [
+                    arg('word', 'X:X:X:X::X/<0-128>', 'IPv6 prefix', {
+                      children: [
+                        arg('word', 'X:X:X:X::X', 'IPv6 address of next hop', {
+                          run: (c: RunCtx) => this.ipv6Route(c),
+                          children: [arg('num', '<1-254>', 'Administrative distance', { min: 1, max: 254, run: (c: RunCtx) => this.ipv6Route(c) })],
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              ],
             }),
           ]),
       kw('access-list', 'Add an access list entry', {
@@ -756,7 +787,20 @@ export class IosSession {
         children: [kw('server', 'Configure NTP server', { children: [arg('ip', 'A.B.C.D', 'IP address of peer', { run: ({ args, negate }) => void (d.ntpServers = negate ? d.ntpServers.filter((s) => s !== args[0]) : [...new Set([...d.ntpServers, args[0]])]) })] })],
       }),
       kw('logging', 'Modify message logging facilities', {
-        children: [kw('host', 'Set syslog server IP address and parameters', { children: [arg('ip', 'A.B.C.D', 'IP address of the syslog server', { run: ({ args, negate }) => void (d.loggingHosts = negate ? d.loggingHosts.filter((s) => s !== args[0]) : [...new Set([...d.loggingHosts, args[0]])]) })] })],
+        children: [
+          kw('trap', 'Set syslog server logging level', {
+            children: [
+              arg('word', '<0-7> or a name', 'Logging severity level', {
+                run: ({ args, negate }) => {
+                  const level = /^[0-7]$/.test(args[0]) ? Number(args[0]) : show.LOG_LEVELS.findIndex((l) => l.startsWith(args[0].toLowerCase()));
+                  if (level < 0) return [INVALID];
+                  d.loggingTrap = negate ? undefined : level;
+                },
+              }),
+            ],
+          }),
+          kw('host', 'Set syslog server IP address and parameters', { children: [arg('ip', 'A.B.C.D', 'IP address of the syslog server', { run: ({ args, negate }) => void (d.loggingHosts = negate ? d.loggingHosts.filter((s) => s !== args[0]) : [...new Set([...d.loggingHosts, args[0]])]) })] }),
+        ],
       }),
       kw('cdp', 'Global CDP configuration subcommands', { children: [kw('run', 'Enable CDP', { run: () => [] })] }),
       kw('lldp', 'Global LLDP configuration subcommands', { children: [kw('run', 'Enable LLDP', { run: () => [] })] }),
@@ -861,7 +905,7 @@ export class IosSession {
         ],
       }),
       kw('ipv6', 'IPv6 interface subcommands', {
-        children: [kw('address', 'Configure IPv6 address on interface', { children: [arg('line', 'X:X:X:X::X/<0-128>', 'IPv6 prefix', { run: ({ args, negate }) => this.forIfaces((i) => void (i.ipv6 = negate ? [] : [...(i.ipv6 ?? []), args[0]])) })] })],
+        children: [kw('address', 'Configure IPv6 address on interface', { children: [arg('line', 'X:X:X:X::X/<0-128>', 'IPv6 prefix', { run: ({ args, negate }) => this.setIpv6(args[0], negate) })] })],
       }),
       kw('speed', 'Configure speed operation.', { children: [arg('word', 'WORD', '10, 100, 1000 or auto', { run: () => [] })] }),
       kw('duplex', 'Configure duplex operation.', { children: [arg('word', 'WORD', 'auto, full or half', { run: () => [] })] }),
@@ -1236,6 +1280,40 @@ export class IosSession {
       if (!i.name.includes('.')) return ['% Configuring encapsulation on a physical interface: use a subinterface, e.g. "interface g0/0.10"'];
       i.encapsulation = negate ? undefined : { vlan, native };
     });
+  }
+
+  private stpPriority(vlans: string, priority: number | null): string[] {
+    const ids = parseVlanList(vlans);
+    if (!ids) return ['% Bad VLAN list'];
+    if (priority !== null && priority % 4096) return ['% Bridge Priority must be in increments of 4096.', '% Allowed values are:', ...[0, 4, 8, 12].map((r) => `  ${[0, 1, 2, 3].map((c) => String((r + c) * 4096).padEnd(6)).join('')}`)];
+    for (const v of ids) {
+      if (priority === null) delete this.d.stpPriority[v];
+      else this.d.stpPriority[v] = priority;
+    }
+    this.d.stpRootPrimary = this.d.stpRootPrimary.filter((v) => !ids.includes(v));
+    return [];
+  }
+
+  private setIpv6(text: string, negate: boolean): string[] {
+    const local = /^(\S+)\s+link-local$/i.exec(text.trim());
+    const addr = local ? parseV6(local[1]) : parseV6Prefix(text);
+    if (!addr) return [INVALID, '(Write the address with its prefix length, for example 2001:db8:1:1::1/64.)'];
+    if (local && !/^FE[89AB]/.test(addr)) return ['% Invalid link-local address'];
+    return this.forIfaces((i) => {
+      const rest = (i.ipv6 ?? []).filter((a) => a !== addr && !(local && !a.includes('/')));
+      i.ipv6 = negate ? rest : [...rest, addr];
+    });
+  }
+
+  private ipv6Route({ args, negate }: RunCtx): string[] {
+    const prefix = parseV6Prefix(args[0]);
+    const nextHop = parseV6(args[1]);
+    if (!prefix || !nextHop) return [INVALID];
+    const net = v6Net(prefix);
+    if (net !== prefix) return ['% Invalid prefix: host bits are set', `(The network is ${net}.)`];
+    this.d.ipv6Routes = this.d.ipv6Routes.filter((r) => r.prefix !== net || r.nextHop !== nextHop);
+    if (!negate) this.d.ipv6Routes.push({ prefix: net, nextHop, ad: Number(args[2] ?? 1) });
+    return [];
   }
 
   /** Names of interfaces as shown to the user in the editor ("Gi0/1"). */

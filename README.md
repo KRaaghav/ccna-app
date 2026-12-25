@@ -23,7 +23,7 @@ No ads and no paywall.
 | **Progress** | A strength map of all 36 topics, mastery per section, an accuracy chart, a readiness score, stats and badges. |
 | **Habits** | Daily goal, XP and levels, streaks with streak freezes, badges, a study plan built from your exam date, a Pomodoro timer and a daily reminder. |
 | **Command line sandbox** | A router and a switch with labelled buttons for Enter, Tab, `?` and the arrow keys, short forms and `show` commands. |
-| **Guided labs** | 11 labs with tappable topology diagrams and live auto-checks: VLANs and trunking, inter-VLAN routing, static and floating routes, OSPF, standard and extended ACLs, NAT/PAT, DHCP, port security, SSH and EtherChannel. |
+| **Guided labs** | 15 labs with tappable topology diagrams and live auto-checks: first-time setup, VLANs and trunking, inter-VLAN routing, static and floating routes, OSPF, standard and extended ACLs, NAT/PAT, DHCP, port security, SSH, EtherChannel, spanning tree, IPv6, and NTP with logging. |
 | **Repair tickets** | 10 broken networks. You get a complaint, use `show` commands to find the cause, and fix it. Closing a ticket explains what was wrong. |
 | **Catch-up quiz** | Missed questions come back after 1, 3, 7 and 21 days. The rest of the session comes from the topics that would raise your score most. |
 | **Toolbox** | Subnet calculator, binary/decimal/hex converter, wildcard calculator, port lookup, AD table and a searchable cheat sheet. |

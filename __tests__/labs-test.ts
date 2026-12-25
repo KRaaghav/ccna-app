@@ -4,6 +4,17 @@ import { DeviceState } from '../src/lib/ios/types';
 
 // A working solution for every lab, typed the way a student might (abbreviations included).
 const SOLUTIONS: Record<string, Record<string, string[]>> = {
+  'first-setup': {
+    SW1: ['en', 'conf t', 'host SW1', 'enable secret x1', 'line con 0', 'pass x2', 'login', 'service pass', 'banner motd $No entry$', 'int vlan 1', 'ip add 192.168.1.2 255.255.255.0', 'no shut', 'ip default-g 192.168.1.1', 'end', 'copy run start'],
+  },
+  'spanning-tree': {
+    SW1: ['en', 'conf t', 'span mode rapid', 'span vlan 10 prio 4096', 'span vlan 20 root pri', 'end'],
+    SW2: ['en', 'conf t', 'span mode rapid', 'int range f0/1 - 2', 'span portf', 'span bpdug en', 'end'],
+  },
+  ipv6: {
+    R1: ['en', 'conf t', 'ipv6 uni', 'int g0/1', 'ipv6 add 2001:0DB8:1:1:0:0:0:1/64', 'no shut', 'int g0/0', 'ipv6 address 2001:db8:1:12::1/64', 'no shut', 'exit', 'ipv6 route 2001:db8:1:2:0::/64 2001:db8:1:12:0::2', 'end'],
+  },
+  'ntp-syslog': { R1: ['en', 'conf t', 'ntp ser 192.168.1.20', 'logging ho 192.168.1.30', 'logg trap 4', 'end', 'wr'] },
   'vlans-trunk': {
     SW1: ['en', 'conf t', 'vlan 10', 'name SALES', 'vlan 20', 'name ENG', 'vlan 99', 'name NATIVE', 'exit',
       'int range f0/1 - 2', 'sw mode acc', 'sw acc vlan 10', 'int range f0/3-4', 'switchport mode access', 'switchport access vlan 20',

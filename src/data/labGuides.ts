@@ -1,6 +1,6 @@
 // The "Show the commands" list for every guided lab: one entry per task, in the same order as
 // the lab's tasks. Commands start from global configuration mode; the screen
-// adds "enable" and "configure terminal" when you're not there yet.
+// adds "enable" and "configure terminal" when you're not there yet, or "end" before saving.
 
 export interface GuideStep {
   /** What this step does and why, in plain words. */
@@ -15,6 +15,16 @@ const ALLOW_REST = ['ip access-list extended NO-HTTP', 'permit ip any any'];
 const PAT = 'ip nat inside source list 1 interface g0/1 overload';
 
 export const LAB_GUIDES: Record<string, GuideStep[]> = {
+  'first-setup': [
+    step('SW1', 'Every new switch is called “Switch”. A clear name tells you which one you’re working on.', 'hostname SW1'),
+    step('SW1', 'This password protects full access. “Secret” stores it scrambled, so use it instead of “enable password”.', 'enable secret Lab-pass1'),
+    step('SW1', 'The console is the port you plug a cable into. Give it a password, then “login” makes it ask for one.', 'line console 0', 'password Lab-pass2', 'login'),
+    step('SW1', 'The console password is stored as plain text. This hides it from anyone looking over your shoulder. It’s weak, but better than nothing.', 'service password-encryption'),
+    step('SW1', 'A banner shows before anyone signs in. The # marks where your message starts and ends.', 'banner motd #Staff only#'),
+    step('SW1', 'A switch’s own address sits on a VLAN, not on a port. You need it to manage the switch over the network.', 'interface vlan 1', 'ip address 192.168.1.2 255.255.255.0', 'no shutdown'),
+    step('SW1', 'The gateway lets the switch answer you when you’re in a different network.', 'ip default-gateway 192.168.1.1'),
+    step('SW1', 'Changes only live in memory until you save them. Saving is done outside configuration mode, so “end” comes first.', 'copy running-config startup-config'),
+  ],
   'vlans-trunk': [
     step('SW1', 'A VLAN splits one switch into separate networks. Give Sales its own, number 10.', 'vlan 10', 'name SALES'),
     step('SW1', 'Do the same for Engineering, with number 20.', 'vlan 20', 'name ENG'),
@@ -105,5 +115,29 @@ export const LAB_GUIDES: Record<string, GuideStep[]> = {
         { device: 'SW2', commands: ['interface port-channel 1', 'switchport mode trunk'] },
       ],
     },
+  ],
+  'spanning-tree': [
+    {
+      why: 'Spanning tree stops traffic going round in circles when there are two paths. The rapid version recovers in seconds, not up to 50. Set it on both switches.',
+      on: [
+        { device: 'SW1', commands: ['spanning-tree mode rapid-pvst'] },
+        { device: 'SW2', commands: ['spanning-tree mode rapid-pvst'] },
+      ],
+    },
+    step('SW1', 'All paths are worked out from the root bridge, so it should be your main switch. The lowest priority wins, and this lowers SW1’s.', 'spanning-tree vlan 10,20 root primary'),
+    step('SW2', 'A PC can’t cause a loop, so its port doesn’t need to wait. PortFast lets it work right away. Never use it between switches.', 'interface range f0/1 - 2', 'spanning-tree portfast'),
+    step('SW2', 'BPDU guard shuts a port down if someone plugs a switch into it. It belongs on every PortFast port.', 'interface range f0/1 - 2', 'spanning-tree bpduguard enable'),
+  ],
+  ipv6: [
+    step('R1', 'A router doesn’t pass IPv6 traffic along until you turn this on.', 'ipv6 unicast-routing'),
+    step('R1', 'Give the office side its address. IPv6 uses /64 instead of a subnet mask.', 'interface g0/1', 'ipv6 address 2001:db8:1:1::1/64', 'no shutdown'),
+    step('R1', 'Do the same for the link to R2.', 'interface g0/0', 'ipv6 address 2001:db8:1:12::1/64', 'no shutdown'),
+    step('R1', 'Tell R1 that the branch network is behind R2.', 'ipv6 route 2001:db8:1:2::/64 2001:db8:1:12::2'),
+  ],
+  'ntp-syslog': [
+    step('R1', 'NTP keeps the clock right. Without it, times in the logs don’t match between devices.', 'ntp server 192.168.1.20'),
+    step('R1', 'Syslog sends a copy of every message to one server, so the logs survive if R1 fails.', 'logging host 192.168.1.30'),
+    step('R1', 'Messages have levels from 0, the most serious, to 7. Warnings is 4, so this sends 0 to 4.', 'logging trap warnings'),
+    step('R1', 'Save, so the settings are still there after a restart.', 'copy running-config startup-config'),
   ],
 };

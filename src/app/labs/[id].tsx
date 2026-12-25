@@ -237,7 +237,7 @@ function LabBench({ id, saved }: { id: string; saved: Bench | null }) {
               guide={guide}
               device={active}
               typed={typed}
-              before={wayIn(sessions[active].mode)}
+              before={wayIn(sessions[active].mode, guide.on.find((o) => o.device === active)?.commands)}
               startOpen={lab.difficulty === 1}
               onDevice={setActive}
               onPick={run}

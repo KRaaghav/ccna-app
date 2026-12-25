@@ -17,8 +17,14 @@ const PLACE: Record<Mode, { title: string; tip: string }> = {
 
 export const whereAmI = (mode: Mode) => PLACE[mode];
 
-/** What you have to type first to reach global configuration. */
-export const wayIn = (mode: Mode): string[] => (mode === 'user' ? ['enable', 'configure terminal'] : mode === 'priv' ? ['configure terminal'] : []);
+/**
+ * What you have to type first to reach the place where a step's commands work.
+ * That's global configuration, except for saving, which is done outside it.
+ */
+export function wayIn(mode: Mode, commands: string[] = []): string[] {
+  if (commands[0]?.startsWith('copy ')) return mode === 'user' ? ['enable'] : mode === 'priv' ? [] : ['end'];
+  return mode === 'user' ? ['enable', 'configure terminal'] : mode === 'priv' ? ['configure terminal'] : [];
+}
 
 /**
  * Which of a step's commands have been run. A command that appears twice (like
@@ -60,7 +66,27 @@ export function explainError(session: IosSession, typed: string, output: string[
 const MEANING: [RegExp, string][] = [
   [/^enable$/, 'Get full access'],
   [/^configure terminal$/, 'Start making changes'],
-  [/^(end|exit)$/, 'Go back a level'],
+  [/^exit$/, 'Go back a level'],
+  [/^end$/, 'Stop making changes'],
+  [/^copy running-config startup-config$/, 'Save your settings'],
+  [/^interface vlan /, 'The switch’s own address goes here'],
+  [/^line console /, 'Open the cable sign-in line'],
+  [/^password /, 'Set its password'],
+  [/^login$/, 'Ask for that password'],
+  [/^service password-encryption$/, 'Hide passwords in the settings'],
+  [/^banner motd /, 'Message before signing in'],
+  [/^ip default-gateway /, 'The way out for the switch'],
+  [/^spanning-tree mode /, 'Use the faster version'],
+  [/^spanning-tree vlan .* root primary$/, 'Make this switch the root'],
+  [/^spanning-tree portfast$/, 'Start working right away'],
+  [/^spanning-tree bpduguard /, 'Shut down if a switch appears'],
+  [/^ipv6 unicast-routing$/, 'Start passing IPv6 along'],
+  [/^ipv6 address /, 'Set the IPv6 address'],
+  [/^ipv6 route /, 'How to reach this network'],
+  [/^ntp server /, 'Where to get the time'],
+  [/^logging host /, 'Where to send logs'],
+  [/^logging trap /, 'How serious before sending'],
+  [/^show spanning-tree$/, 'Priority and ports for each VLAN'],
   [/^vlan \d+$/, 'Create this VLAN and open it'],
   [/^name /, 'Name it'],
   [/^interface range /, 'Pick several ports at once'],
@@ -123,5 +149,5 @@ export const meaning = (command: string): string | undefined => MEANING.find(([r
 /** Good places to look first when you don't know what's wrong. */
 export const LOOK: Record<'router' | 'switch', string[]> = {
   router: ['show ip interface brief', 'show ip route', 'show ip protocols', 'show access-lists', 'show running-config'],
-  switch: ['show vlan brief', 'show interfaces trunk', 'show interfaces status', 'show etherchannel summary', 'show running-config'],
+  switch: ['show vlan brief', 'show interfaces trunk', 'show interfaces status', 'show etherchannel summary', 'show spanning-tree', 'show running-config'],
 };

@@ -117,9 +117,14 @@ export interface DeviceState {
   defaultGateway?: string;
   stpMode: 'pvst' | 'rapid-pvst';
   stpRootPrimary: number[];
+  /** Bridge priority per VLAN, where it was changed from the default 32768. */
+  stpPriority: Record<number, number>;
   dhcpSnooping: { enabled: boolean; vlans: string };
   ntpServers: string[];
   loggingHosts: string[];
+  /** Least serious level sent to the syslog servers, 0 to 7. */
+  loggingTrap?: number;
   ipv6Routing: boolean;
+  ipv6Routes: { prefix: string; nextHop: string; ad: number }[];
   saved?: string; // startup-config text
 }

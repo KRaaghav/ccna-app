@@ -22,7 +22,7 @@ describe('show me how', () => {
       expect(guide).toHaveLength(lab.tasks.length);
       guide.forEach((g, i) => {
         if (lab.tasks[i].check(state())) return;
-        for (const { device, commands } of g.on) for (const c of [...wayIn(s[device].mode), ...commands]) expect({ c, bad: s[device].execute(c).filter(bad) }).toEqual({ c, bad: [] });
+        for (const { device, commands } of g.on) for (const c of [...wayIn(s[device].mode, commands), ...commands]) expect({ c, bad: s[device].execute(c).filter(bad) }).toEqual({ c, bad: [] });
         lab.tasks.slice(0, i + 1).forEach((t) => expect({ t: t.text, ok: t.check(state()) }).toEqual({ t: t.text, ok: true }));
       });
     });
@@ -66,4 +66,12 @@ it('a rejected command is not ticked off', () => {
   s.execute('vlan 10');
   s.execute('Enable');
   expect(s.accepted).toEqual(['enable']);
+});
+
+it('saving starts from wherever you are', () => {
+  const save = ['copy running-config startup-config'];
+  expect(wayIn('user', save)).toEqual(['enable']);
+  expect(wayIn('priv', save)).toEqual([]);
+  expect(wayIn('line', save)).toEqual(['end']);
+  expect(wayIn('priv', ['vlan 10'])).toEqual(['configure terminal']);
 });

@@ -1,6 +1,7 @@
 // Creating devices and reading derived facts (interface status, connected routes).
 
 import { ipToInt, maskToPrefix, subnetInfo } from '../subnet';
+import { inV6Net, v6Net } from './ipv6';
 import { DeviceKind, DeviceState, IfaceState } from './types';
 
 export function newIface(name: string, kind: DeviceKind): IfaceState {
@@ -53,10 +54,12 @@ export function createDevice(opts: DeviceOptions): DeviceState {
     servicePasswordEncryption: false,
     stpMode: 'pvst',
     stpRootPrimary: [],
+    stpPriority: {},
     dhcpSnooping: { enabled: false, vlans: '' },
     ntpServers: [],
     loggingHosts: [],
     ipv6Routing: false,
+    ipv6Routes: [],
   };
 }
 
@@ -177,3 +180,20 @@ export function ospfInterfaces(d: DeviceState, pid: number): { iface: string; ar
   }
   return out;
 }
+
+/** Connected IPv6 networks: every up interface with a global address. */
+export function connectedV6(d: DeviceState): { net: string; addr: string; iface: string }[] {
+  return Object.values(d.interfaces)
+    .filter((i) => isUp(d, i.name))
+    .flatMap((i) => (i.ipv6 ?? []).filter((a) => a.includes('/')).map((a) => ({ net: v6Net(a), addr: a.split('/')[0], iface: i.name })));
+}
+
+/** Can this IPv6 address be reached? Other networks need "ipv6 unicast-routing" and a route. */
+export function reachesV6(d: DeviceState, ip: string): boolean {
+  const near = connectedV6(d);
+  if (near.some((c) => inV6Net(ip, c.net))) return true;
+  return d.ipv6Routes.some((r) => inV6Net(ip, r.prefix) && near.some((c) => inV6Net(r.nextHop, c.net)));
+}
+
+/** The bridge priority a VLAN uses, before the VLAN number is added. */
+export const bridgePriority = (d: DeviceState, vlan: number): number => d.stpPriority[vlan] ?? (d.stpRootPrimary.includes(vlan) ? 24576 : 32768);

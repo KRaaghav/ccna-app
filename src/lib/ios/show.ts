@@ -1,8 +1,8 @@
 // Output for show commands and the running-config, formatted like real IOS.
 
-import { maskToPrefix } from '../subnet';
+import { eui64Address, maskToPrefix } from '../subnet';
 import { aclEntryText } from './acl';
-import { connectedRoutes, ifaceStatus, isPhysical, isUp, ospfInterfaces, ospfRouterId } from './device';
+import { bridgePriority, connectedRoutes, connectedV6, ifaceStatus, isPhysical, isUp, ospfInterfaces, ospfRouterId } from './device';
 import { compareIfNames, shortIfName } from './ifnames';
 import { DeviceState, IfaceState } from './types';
 
@@ -19,6 +19,61 @@ export function showIpIntBrief(d: DeviceState): string[] {
     out.push(pad(i.name, 23) + pad(ip, 16) + 'YES ' + pad(method, 7) + pad(st.status, 22) + st.protocol);
   }
   return out;
+}
+
+/** Every port has its own made-up MAC address, so link-local addresses look real. */
+const portMac = (d: DeviceState, name: string) => `5254.00a1.${(Object.keys(d.interfaces).indexOf(name) + 16).toString(16).padStart(4, '0')}`;
+
+export function showIpv6IntBrief(d: DeviceState): string[] {
+  return sortedIfaces(d).flatMap((i) => {
+    const st = ifaceStatus(d, i);
+    const own = i.ipv6 ?? [];
+    const local = own.find((a) => !a.includes('/')) ?? eui64Address('FE80::', portMac(d, i.name)).toUpperCase();
+    const list = own.length ? [local, ...own.filter((a) => a.includes('/')).map((a) => a.split('/')[0])] : ['unassigned'];
+    return [`${pad(i.name, 23)}[${st.status}/${st.protocol}]`, ...list.map((a) => `    ${a}`)];
+  });
+}
+
+export function showIpv6Route(d: DeviceState): string[] {
+  const near = connectedV6(d);
+  const out = [`IPv6 Routing Table - default - ${near.length * 2 + d.ipv6Routes.length + 1} entries`, 'Codes: C - Connected, L - Local, S - Static'];
+  for (const r of d.ipv6Routes) out.push(`S   ${r.prefix} [${r.ad}/0]`, `     via ${r.nextHop}`);
+  for (const c of near) out.push(`C   ${c.net} [0/0]`, `     via ${c.iface}, directly connected`, `L   ${c.addr}/128 [0/0]`, `     via ${c.iface}, receive`);
+  return [...out, 'L   FF00::/8 [0/0]', '     via Null0, receive'];
+}
+
+const STP_COST = (name: string) => (name.startsWith('Gigabit') ? 4 : name.startsWith('Port-channel') ? 3 : 19);
+
+export function showSpanningTree(d: DeviceState): string[] {
+  const out: string[] = [];
+  for (const id of Object.keys(d.vlans).map(Number).sort((a, b) => a - b)) {
+    const ports = sortedIfaces(d).filter((i) => (isPhysical(i) || i.name.startsWith('Port-channel')) && !i.channelGroup && isUp(d, i.name) && (i.mode === 'trunk' || i.accessVlan === id));
+    if (!ports.length) continue;
+    const priority = bridgePriority(d, id);
+    out.push(
+      `VLAN${String(id).padStart(4, '0')}`,
+      `  Spanning tree enabled protocol ${d.stpMode === 'rapid-pvst' ? 'rstp' : 'ieee'}`,
+      `  Bridge ID  Priority    ${priority + id}  (priority ${priority} sys-id-ext ${id})`,
+      priority < 32768 ? '             This bridge is the root' : '(This priority is the default or higher, so another switch may be the root.)',
+      '',
+      'Interface           Cost      Type',
+      '------------------- --------- --------------------------------',
+      ...ports.map((p) => pad(shortIfName(p.name), 20) + pad(String(STP_COST(p.name)), 10) + (p.portfast ? 'P2p Edge' : 'P2p')),
+      '',
+    );
+  }
+  return out.length ? out : ['No spanning tree instance exists.'];
+}
+
+export const LOG_LEVELS = ['emergencies', 'alerts', 'critical', 'errors', 'warnings', 'notifications', 'informational', 'debugging'];
+
+export function showLogging(d: DeviceState): string[] {
+  return ['Syslog logging: enabled', `    Trap logging: level ${LOG_LEVELS[d.loggingTrap ?? 6]}`, ...d.loggingHosts.map((h) => `        Logging to ${h} (udp port 514)`)];
+}
+
+export function showNtp(d: DeviceState): string[] {
+  if (!d.ntpServers.length) return ['(no NTP servers configured)'];
+  return ['  address         ref clock       st   when   poll reach  delay  offset   disp', ...d.ntpServers.map((s) => ` ~${pad(s, 16)}.INIT.          16      -     64     0  0.000   0.000 15937.`), ' * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured', '(The simulator doesn’t contact the server, so it never shows as synchronized.)'];
 }
 
 function vlanPorts(d: DeviceState, vlan: number): string[] {
@@ -231,7 +286,7 @@ function ifaceConfig(d: DeviceState, i: IfaceState): string[] {
   if (i.natSide) out.push(` ip nat ${i.natSide}`);
   if (i.ospf) out.push(` ip ospf ${i.ospf.pid} area ${i.ospf.area}`);
   if (i.ospfCost) out.push(` ip ospf cost ${i.ospfCost}`);
-  for (const v6 of i.ipv6 ?? []) out.push(` ipv6 address ${v6}`);
+  for (const v6 of i.ipv6 ?? []) out.push(` ipv6 address ${v6}${v6.includes('/') ? '' : ' link-local'}`);
   if (i.channelGroup) out.push(` channel-group ${i.channelGroup.id} mode ${i.channelGroup.mode}`);
   if (i.portfast) out.push(' spanning-tree portfast');
   if (i.bpduguard) out.push(' spanning-tree bpduguard enable');
@@ -265,7 +320,8 @@ export function runningConfig(d: DeviceState): string[] {
   if (d.sshVersion) out.push(`ip ssh version ${d.sshVersion}`);
   if (d.kind === 'switch') {
     out.push('!', `spanning-tree mode ${d.stpMode}`);
-    for (const v of d.stpRootPrimary) out.push(`spanning-tree vlan ${v} root primary`);
+    for (const v of d.stpRootPrimary) if (d.stpPriority[v] === undefined) out.push(`spanning-tree vlan ${v} priority 24576`);
+    for (const [v, p] of Object.entries(d.stpPriority)) out.push(`spanning-tree vlan ${v} priority ${p}`);
     const vlanIds = Object.keys(d.vlans).map(Number).filter((v) => v !== 1).sort((a, b) => a - b);
     for (const v of vlanIds) out.push('!', `vlan ${v}`, ` name ${d.vlans[v].name}`);
   }
@@ -287,6 +343,7 @@ export function runningConfig(d: DeviceState): string[] {
   }
   if (d.defaultGateway) out.push(`ip default-gateway ${d.defaultGateway}`);
   for (const r of d.routes) out.push(`ip route ${r.network} ${r.mask} ${r.nextHop}${r.ad !== 1 ? ` ${r.ad}` : ''}`);
+  for (const r of d.ipv6Routes) out.push(`ipv6 route ${r.prefix} ${r.nextHop}${r.ad !== 1 ? ` ${r.ad}` : ''}`);
   for (const acl of Object.values(d.acls)) {
     if (/^\d+$/.test(acl.name)) {
       for (const e of acl.entries) out.push(`access-list ${acl.name} ${aclEntryText(e)}`);
@@ -296,6 +353,7 @@ export function runningConfig(d: DeviceState): string[] {
     }
   }
   for (const s of d.ntpServers) out.push(`ntp server ${s}`);
+  if (d.loggingTrap !== undefined && d.loggingTrap !== 6) out.push(`logging trap ${LOG_LEVELS[d.loggingTrap]}`);
   for (const h of d.loggingHosts) out.push(`logging host ${h}`);
   if (d.bannerMotd) out.push(`banner motd ^C${d.bannerMotd}^C`);
   out.push('!');
