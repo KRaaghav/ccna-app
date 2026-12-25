@@ -1,8 +1,8 @@
 // "Report a mistake": opens a GitHub form with the question already filled in.
 // Nothing about the person or their progress is included.
 
-import * as Linking from 'expo-linking';
 import { showAlert } from './alert';
+import { openLink } from './openLink';
 import { Question } from './types';
 
 const ISSUES = 'https://github.com/KRaaghav/ccna-app/issues/new';
@@ -16,6 +16,6 @@ export function reportUrl(q?: Pick<Question, 'id' | 'question'>): string {
 export function openReport(q?: Pick<Question, 'id' | 'question'>) {
   showAlert('Open GitHub?', `The form is on GitHub, a separate website, and needs a free account there. Reports are public, so leave out personal details.${q ? ' The question is filled in for you.' : ''}`, [
     { text: 'Cancel', style: 'cancel' },
-    { text: 'Open GitHub', onPress: () => Linking.openURL(reportUrl(q)).catch(() => showAlert('Couldn’t open GitHub', 'Check your connection and try again.')) },
+    { text: 'Open GitHub', onPress: () => openLink(reportUrl(q)) },
   ]);
 }

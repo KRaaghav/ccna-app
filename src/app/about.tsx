@@ -1,9 +1,9 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import * as Linking from 'expo-linking';
 import React from 'react';
 import { Image, View } from 'react-native';
 import { Card, Icon, ListGroup, ListRow, Screen, SectionHeader, Txt } from '../components/ui';
+import { openLink } from '../lib/openLink';
 import { openReport } from '../lib/report';
 import { radius, space, useTheme } from '../theme';
 
@@ -55,7 +55,7 @@ export default function About() {
       <ListGroup>
         <ListRow icon="shield" title="Full privacy policy" onPress={() => router.push('/privacy')} />
         <ListRow icon="flag" title="Report a problem" subtitle="Opens a form on GitHub" onPress={() => openReport()} />
-        <ListRow icon="code" title="Source code" subtitle="github.com/KRaaghav/ccna-app" onPress={() => Linking.openURL(SOURCE_URL)} />
+        <ListRow icon="code" title="Source code" subtitle="github.com/KRaaghav/ccna-app" onPress={() => openLink(SOURCE_URL)} />
       </ListGroup>
       <Txt variant="footnote" tone="secondary" center>
         Made by a student who passed the CCNA, to make studying faster and less boring.
