@@ -10,7 +10,7 @@ import { TicketTop } from '../components/TicketTop';
 import { Pressy, Screen, SkeletonScreen, Txt } from '../components/ui';
 import { TICKETS } from '../data/tickets';
 import { useFocusLoad } from '../hooks/useLoad';
-import { getLabsDone } from '../lib/db';
+import { getLabsDone, getOpenLabs } from '../lib/db';
 import { enter, font, space, useTheme } from '../theme';
 
 const LEVEL = ['', 'Quick fix', 'Needs a closer look', 'Tricky'];
@@ -18,7 +18,8 @@ const LEVEL = ['', 'Quick fix', 'Needs a closer look', 'Tricky'];
 export default function Tickets() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
-  const { data: done } = useFocusLoad(() => getLabsDone(db));
+  const { data } = useFocusLoad(async () => ({ done: await getLabsDone(db), open: (await getOpenLabs(db)).ids }));
+  const done = data?.done;
   const fixed = done ? TICKETS.filter((t) => done.has(t.id)).length : 0;
   return (
     <Screen background={colors.rack}>
@@ -32,18 +33,19 @@ export default function Tickets() {
           These networks are already set up, and something is wrong. Look around with show commands, find the cause and fix it.
         </Txt>
       </View>
-      {!done ? (
+      {!data || !done ? (
         <SkeletonScreen rows={5} />
       ) : (
         TICKETS.map((t, i) => {
           const closed = done.has(t.id);
+          const started = data.open.has(t.id);
           return (
             <Animated.View key={t.id} entering={enter(i)}>
               <Pressy
                 onPress={() => router.push({ pathname: '/labs/[id]', params: { id: t.id } })}
                 pressScale={0.985}
                 sink={2}
-                accessibilityLabel={`Ticket ${i + 1}, ${t.title}. ${t.ticket.from} says: ${t.ticket.says} ${closed ? 'Fixed.' : LEVEL[t.difficulty]}`}
+                accessibilityLabel={`Ticket ${i + 1}, ${t.title}. ${t.ticket.from} says: ${t.ticket.says} ${closed ? 'Fixed.' : LEVEL[t.difficulty]}${started ? '. Started, not finished.' : ''}`}
                 style={{ alignItems: 'stretch', justifyContent: 'flex-start', borderRadius: 6, backgroundColor: colors.plate, overflow: 'hidden' }}
               >
                 <TicketTop n={i + 1} from={t.ticket.from} closed={closed} />
@@ -55,7 +57,7 @@ export default function Tickets() {
                     “{t.ticket.says}”
                   </Txt>
                   <Txt variant="footnote" weight="700" color={colors.plateMuted}>
-                    {LEVEL[t.difficulty]}
+                    {LEVEL[t.difficulty]}{started ? '. Started, not finished' : ''}
                   </Txt>
                 </View>
               </Pressy>

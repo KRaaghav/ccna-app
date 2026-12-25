@@ -599,6 +599,26 @@ export async function getLabsDone(db: SQLiteDatabase): Promise<Set<string>> {
   return new Set(rows.map((r) => r.lab_id));
 }
 
+// Unfinished labs, one row each. See savedLabs.ts for what's inside.
+export const getSavedLab = (db: SQLiteDatabase, labId: string): Promise<string | null> => getMeta(db, `lab:${labId}`);
+
+export async function saveLab(db: SQLiteDatabase, labId: string, bench: string): Promise<void> {
+  await setMeta(db, `lab:${labId}`, bench);
+  await setMeta(db, 'lastLab', labId);
+}
+
+export async function clearSavedLab(db: SQLiteDatabase, labId: string): Promise<void> {
+  await db.runAsync('DELETE FROM meta WHERE key = ?', `lab:${labId}`);
+}
+
+/** Labs and tickets that were started and not finished, and the one used last. */
+export async function getOpenLabs(db: SQLiteDatabase): Promise<{ ids: Set<string>; last: string | null }> {
+  const rows = await db.getAllAsync<{ key: string }>("SELECT key FROM meta WHERE key LIKE 'lab:%'");
+  const ids = new Set(rows.map((r) => r.key.slice(4)));
+  const last = await getMeta(db, 'lastLab');
+  return { ids, last: last && ids.has(last) ? last : null };
+}
+
 // ---------- Rides, Port Rush, weekly pass, Pip's locker ----------
 
 const metaList = async (db: SQLiteDatabase, key: string): Promise<string[]> => JSON.parse((await getMeta(db, key)) ?? '[]');

@@ -20,76 +20,62 @@ import { Button, Icon, ListGroup, ListRow, Screen, SectionHeader, Txt } from '..
 import { LAB_GUIDES } from '../../data/labGuides';
 import { LABS } from '../../data/labs';
 import { benchById, isTicket, TICKETS } from '../../data/tickets';
-import { useAccount } from '../../hooks/useAccount';
 import { useHaptics } from '../../hooks/useHaptics';
 import { useSettings } from '../../hooks/useSettings';
 import { aiConfigured, aiErrorMessage, labHint } from '../../lib/ai';
-import { getLabsDone, logActivity, markLabDone } from '../../lib/db';
-import { IosSession } from '../../lib/ios/cli';
+import { clearSavedLab, getLabsDone, getSavedLab, logActivity, markLabDone, saveLab } from '../../lib/db';
 import { showAlert } from '../../lib/alert';
 import { runningConfig } from '../../lib/ios/show';
 import { DeviceState } from '../../lib/ios/types';
 import { LOOK, tickOff, wayIn } from '../../lib/labHelp';
 import { onlineLine } from '../../lib/labView';
+import { Bench, bootLab, packBench, unpackBench } from '../../lib/savedLabs';
 import { XP } from '../../lib/scoring';
 import { font, space, useTheme } from '../../theme';
 
-function boot(labId: string): Record<string, IosSession> {
-  const lab = benchById(labId)!;
-  const out: Record<string, IosSession> = {};
-  for (const dev of lab.devices) {
-    const s = new IosSession({ kind: dev.kind, hostname: dev.name, connected: dev.connected });
-    for (const cmd of dev.setup ?? []) s.execute(cmd);
-    s.history = [];
-    s.accepted = [];
-    s.mode = 'user';
-    out[dev.name] = s;
-  }
-  return out;
-}
-
 export default function LabScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const db = useSQLiteContext();
+  const { colors } = useTheme();
+  const [loaded, setLoaded] = useState<{ id: string; bench: Bench | null } | null>(null);
+  useEffect(() => {
+    let current = true;
+    getSavedLab(db, id)
+      .catch(() => null)
+      .then((json) => current && setLoaded({ id, bench: unpackBench(id, json) }));
+    return () => {
+      current = false;
+    };
+  }, [db, id]);
+  if (loaded?.id !== id) return <View style={{ flex: 1, backgroundColor: colors.rack }} />;
   // Moving on to the next lab starts it fresh.
-  return <LabBench key={id} id={id} />;
+  return <LabBench key={id} id={id} saved={loaded.bench} />;
 }
-
-/** What was done in a lab, kept until the app closes, so leaving a lab never loses work. */
-interface Bench {
-  sessions: Record<string, IosSession>;
-  lines: Record<string, TermLine[]>;
-  active: string;
-  stepFrom: Record<string, number>;
-  hintsShown: number;
-}
-const BENCHES = new Map<string, Bench>();
 
 const LAB_HELP = [
   'The picture shows the network. The yellow box is the device you’re typing on.',
   'The card under it tells you what to do now. “Run” types that command for you.',
   'The black box is the command line. Every button in it is labelled with what it does.',
   'Steps tick themselves off when the device is set up right. There’s nothing to submit.',
-  'You can leave and come back. Your work stays here until you close the app.',
+  'You can leave and come back. Your work is saved, even if you close the app.',
 ];
 const TICKET_HELP = [
   'The picture shows the network. The yellow box is the device you’re typing on.',
   'Commands that start with “show” only look. They can’t change or break anything.',
   'When you spot the mistake, type the command that corrects it.',
   'The ticket closes by itself once everything under “It’s fixed when” is true.',
-  'You can leave and come back. Your work stays here until you close the app.',
+  'You can leave and come back. Your work is saved, even if you close the app.',
 ];
 
-function LabBench({ id }: { id: string }) {
+function LabBench({ id, saved }: { id: string; saved: Bench | null }) {
   const lab = benchById(id);
   const ticket = lab && isTicket(lab) ? lab.ticket : undefined;
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const { settings } = useSettings();
   const haptics = useHaptics();
-  const benchKey = `${useAccount().session?.account?.id ?? 'guest'}/${id}`;
-  const [saved] = useState(() => BENCHES.get(benchKey));
   const [resetKey, setResetKey] = useState(0);
-  const [sessions, setSessions] = useState(() => saved?.sessions ?? (lab ? boot(lab.id) : {}));
+  const [sessions, setSessions] = useState(() => saved?.sessions ?? bootLab(id));
   const deviceNames = Object.keys(sessions);
   const [active, setActive] = useState(saved?.active ?? deviceNames[0]);
   const [lines, setLines] = useState<Record<string, TermLine[]>>(saved?.lines ?? {});
@@ -120,9 +106,10 @@ function LabBench({ id }: { id: string }) {
 
   useEffect(() => {
     // Finished labs open fresh next time. Untouched ones have nothing to keep.
-    if (allDone) BENCHES.delete(benchKey);
-    else if (Object.keys(lines).length) BENCHES.set(benchKey, { sessions, lines, active, stepFrom, hintsShown });
-  }, [benchKey, allDone, sessions, lines, active, stepFrom, hintsShown]);
+    // If saving fails, the lab still works; it just won't be there next time.
+    if (allDone) clearSavedLab(db, id).catch(() => {});
+    else if (Object.keys(lines).length) saveLab(db, id, packBench({ sessions, lines, active, stepFrom, hintsShown })).catch(() => {});
+  }, [db, id, allDone, sessions, lines, active, stepFrom, hintsShown]);
 
   if (!lab) return <Lost />;
 
@@ -182,8 +169,8 @@ function LabBench({ id }: { id: string }) {
         text: 'Start over',
         style: 'destructive',
         onPress: () => {
-          BENCHES.delete(benchKey);
-          setSessions(boot(lab.id));
+          clearSavedLab(db, lab.id).catch(() => {});
+          setSessions(bootLab(lab.id));
           setResetKey((k) => k + 1);
           setLines({});
           setTick((t) => t + 1);

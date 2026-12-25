@@ -10,9 +10,9 @@ import Animated from 'react-native-reanimated';
 import { Cursor, LabUnits, Rack, Unit } from '../../components/Rack';
 import { Button, Card, Icon, Pressy, Screen, SectionHeader, Txt } from '../../components/ui';
 import { LABS } from '../../data/labs';
-import { TICKETS } from '../../data/tickets';
+import { benchById, isTicket, TICKETS } from '../../data/tickets';
 import { useFocusLoad } from '../../hooks/useLoad';
-import { getLabsDone, getRushBest, getSubnetStats } from '../../lib/db';
+import { getLabsDone, getOpenLabs, getRushBest, getSubnetStats } from '../../lib/db';
 import { enter, space, useTheme } from '../../theme';
 
 const LEVEL = ['', 'Beginner', 'Intermediate', 'Advanced'];
@@ -20,13 +20,14 @@ const LEVEL = ['', 'Beginner', 'Intermediate', 'Advanced'];
 export default function Labs() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
-  const { data } = useFocusLoad(async () => ({ subnet: await getSubnetStats(db), labs: await getLabsDone(db), rush: await getRushBest(db) }));
+  const { data } = useFocusLoad(async () => ({ subnet: await getSubnetStats(db), labs: await getLabsDone(db), rush: await getRushBest(db), open: await getOpenLabs(db) }));
   const go = (kind: string) => router.push({ pathname: '/subnet', params: { kind } });
   const labsDone = LABS.filter((l) => data?.labs.has(l.id)).length;
   const fixed = TICKETS.filter((t) => data?.labs.has(t.id)).length;
   const nextId = data ? LABS.find((l) => !data.labs.has(l.id))?.id : undefined;
 
   const nextLab = LABS.find((l) => l.id === nextId);
+  const resume = data?.open.last ? benchById(data.open.last) : undefined;
 
   return (
     <Screen tab background={colors.rack} ink={colors.onRack} title="Labs">
@@ -35,7 +36,18 @@ export default function Labs() {
         Practice on simulated routers and switches. You type real Cisco commands, and you can’t break anything.
       </Txt>
 
-      {nextLab && (
+      {resume ? (
+        <Card style={{ gap: space.sm }}>
+          <View style={{ gap: 2 }}>
+            <Txt variant="subhead" weight="700">
+              {isTicket(resume) ? 'You started this ticket' : 'You started this lab'}
+            </Txt>
+            <Txt variant="title2">{resume.title}</Txt>
+            <Txt variant="callout">Your commands are saved, so you can carry on from where you stopped.</Txt>
+          </View>
+          <Button title={isTicket(resume) ? 'Continue this ticket' : 'Continue this lab'} icon="play" onPress={() => router.push({ pathname: '/labs/[id]', params: { id: resume.id } })} />
+        </Card>
+      ) : nextLab && (
         <Card style={{ gap: space.sm }}>
           <View style={{ gap: 2 }}>
             <Txt variant="subhead" weight="700">
@@ -63,7 +75,7 @@ export default function Labs() {
           onOpen={(id) => router.push({ pathname: '/labs/[id]', params: { id } })}
           labs={LABS.map((l) => {
             const state = data?.labs.has(l.id) ? 'done' : l.id === nextId ? 'next' : 'todo';
-            return { id: l.id, title: l.title, state, detail: state === 'done' ? 'Done' : `${LEVEL[l.difficulty]}, ${l.tasks.length} steps` };
+            return { id: l.id, title: l.title, state, detail: data?.open.ids.has(l.id) ? 'Started, not finished' : state === 'done' ? 'Done' : `${LEVEL[l.difficulty]}, ${l.tasks.length} steps` };
           })}
         />
 

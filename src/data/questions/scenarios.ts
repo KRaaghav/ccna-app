@@ -77,7 +77,10 @@ const TEMPLATES: Template[] = [
       ];
       const hit = pick(rows, rng);
       const s = subnetInfo(hit.ip, hit.p);
-      const fresh = add(s.network, randInt(5, 2 ** (32 - hit.p) - 6, rng));
+      const drawn = add(s.network, randInt(5, 2 ** (32 - hit.p) - 6, rng));
+      // It has to be usable in its own /28, or a router would refuse it as a bad mask instead.
+      const part = ipToInt(drawn) % 16;
+      const fresh = add(drawn, part === 0 ? 2 : part === 15 ? -1 : 0);
       if (rows.filter((r) => inside(fresh, subnetInfo(r.ip, r.p).network, r.p)).length !== 1 || fresh === hit.ip) return null;
       return {
         question: `You enter "ip address ${fresh} 255.255.255.240" on Gi0/4, and the router says it overlaps with another interface. Which one?`,
@@ -94,7 +97,7 @@ const TEMPLATES: Template[] = [
       const m = mac(rng);
       const hex = m.replace(/\./g, '');
       const tidy = (h: string) => `FE80::${h.match(/.{4}/g)!.map((g) => g.replace(/^0+(?=.)/, '')).join(':')}`.toUpperCase();
-      const right = `FE80::${eui64InterfaceId(m)}`.toUpperCase();
+      const right = tidy(eui64InterfaceId(m).replace(/:/g, ''));
       const flip = (parseInt(hex.slice(0, 2), 16) ^ 2).toString(16).padStart(2, '0');
       return {
         question: `An interface with MAC address ${m} builds its link-local address with EUI-64. What is the address?`,
@@ -215,7 +218,7 @@ const TEMPLATES: Template[] = [
         exhibit: `S*    0.0.0.0/0 [1/0] via ${def}\n${rows.map((r) => `O     ${r.n}/${r.p} [110/${randInt(2, 40, rng)}] via ${r.via}`).join('\n')}`,
         right: match[0].via,
         wrong: uniq([rows.find((r) => r.p === 27)!.via, match[1].via, def, rows.find((r) => r.p === 24 && r.n === near[0].network)!.via]).filter((x) => x !== match[0].via),
-        why: `${dst} matches ${match.map((r) => `${r.n}/${r.p}`).join(' and ')}. The longest prefix wins, so the packet goes to ${match[0].via}. The default route is used only when nothing else matches.`,
+        why: `${dst} matches ${match.map((r) => `${r.n}/${r.p}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}. The longest prefix wins, so the packet goes to ${match[0].via}. The default route is used only when nothing else matches.`,
       };
     },
   },
@@ -733,7 +736,7 @@ const TEMPLATES: Template[] = [
         exhibit: `Port Security              : Enabled\nPort Status                : Secure-up\nViolation Mode             : ${mode}\nMaximum MAC Addresses      : ${max}\nTotal MAC Addresses        : ${now}\nLast Source Address:Vlan   : ${mac(rng)}:${randInt(1, 9, rng) * 10}\nSecurity Violation Count   : 0`,
         right,
         wrong: Object.values(ANS).filter((x) => x !== right),
-        why: full ? `The port already has ${now} of ${max} allowed addresses, so one more is a violation. ${mode} mode ${mode === 'Shutdown' ? 'turns the port off' : mode === 'Restrict' ? 'drops the extra frames and raises the counter' : 'drops the extra frames silently'}.` : `The port allows ${max} addresses and has learned ${now}, so there is room for one more.`,
+        why: full ? `The port already has ${now} of ${max} allowed addresses, so one more is a violation. ${mode} mode ${mode === 'Shutdown' ? 'turns the port off' : mode === 'Restrict' ? 'drops the extra frames and raises the counter' : 'drops the extra frames silently'}.` : `The port allows ${max} address${max === 1 ? '' : 'es'} and has learned ${now || 'none'}, so there is room for one more.`,
         difficulty: 2,
       };
     },
