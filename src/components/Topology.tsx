@@ -169,8 +169,11 @@ export function Topology({
                   // Slanted links: the label sits on the outer side, clear of both devices.
                   const lean = Math.sign(b.x - a.x) || 0;
                   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+                  // A link along the top edge has no room above, so its label sits right on the line.
+                  const raised = 32 + (crowded && i % 2 ? 15 : 0);
+                  const lift = (y: number) => (y - raised < 12 ? y - 10 : y - raised);
                   const at = flat
-                    ? { x: mid.x, y: mid.y - 32 - (crowded && i % 2 ? 15 : 0), anchor: 'middle' as const }
+                    ? { x: mid.x, y: lift(mid.y), anchor: 'middle' as const }
                     : upright
                       ? { x: mid.x + (lean < 0 ? -12 : lean > 0 ? 12 : 36), y: mid.y + 4, anchor: lean < 0 ? ('end' as const) : ('start' as const) }
                       : { x: mid.x - 10, y: mid.y + (b.y > a.y ? 26 : -8), anchor: 'end' as const };
