@@ -10,6 +10,8 @@ import { Platform } from 'react-native';
  */
 export async function startWebApp(): Promise<boolean> {
   if (Platform.OS !== 'web' || __DEV__ || !globalThis.navigator?.serviceWorker) return true;
+  // Asks the browser not to clear saved progress when space runs low.
+  globalThis.navigator.storage?.persist?.().catch(() => {});
   const ready = globalThis.navigator.serviceWorker.register('/sw.js').then(() => globalThis.navigator.serviceWorker.ready);
   if (globalThis.crossOriginIsolated) {
     ready.catch(() => {});

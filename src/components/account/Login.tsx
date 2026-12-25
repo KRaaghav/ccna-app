@@ -7,6 +7,7 @@ import { useAccount } from '../../hooks/useAccount';
 import { useDesk } from '../../hooks/useDesk';
 import { Account, MAX_NAME, MIN_PASSWORD, nameProblem, passwordProblem } from '../../lib/accounts';
 import { space, useTheme } from '../../theme';
+import { InstallTip } from '../InstallTip';
 import { DrawnMap } from '../DrawnMap';
 import { Button, Field, ListGroup, Pressy, Toggle, Txt } from '../ui';
 import { Icon } from '../ui/Icon';
@@ -33,7 +34,7 @@ function Heading({ title, body }: { title: string; body?: string }) {
 function Create({ onCode }: { onCode: (code: string) => Promise<void> }) {
   const { store, guestUsed, create } = useAccount();
   const [name, setName] = useState('');
-  const [locked, setLocked] = useState(true);
+  const [locked, setLocked] = useState(false);
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
   const [take, setTake] = useState(true);
@@ -62,7 +63,7 @@ function Create({ onCode }: { onCode: (code: string) => Promise<void> }) {
             Use a password
           </Txt>
           <Txt variant="footnote" tone="secondary">
-            Keeps other people on this device out
+            Only needed if other people use this device
           </Txt>
         </View>
         <Toggle label="Use a password" value={locked} onValueChange={setLocked} />
@@ -254,6 +255,7 @@ export function Login() {
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: desk ? 'center' : 'flex-start', padding: space.xl, gap: space.xl, width: '100%', maxWidth: 460, alignSelf: 'center' }}>
           {!desk && words}
           {!desk && <View style={{ height: 6, flexDirection: 'row', gap: 4, marginTop: -space.xs }}>{colors.topics.map((c) => <View key={c} style={{ flex: 1, borderRadius: 3, backgroundColor: c }} />)}</View>}
+          {!code && <InstallTip />}
           {body}
           {other}
         </ScrollView>

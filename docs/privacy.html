@@ -29,14 +29,17 @@
   <p>If you create an account, its name is stored only on your device. Passwords and recovery codes are stored there as salted hashes, never as plain text, and are never sent to us. We can't reset a password for you. Deleting an account in the app removes it and its progress from the device.</p>
 
   <h2>AI features</h2>
-  <p>When you use “Explain this”, the AI tutor, AI-generated practice or the lab coach, the app sends the following to our server:</p>
+  <p>When you use “Explain this”, the AI tutor, AI practice or “Check my work” in a lab, the app sends the following to our server:</p>
   <ul>
     <li>the question, its answer options, your answer and the correct answer, or</li>
     <li>the chat messages you type to the tutor, or</li>
     <li>your simulated lab configuration and the lab’s goal.</li>
   </ul>
   <p>Our server forwards this to Anthropic’s Claude API to generate a reply. Requests include a random install ID created by the app. It is used only to enforce a daily request limit, isn’t linked to your name or email, and request counts are deleted after about two days. We don’t store your messages. Please don’t type personal information into the tutor. Anthropic’s handling of API data is described in <a href="https://www.anthropic.com/legal/privacy">Anthropic’s privacy policy</a>.</p>
-  <p>If you never use the AI features, the app makes no network requests.</p>
+  <p>If this copy of Uplink has no AI server set up, these features don’t appear and none of this is sent.</p>
+
+  <h2>Problem reports</h2>
+  <p>“Report a problem” and “Report a mistake” open a form on GitHub, a separate website, only after you confirm. The form holds the question’s text and nothing about you. Reports are public, and GitHub’s own privacy policy applies there.</p>
 
   <h2>Notifications</h2>
   <p>Daily study reminders are scheduled locally on your device. No push token is collected.</p>

@@ -154,7 +154,7 @@ export default function Onboarding() {
                 When is your exam?
               </Txt>
               <Txt variant="body" tone="secondary">
-                We’ll count down and build a study plan around it.
+                We’ll count down and build a study plan around it. You can change both of these later in Settings.
               </Txt>
               {!noDate && (
                 <View style={{ alignItems: 'flex-start' }}>
@@ -164,8 +164,8 @@ export default function Onboarding() {
               <View style={{ alignItems: 'flex-start' }}>
                 <Chip label="I haven’t booked it yet" icon={noDate ? 'check' : undefined} selected={noDate} onPress={() => setNoDate(!noDate)} />
               </View>
-              <Txt variant="headline">Daily goal</Txt>
-              <Segmented label="Daily goal" value={goal} onChange={setGoal} options={[10, 20, 30, 50].map((n) => ({ value: n, label: `${n} Qs` }))} />
+              <Txt variant="headline">How many questions a day?</Txt>
+              <Segmented label="Questions a day" value={goal} onChange={setGoal} options={[10, 20, 30, 50].map((n) => ({ value: n, label: String(n) }))} />
             </View>
           ) : (
             <View style={{ alignItems: 'center', gap: space.lg }}>

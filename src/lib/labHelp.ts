@@ -20,6 +20,20 @@ export const whereAmI = (mode: Mode) => PLACE[mode];
 /** What you have to type first to reach global configuration. */
 export const wayIn = (mode: Mode): string[] => (mode === 'user' ? ['enable', 'configure terminal'] : mode === 'priv' ? ['configure terminal'] : []);
 
+/**
+ * Which of a step's commands have been run. A command that appears twice (like
+ * "no shutdown" on two ports) needs running twice before both are ticked.
+ */
+export function tickOff(commands: string[], typed: string[]): boolean[] {
+  const left = [...typed];
+  return commands.map((c) => {
+    const at = left.indexOf(c.toLowerCase());
+    if (at < 0) return false;
+    left.splice(at, 1);
+    return true;
+  });
+}
+
 const OPEN: Partial<Record<Mode, string>> = {
   if: 'Pick a port first, for example: interface g0/1',
   vlan: 'Open a VLAN first, for example: vlan 10',

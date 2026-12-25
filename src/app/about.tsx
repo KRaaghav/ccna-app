@@ -1,12 +1,13 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import React from 'react';
 import { Image, View } from 'react-native';
 import { Card, Icon, ListGroup, ListRow, Screen, SectionHeader, Txt } from '../components/ui';
+import { openReport } from '../lib/report';
 import { radius, space, useTheme } from '../theme';
 
 const DISCLAIMER = 'This app is not affiliated with or endorsed by Cisco. CCNA is a trademark of Cisco Systems.';
-const PRIVACY_URL = 'https://kraaghav.github.io/ccna-app/privacy.html';
 const SOURCE_URL = 'https://github.com/KRaaghav/ccna-app';
 
 export default function About() {
@@ -52,7 +53,8 @@ export default function About() {
         ))}
       </Card>
       <ListGroup>
-        <ListRow icon="shield" title="Full privacy policy" onPress={() => Linking.openURL(PRIVACY_URL)} />
+        <ListRow icon="shield" title="Full privacy policy" onPress={() => router.push('/privacy')} />
+        <ListRow icon="flag" title="Report a problem" subtitle="Opens a form on GitHub" onPress={() => openReport()} />
         <ListRow icon="code" title="Source code" subtitle="github.com/KRaaghav/ccna-app" onPress={() => Linking.openURL(SOURCE_URL)} />
       </ListGroup>
       <Txt variant="footnote" tone="secondary" center>

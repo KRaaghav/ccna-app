@@ -2,10 +2,11 @@
 
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useMemo, useRef, useState } from 'react';
-import { Keyboard, Modal, ScrollView, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Keyboard, Modal, ScrollView, ScrollViewInstance, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { HowItWorks } from '../../components/HowItWorks';
 import { Lost } from '../../components/Lost';
 import { Confetti } from '../../components/Confetti';
 import { LightStatusBar } from '../../components/LightStatusBar';
@@ -15,10 +16,11 @@ import { DeviceTabs, Rack, Unit } from '../../components/Rack';
 import { TicketTop } from '../../components/TicketTop';
 import { TermLine, Terminal, TerminalHandle } from '../../components/Terminal';
 import { Topology } from '../../components/Topology';
-import { Button, Icon, Screen, Txt } from '../../components/ui';
+import { Button, Icon, ListGroup, ListRow, Screen, SectionHeader, Txt } from '../../components/ui';
 import { LAB_GUIDES } from '../../data/labGuides';
 import { LABS } from '../../data/labs';
 import { benchById, isTicket, TICKETS } from '../../data/tickets';
+import { useAccount } from '../../hooks/useAccount';
 import { useHaptics } from '../../hooks/useHaptics';
 import { useSettings } from '../../hooks/useSettings';
 import { aiConfigured, aiErrorMessage, labHint } from '../../lib/ai';
@@ -27,7 +29,7 @@ import { IosSession } from '../../lib/ios/cli';
 import { showAlert } from '../../lib/alert';
 import { runningConfig } from '../../lib/ios/show';
 import { DeviceState } from '../../lib/ios/types';
-import { LOOK, wayIn } from '../../lib/labHelp';
+import { LOOK, tickOff, wayIn } from '../../lib/labHelp';
 import { onlineLine } from '../../lib/labView';
 import { XP } from '../../lib/scoring';
 import { font, space, useTheme } from '../../theme';
@@ -52,6 +54,31 @@ export default function LabScreen() {
   return <LabBench key={id} id={id} />;
 }
 
+/** What was done in a lab, kept until the app closes, so leaving a lab never loses work. */
+interface Bench {
+  sessions: Record<string, IosSession>;
+  lines: Record<string, TermLine[]>;
+  active: string;
+  stepFrom: Record<string, number>;
+  hintsShown: number;
+}
+const BENCHES = new Map<string, Bench>();
+
+const LAB_HELP = [
+  'The picture shows the network. The yellow box is the device you’re typing on.',
+  'The card under it tells you what to do now. “Run” types that command for you.',
+  'The black box is the command line. Every button in it is labelled with what it does.',
+  'Steps tick themselves off when the device is set up right. There’s nothing to submit.',
+  'You can leave and come back. Your work stays here until you close the app.',
+];
+const TICKET_HELP = [
+  'The picture shows the network. The yellow box is the device you’re typing on.',
+  'Commands that start with “show” only look. They can’t change or break anything.',
+  'When you spot the mistake, type the command that corrects it.',
+  'The ticket closes by itself once everything under “It’s fixed when” is true.',
+  'You can leave and come back. Your work stays here until you close the app.',
+];
+
 function LabBench({ id }: { id: string }) {
   const lab = benchById(id);
   const ticket = lab && isTicket(lab) ? lab.ticket : undefined;
@@ -59,23 +86,26 @@ function LabBench({ id }: { id: string }) {
   const { colors } = useTheme();
   const { settings } = useSettings();
   const haptics = useHaptics();
+  const benchKey = `${useAccount().session?.account?.id ?? 'guest'}/${id}`;
+  const [saved] = useState(() => BENCHES.get(benchKey));
   const [resetKey, setResetKey] = useState(0);
-  // A new resetKey rebuilds the devices from scratch.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const sessions = useMemo(() => (lab ? boot(lab.id) : {}), [lab, resetKey]);
+  const [sessions, setSessions] = useState(() => saved?.sessions ?? (lab ? boot(lab.id) : {}));
   const deviceNames = Object.keys(sessions);
-  const [active, setActive] = useState(deviceNames[0]);
-  const [lines, setLines] = useState<Record<string, TermLine[]>>({});
+  const [active, setActive] = useState(saved?.active ?? deviceNames[0]);
+  const [lines, setLines] = useState<Record<string, TermLine[]>>(saved?.lines ?? {});
   const [tick, setTick] = useState(0); // bump to re-run checks
-  const [hintsShown, setHintsShown] = useState(0);
+  const [hintsShown, setHintsShown] = useState(saved?.hintsShown ?? 0);
   const [coach, setCoach] = useState<string | null>(null);
   const [coachLoading, setCoachLoading] = useState(false);
   const [celebrated, setCelebrated] = useState(false);
   const [won, setWon] = useState<{ xp: number } | null>(null);
   const terminal = useRef<TerminalHandle>(null);
+  const page = useRef<ScrollViewInstance>(null);
+  const [rackY, setRackY] = useState(0);
+  const [benchY, setBenchY] = useState(0);
   const [looking, setLooking] = useState(false);
   // How much each device had been told when this step began, to tick off its commands.
-  const [stepFrom, setStepFrom] = useState<Record<string, number>>({});
+  const [stepFrom, setStepFrom] = useState<Record<string, number>>(saved?.stepFrom ?? {});
   const [finished, setFinished] = useState<Set<string>>(new Set());
 
   const states = useMemo(
@@ -88,12 +118,26 @@ function LabBench({ id }: { id: string }) {
   const doneCount = results.filter(Boolean).length;
   const allDone = results.length > 0 && doneCount === results.length;
 
+  useEffect(() => {
+    // Finished labs open fresh next time. Untouched ones have nothing to keep.
+    if (allDone) BENCHES.delete(benchKey);
+    else if (Object.keys(lines).length) BENCHES.set(benchKey, { sessions, lines, active, stepFrom, hintsShown });
+  }, [benchKey, allDone, sessions, lines, active, stepFrom, hintsShown]);
+
   if (!lab) return <Lost />;
 
+  const others = deviceNames.filter((d) => d !== active);
   const nextTask = results.indexOf(false);
   const guide = LAB_GUIDES[lab.id]?.[nextTask];
   const typed = sessions[active].accepted.slice(ticket ? 0 : (stepFrom[active] ?? 0));
+  const mode = sessions[active].mode;
+  const look = [...(mode === 'user' ? ['enable'] : []), ...LOOK[sessions[active].d.kind].map((c) => (mode === 'user' || mode === 'priv' ? c : `do ${c}`))];
   const run = (c: string) => terminal.current?.run(c);
+  // On a ticket the result is the point, so bring the command line into view.
+  const check = (c: string) => {
+    run(c);
+    page.current?.scrollTo({ y: rackY + benchY - space.sm, animated: true });
+  };
 
   const afterCommand = async () => {
     const before = results.filter(Boolean).length;
@@ -128,12 +172,34 @@ function LabBench({ id }: { id: string }) {
     }
   };
 
-  const welcome: TermLine[] = [{ text: `You’re connected to ${active}. Start with: enable`, kind: 'output' }];
+  const welcome: TermLine[] = [{ text: `This is ${active}’s command line. Start with: enable`, kind: 'output' }];
+
+  const hintsLeft = lab.hints.length - hintsShown;
+  const startOver = () =>
+    showAlert('Start over?', `Everything you’ve done in this ${ticket ? 'ticket' : 'lab'} is undone. Labs you’ve already finished still count.`, [
+      { text: 'Keep going', style: 'cancel' },
+      {
+        text: 'Start over',
+        style: 'destructive',
+        onPress: () => {
+          BENCHES.delete(benchKey);
+          setSessions(boot(lab.id));
+          setResetKey((k) => k + 1);
+          setLines({});
+          setTick((t) => t + 1);
+          setCelebrated(false);
+          setCoach(null);
+          setStepFrom({});
+          setHintsShown(0);
+          setLooking(false);
+        },
+      },
+    ]);
 
   const nextLab = (ticket ? TICKETS : LABS).find((l) => l.id !== lab.id && !finished.has(l.id));
 
   return (
-    <Screen keyboard background={colors.rack}>
+    <Screen keyboard background={colors.rack} scrollRef={page}>
       <LightStatusBar />
       <Stack.Screen options={{ title: lab.title, headerStyle: { backgroundColor: colors.rack }, headerTintColor: colors.onRack, headerTitleStyle: { color: colors.onRack, fontFamily: font.black } }} />
       {ticket && (
@@ -144,16 +210,28 @@ function LabBench({ id }: { id: string }) {
           </Txt>
         </View>
       )}
-      <Txt variant="body" color={colors.onRack}>
-        {lab.scenario}
-      </Txt>
-      <Topology topology={lab.topology} up={allDone} devices={deviceNames} active={active} onPick={setActive} />
+      <View style={{ gap: 4 }}>
+        <Txt variant="title3" color={colors.onRack} accessibilityRole="header">
+          {ticket ? 'What you know' : 'Your job'}
+        </Txt>
+        <Txt variant="body" color={colors.onRack}>
+          {lab.scenario}
+        </Txt>
+      </View>
+      {saved && (
+        <Txt variant="callout" weight="700" color={colors.onRack}>
+          Your earlier work is still here. For a clean start, tap Start over at the bottom.
+        </Txt>
+      )}
+      <HowItWorks title={ticket ? 'How repair tickets work' : 'How labs work'} ink={colors.onRack} points={ticket ? TICKET_HELP : LAB_HELP} />
+      <Topology topology={lab.topology} up={allDone} devices={deviceNames} active={active} onPick={others.length ? setActive : undefined} />
       {deviceNames.length > 1 && (
         <Txt variant="footnote" color={colors.onRack} center style={{ marginTop: -space.xs }}>
-          You’re connected to {active}. Tap a device to switch.
+          The yellow box is the device you’re typing on. Tap {others.join(' or ')} to switch.
         </Txt>
       )}
 
+      <View onLayout={(e) => setRackY(e.nativeEvent.layout.y)}>
       <Rack>
         <Unit>
           {allDone ? (
@@ -184,15 +262,29 @@ function LabBench({ id }: { id: string }) {
                   Find the problem
                 </Txt>
                 <Txt variant="callout" color={colors.plateInk}>
-                  Show commands let you look without changing anything. Compare what you see with the diagram, then fix what’s wrong.
+                  Run show commands to look around. They don’t change anything. Compare what you see with the picture above, then type the command that fixes it.
                 </Txt>
               </View>
+              {looking ? (
+                <View style={{ gap: space.xs }}>
+                  <Txt variant="callout" weight="700" color={colors.plateInk}>
+                    Tap Run on any of these to check {active}. You’ll be taken to the result in the command line below.
+                  </Txt>
+                  <CommandList commands={look} done={tickOff(look, typed)} onPick={check} />
+                </View>
+              ) : (
+                <Button size="md" kind="secondary" title="Show commands to try" icon="search" onPress={() => setLooking(true)} />
+              )}
             </View>
           )}
         </Unit>
 
+        <View onLayout={(e) => setBenchY(e.nativeEvent.layout.y)}>
         <Unit color="#34434F">
           <View style={{ paddingVertical: space.sm, gap: space.sm }}>
+            <Txt variant="headline" color="#FFFFFF" accessibilityRole="header">
+              {deviceNames.length > 1 ? 'Command line. Type on:' : `Command line for ${active}`}
+            </Txt>
             {deviceNames.length > 1 && <DeviceTabs names={deviceNames} active={active} onChange={setActive} />}
             <View style={{ marginHorizontal: -10 }}>
               <Terminal
@@ -207,27 +299,16 @@ function LabBench({ id }: { id: string }) {
             </View>
           </View>
         </Unit>
-
-        {ticket && !allDone && (
-          <Unit>
-            <View style={{ paddingVertical: space.sm, gap: space.sm }}>
-              {looking ? (
-                <CommandList commands={[...(sessions[active].mode === 'user' ? ['enable'] : []), ...LOOK[sessions[active].d.kind].map((c) => (sessions[active].mode === 'user' || sessions[active].mode === 'priv' ? c : `do ${c}`))]} typed={typed} onPick={run} />
-              ) : (
-                <Button size="md" kind="secondary" title="Show me where to look" icon="search" onPress={() => setLooking(true)} />
-              )}
-            </View>
-          </Unit>
-        )}
+        </View>
 
         <Unit>
           <View style={{ paddingVertical: space.sm, gap: space.xs }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Txt variant="headline" color={colors.plateInk} accessibilityRole="header" style={{ flex: 1 }}>
-                {ticket ? 'It’s fixed when' : 'All steps'}
+                {ticket ? 'It’s fixed when' : 'All the steps'}
               </Txt>
               <Txt variant="subhead" weight="700" color={colors.plateInk} style={{ fontVariant: ['tabular-nums'] }}>
-                {doneCount} of {lab.tasks.length}
+                {doneCount} of {lab.tasks.length} done
               </Txt>
             </View>
             {lab.tasks.map((t, i) => {
@@ -278,39 +359,45 @@ function LabBench({ id }: { id: string }) {
           </Unit>
         )}
       </Rack>
-
-      <View style={{ gap: space.xs }}>
-        {hintsShown < lab.hints.length && <Button size="md" kind="secondary" icon="bulb" title={hintsShown ? 'Another hint' : 'Show a hint'} onPress={() => setHintsShown(hintsShown + 1)} />}
-        {aiConfigured() ? (
-          <Button size="md" kind="secondary" icon="sparkles" title="Ask the lab coach" loading={coachLoading} onPress={askCoach} />
-        ) : (
-          <Button size="md" kind="secondary" icon="chat" title="Ask Pip about this" onPress={() => router.push({ pathname: '/tutor', params: { q: lab.title } })} />
-        )}
-        <Button
-          size="md"
-          kind="secondary"
-          icon="refresh"
-          title="Start over"
-          onPress={() =>
-            showAlert('Start this lab over?', 'Every device goes back to how it was at the beginning.', [
-              { text: 'Cancel', style: 'cancel' },
-              {
-                text: 'Start over',
-                style: 'destructive',
-                onPress: () => {
-            setResetKey((k) => k + 1);
-            setLines({});
-            setTick((t) => t + 1);
-            setCelebrated(false);
-            setCoach(null);
-            setStepFrom({});
-            setHintsShown(0);
-                },
-              },
-            ])
-          }
-        />
       </View>
+
+      {!allDone && (
+        <View style={{ gap: space.xs }}>
+          <SectionHeader title="Need help?" ink={colors.onRack} />
+          <ListGroup>
+            {hintsLeft > 0 ? (
+              <ListRow
+                icon="bulb"
+                title={hintsShown ? 'Show another hint' : 'Show a hint'}
+                subtitle={`Adds one clue above, under the steps. ${hintsLeft} left.`}
+                chevron={false}
+                onPress={() => setHintsShown(hintsShown + 1)}
+              />
+            ) : (
+              <ListRow icon="bulb" title="No hints left" subtitle="All of them are shown above, under the steps." />
+            )}
+            {aiConfigured() ? (
+              <ListRow
+                icon="sparkles"
+                title={coachLoading ? 'Checking your work…' : 'Check my work'}
+                subtitle="AI reads what you’ve set up so far and suggests what to look at next."
+                chevron={false}
+                onPress={() => !coachLoading && askCoach()}
+              />
+            ) : (
+              <ListRow
+                icon="chat"
+                title="Ask Pip about this subject"
+                subtitle="Opens a chat with an explanation. Your lab stays as it is."
+                onPress={() => router.push({ pathname: '/tutor', params: { q: lab.title } })}
+              />
+            )}
+          </ListGroup>
+        </View>
+      )}
+      <ListGroup>
+        <ListRow icon="refresh" title="Start over" subtitle={`Undoes everything you’ve done in this ${ticket ? 'ticket' : 'lab'}. Asks you first.`} chevron={false} onPress={startOver} />
+      </ListGroup>
 
       {won && (
         <Modal visible animationType="fade" onRequestClose={() => setWon(null)}>

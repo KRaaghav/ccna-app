@@ -45,6 +45,7 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - **Labs:** the rack, with Port Rush mounted on top.
 - **A lab** (`labs/[id]`): a blueprint of the network over a rack holding the task list and the console. The next task sits right above the prompt. Tap a device on the blueprint to open its console. When every task passes, the links turn green, traffic flows and the devices come online.
 - **Repair tickets** (`tickets`): complaints on paper tickets with a red strip, green once fixed. A ticket describes symptoms only. The bench never hints at the cause until you ask, and it explains the fault once it's closed.
+- **Lab buttons:** every button says in words what it does, never a bare symbol. Terminal keys name the real key underneath (“Finish word”, Tab key). A button that would do nothing is switched off. Help rows say what will happen, and anything that clears work asks first.
 - **Terminal:** wide tables scroll sideways. Never wrap a table, because the columns stop lining up.
 - **Catch-up quiz:** a yellow band on Study. Home suggests it when five or more missed questions are due.
 - **Subnet trainer:** its own keypad, the address split into network and host bits (only when asked), and a picture of the block after each answer. VLSM answers show the range carved up to scale.

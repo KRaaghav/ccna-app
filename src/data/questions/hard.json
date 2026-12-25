@@ -1114,12 +1114,12 @@
   "subtopic": "Configuration management",
   "type": "single",
   "difficulty": 3,
-  "question": "You run the same Terraform plan twice and nothing has changed in between. What happens the second time?",
+  "question": "You run \"terraform apply\" twice, and nothing has changed in between. What happens the second time?",
   "options": [
    "Nothing changes, because everything already matches",
    "Everything is created a second time",
    "Everything is deleted and rebuilt",
-   "The plan is refused"
+   "The second run is refused"
   ],
   "answer": 0,
   "explanation": "You describe the result you want, and Terraform compares it with what exists. If they match, there is nothing to do.",

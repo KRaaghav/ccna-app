@@ -162,9 +162,9 @@ export function Cursor({ color }: { color: string }) {
 export function DeviceTabs({ names, active, onChange }: { names: string[]; active: string; onChange: (name: string) => void }) {
   const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', gap: space.xs }} accessibilityRole="tablist" accessibilityLabel="Device">
+    <View style={{ flexDirection: 'row', gap: space.xs }} accessibilityRole="tablist" accessibilityLabel="Device to type on">
       {names.map((n) => (
-        <Pressy key={n} onPress={() => onChange(n)} accessibilityRole="tab" accessibilityLabel={`${n} console`} accessibilityState={{ selected: n === active }} style={{ flex: 1, alignItems: 'center', borderRadius: 8, backgroundColor: n === active ? colors.cta : '#4A5C6B' }}>
+        <Pressy key={n} onPress={() => onChange(n)} accessibilityRole="tab" accessibilityLabel={`Type on ${n}`} accessibilityState={{ selected: n === active }} style={{ flex: 1, alignItems: 'center', borderRadius: 8, backgroundColor: n === active ? colors.cta : '#4A5C6B' }}>
           <Txt variant="headline" weight="800" color={n === active ? colors.onCta : '#FFFFFF'}>
             {n}
           </Txt>

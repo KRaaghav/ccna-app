@@ -109,8 +109,17 @@ export class IosSession {
       if (r.kind === 'ambiguous') return [`% Ambiguous command:  "${line.trim()}"`];
       return [this.caret(line, r.tokenIndex + offset), INVALID];
     }
-    this.accepted.push(line.trim().toLowerCase());
+    this.accepted.push(this.expand(this.mode, line).toLowerCase());
     return r.node.run!({ args: r.args, negate }) ?? [];
+  }
+
+  /** Spells out short forms: "sh ip int br" becomes "show ip interface brief". */
+  private expand(mode: Mode, line: string): string {
+    const lead = /^\s*(do|no)\s+/i.exec(line)?.[0] ?? '';
+    const tree = this.trees[lead.trim().toLowerCase() === 'do' ? 'priv' : mode];
+    let out = '';
+    for (const word of tokenize(line.slice(lead.length))) out = `${complete(tree, out + word).trimEnd()} `;
+    return `${lead.trim() ? `${lead.trim()} ` : ''}${out}`.trim();
   }
 
   /** Every mode where this line would be a complete, valid command. */
@@ -144,8 +153,7 @@ export class IosSession {
       tokens.shift();
     }
     return helpFor(tree, tokens, partial)
-      .items.map((i) => i.word)
-      .slice(0, 12);
+      .items.map((i) => i.word);
   }
 
   private caret(line: string, tokenIndex: number): string {

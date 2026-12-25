@@ -192,7 +192,7 @@ export function Topology({
                   key={d}
                   onPress={() => onPick(d)}
                   hitSlop={4}
-                  accessibilityLabel={`Open the ${d} console`}
+                  accessibilityLabel={`Type on ${d}`}
                   accessibilityState={{ selected: d === active }}
                   style={{ position: 'absolute', left: p.x - 32, top: p.y - 26, width: 64, height: 68 }}
                 />

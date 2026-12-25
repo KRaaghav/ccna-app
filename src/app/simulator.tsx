@@ -6,13 +6,15 @@ import { View } from 'react-native';
 import { DeviceTabs, Rack, Unit } from '../components/Rack';
 import { LightStatusBar } from '../components/LightStatusBar';
 import { TermLine, Terminal } from '../components/Terminal';
-import { Button, Screen, Txt } from '../components/ui';
+import { ListGroup, ListRow, Screen, Txt } from '../components/ui';
+import { showAlert } from '../lib/alert';
 import { IosSession } from '../lib/ios/cli';
 import { font, space, useTheme } from '../theme';
 
 const WELCOME: TermLine[] = [
-  { text: 'Uplink IOS simulator. Type "?" for help, or tap the word hints.', kind: 'output' },
-  { text: 'Try: enable → configure terminal → hostname R1', kind: 'output' },
+  { text: 'Not sure where to start? Run these one at a time:', kind: 'output' },
+  { text: 'enable', kind: 'output' },
+  { text: 'show ip interface brief', kind: 'output' },
   { text: '', kind: 'output' },
 ];
 
@@ -28,13 +30,32 @@ export default function Simulator() {
   );
   const [lines, setLines] = useState<Record<string, TermLine[]>>({ router: WELCOME, switch: WELCOME });
 
+  const reset = () =>
+    showAlert('Reset both devices?', 'Everything you’ve typed on R1 and SW1 is cleared.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Reset',
+        style: 'destructive',
+        onPress: () => {
+          setVersion((v) => v + 1);
+          setLines({ router: WELCOME, switch: WELCOME });
+        },
+      },
+    ]);
+
   return (
     <Screen keyboard background={colors.rack}>
       <LightStatusBar />
       <Stack.Screen options={{ headerStyle: { backgroundColor: colors.rack }, headerTintColor: colors.onRack, headerTitleStyle: { color: colors.onRack, fontFamily: font.black } }} />
+      <Txt variant="callout" color={colors.onRack}>
+        A router and a switch to try commands on. There’s no task and no score. They reset when you leave this screen.
+      </Txt>
       <Rack>
         <Unit color="#34434F">
           <View style={{ paddingVertical: space.sm, gap: space.sm }}>
+            <Txt variant="headline" color="#FFFFFF" accessibilityRole="header">
+              Command line. Type on:
+            </Txt>
             <DeviceTabs names={['Router R1', 'Switch SW1']} active={which === 'router' ? 'Router R1' : 'Switch SW1'} onChange={(n) => setWhich(n === 'Router R1' ? 'router' : 'switch')} />
             <View style={{ marginHorizontal: -10 }}>
               <Terminal
@@ -42,26 +63,18 @@ export default function Simulator() {
                 session={sessions[which]}
                 lines={lines[which]}
                 setLines={(l) => setLines((prev) => ({ ...prev, [which]: l }))}
-                height={380}
+                height={240}
               />
             </View>
           </View>
         </Unit>
       </Rack>
-      <Txt variant="callout" color={colors.onRack}>
-        Abbreviations work (“sh ip int br”), “?” lists options, ⇥ completes a word and ↑ recalls history. This practice
-        simulator covers common CCNA commands, not every IOS feature.
+      <Txt variant="footnote" color={colors.onRack}>
+        This covers the commands you need for the CCNA, not every command on a real Cisco device. R1 and SW1 aren’t connected to each other here.
       </Txt>
-      <Button
-        size="md"
-        kind="secondary"
-        icon="refresh"
-        title="Reset devices"
-        onPress={() => {
-          setVersion((v) => v + 1);
-          setLines({ router: WELCOME, switch: WELCOME });
-        }}
-      />
+      <ListGroup>
+        <ListRow icon="refresh" title="Reset both devices" subtitle="Puts R1 and SW1 back to how they were when you opened this. Asks you first." chevron={false} onPress={reset} />
+      </ListGroup>
     </Screen>
   );
 }

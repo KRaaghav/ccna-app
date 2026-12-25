@@ -1,11 +1,13 @@
-// A simulated IOS terminal: scrollback, prompt line, word hints, and Tab / ? / history keys.
+// A simulated IOS terminal: scrollback, prompt line, word hints, and labelled
+// buttons for what Enter, Tab, ? and the arrow keys do on real equipment.
 
 import React, { useImperativeHandle, useRef, useState } from 'react';
-import { ScrollView, ScrollViewInstance, Text, TextInput, TextInputInstance, View } from 'react-native';
+import { Platform, ScrollView, ScrollViewInstance, Text, TextInput, TextInputInstance, View } from 'react-native';
 import { IosSession } from '../lib/ios/cli';
 import { explainError, whereAmI } from '../lib/labHelp';
 import { TermLine, termBlocks } from '../lib/termBlocks';
 import { fontFamilyMono, radius, space, useTheme } from '../theme';
+import { HowItWorks } from './HowItWorks';
 import { Icon, Pressy, Txt } from './ui';
 
 export type { TermLine };
@@ -15,20 +17,43 @@ export interface TerminalHandle {
   run: (command: string) => void;
 }
 
-function Key({ label, onPress, a11y, main }: { label: string; onPress: () => void; a11y: string; main?: boolean }) {
+/** One terminal button: what it does, and the key that does it on a real device. */
+function Key({ label, keyName, onPress, a11y, main, disabled }: { label: string; keyName: string; onPress: () => void; a11y: string; main?: boolean; disabled?: boolean }) {
+  const ink = disabled ? '#8E9AAD' : main ? '#14213A' : '#FFFFFF';
   return (
     <Pressy
       onPress={onPress}
-      pressScale={0.92}
+      disabled={disabled}
+      pressScale={0.95}
+      hitSlop={0}
       accessibilityLabel={a11y}
-      style={{ paddingHorizontal: space.sm, borderRadius: radius.sm, backgroundColor: main ? '#FFCC1F' : '#232836', minWidth: 48, alignItems: 'center' }}
+      style={{ flexGrow: 1, flexBasis: main ? '100%' : '46%', minHeight: 48, paddingHorizontal: space.xs, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: disabled ? '#171C28' : main ? '#FFCC1F' : '#2A3142', alignItems: 'center' }}
     >
-      <Text maxFontSizeMultiplier={1.4} style={{ color: main ? '#14213A' : '#FFFFFF', fontWeight: '700', fontFamily: fontFamilyMono, fontSize: 15 }}>
+      <Txt variant="subhead" weight="700" color={ink} center>
         {label}
-      </Text>
+      </Txt>
+      <Txt variant="footnote" color={disabled ? '#8E9AAD' : main ? '#14213A' : '#C9D3DF'} center>
+        {keyName}
+      </Txt>
     </Pressy>
   );
 }
+
+// Notices also start with %, such as a port coming up. Only real problems are red.
+const isError = (t: string) => /^% ?[A-Z][a-z]/.test(t) && !/Creating|Generating/.test(t);
+
+/** The words people need most, shown before the rest. */
+const COMMON = ['enable', 'show', 'configure', 'interface', 'vlan', 'router', 'ip', 'switchport', 'no'];
+const rank = (w: string) => (COMMON.includes(w) ? COMMON.indexOf(w) : COMMON.length);
+
+const KEY_HELP = [
+  'Run command: carries out the line you typed. Nothing happens until you run it.',
+  'Finish word: type the first few letters, like “conf”, and it fills in the rest.',
+  'What can I type: lists every word that fits next, with a short description.',
+  'Earlier command and Later command: step through what you already ran, so you can run it again or fix a typo.',
+  'Suggested words: tap one to add it to your line. It doesn’t run anything.',
+  'Short forms work too. “sh ip int br” is the same as “show ip interface brief”.',
+];
 
 export function Terminal({
   session,
@@ -87,7 +112,11 @@ export function Terminal({
   const hints = session
     .suggestions(input)
     .filter((h) => !h.startsWith('<') && !/^[A-Z]/.test(h) && h !== input.trim())
-    .slice(0, 8);
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, 6);
+  const finished = input.trim() ? session.complete(input) : input;
+  const canFinish = finished !== input;
+  const ran = session.history.length > 0;
 
   return (
     <View style={{ backgroundColor: colors.terminalBg, borderRadius: radius.lg, overflow: 'hidden' }}>
@@ -108,7 +137,7 @@ export function Terminal({
                 fontFamily: fontFamilyMono,
                 fontSize: 13,
                 lineHeight: 18,
-                color: l.kind === 'input' ? colors.terminalInput : l.text.startsWith('%') ? colors.terminalError : colors.terminalText,
+                color: l.kind === 'input' ? colors.terminalInput : isError(l.text) ? colors.terminalError : colors.terminalText,
               }}
             >
               {l.text || ' '}
@@ -122,7 +151,7 @@ export function Terminal({
             <View key={i}>{text}</View>
           );
         })}
-        <Pressy onPress={() => inputRef.current?.focus()} pressScale={1} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 32 }} accessibilityLabel="Focus command input">
+        <Pressy onPress={() => inputRef.current?.focus()} pressScale={1} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 32 }} accessibilityLabel="Type a command">
           <Text numberOfLines={1} style={{ flexShrink: 0, fontFamily: fontFamilyMono, fontSize: 13, color: colors.terminalInput }}>{session.prompt()}</Text>
           <TextInput
             ref={inputRef}
@@ -138,10 +167,18 @@ export function Terminal({
             autoCorrect={false}
             spellCheck={false}
             autoComplete="off"
+            onKeyPress={(e) => {
+              // On a computer the real keys work. Tab only stays here when it has a word to finish.
+              const key = e.nativeEvent.key;
+              if (Platform.OS !== 'web' || !(key === 'ArrowUp' || key === 'ArrowDown' || (key === 'Tab' && canFinish))) return;
+              e.preventDefault();
+              if (key === 'Tab') setInput(finished);
+              else history(key === 'ArrowUp' ? -1 : 1);
+            }}
             keyboardType="ascii-capable"
             returnKeyType="send"
             keyboardAppearance="dark"
-            placeholder="Type a command"
+            placeholder="Tap here to type"
             placeholderTextColor="#75839A"
             accessibilityLabel={`Command input. Prompt ${session.prompt()}`}
             style={{ flex: 1, minWidth: 0, fontFamily: fontFamilyMono, fontSize: 13, color: colors.terminalInput, padding: 0, margin: 0, minHeight: 28 }}
@@ -155,36 +192,41 @@ export function Terminal({
           {tip ?? `${place.title}. ${place.tip}`}
         </Txt>
       </View>
-      <ScrollView
-        horizontal
-        keyboardShouldPersistTaps="always"
-        showsHorizontalScrollIndicator={false}
-        style={{ borderTopWidth: 1, borderTopColor: '#232836' }}
-        contentContainerStyle={{ padding: space.xs, gap: space.xs, alignItems: 'center' }}
-      >
-        <Key label="Enter" a11y="Run the command" onPress={() => submit()} main />
-        <Key label="⇥" a11y="Tab complete" onPress={() => setInput(session.complete(input))} />
-        <Key label="?" a11y="Show help" onPress={() => submit(input + '?')} />
-        <Key label="↑" a11y="Previous command" onPress={() => history(-1)} />
-        <Key label="↓" a11y="Next command" onPress={() => history(1)} />
-        {hints.map((h) => (
-          <Pressy
-            key={h}
-            pressScale={0.94}
-            accessibilityLabel={`Insert ${h}`}
-            onPress={() => {
-              const base = /\s$/.test(input) || !input ? input : input.replace(/\S+$/, '');
-              setInput(`${base}${h} `);
-              inputRef.current?.focus();
-            }}
-            style={{ paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, borderColor: '#3A4152' }}
-          >
-            <Text maxFontSizeMultiplier={1.4} style={{ color: colors.terminalText, fontFamily: fontFamilyMono, fontSize: 13 }}>
-              {h}
-            </Text>
-          </Pressy>
-        ))}
-      </ScrollView>
+      <View style={{ borderTopWidth: 1, borderTopColor: '#232836', padding: space.sm, gap: space.sm }}>
+        <View style={{ gap: 6, minHeight: 78 }}>
+          <Txt variant="footnote" weight="700" color="#C9D3DF">
+            {hints.length ? 'Suggested words. Tap one to add it to your line:' : 'No suggestions for this line. Run it, or tap “What can I type”.'}
+          </Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+            {hints.map((h) => (
+              <Pressy
+                key={h}
+                pressScale={0.94}
+                hitSlop={0}
+                accessibilityLabel={`Add the word ${h}`}
+                onPress={() => {
+                  const base = /\s$/.test(input) || !input ? input : input.replace(/\S+$/, '');
+                  setInput(`${base}${h} `);
+                  inputRef.current?.focus();
+                }}
+                style={{ paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, borderColor: '#5B6780' }}
+              >
+                <Text maxFontSizeMultiplier={1.4} style={{ color: colors.terminalText, fontFamily: fontFamilyMono, fontSize: 13 }}>
+                  {h}
+                </Text>
+              </Pressy>
+            ))}
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+          <Key label="Run command" keyName="Enter key" a11y="Run command" onPress={() => submit()} main disabled={!input.trim()} />
+          <Key label="Finish word" keyName="Tab key" a11y="Finish word" onPress={() => setInput(finished)} disabled={!canFinish} />
+          <Key label="What can I type" keyName="? key" a11y="What can I type" onPress={() => submit(input + '?')} />
+          <Key label="Earlier command" keyName="Up arrow" a11y="Earlier command" onPress={() => history(-1)} disabled={!ran} />
+          <Key label="Later command" keyName="Down arrow" a11y="Later command" onPress={() => history(1)} disabled={histIdx === null} />
+        </View>
+        <HowItWorks title="What these buttons do" ink="#FFFFFF" points={KEY_HELP} />
+      </View>
     </View>
   );
 }

@@ -13,7 +13,7 @@ import { LABS } from '../../data/labs';
 import { TICKETS } from '../../data/tickets';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { getLabsDone, getRushBest, getSubnetStats } from '../../lib/db';
-import { enter, GUTTER, space, useTheme } from '../../theme';
+import { enter, space, useTheme } from '../../theme';
 
 const LEVEL = ['', 'Beginner', 'Intermediate', 'Advanced'];
 
@@ -132,15 +132,15 @@ export default function Labs() {
           </Unit>
         </Pressy>
         <Animated.View entering={enter(1)}>
-          <Pressy onPress={() => router.push('/simulator')} pressScale={0.985} sink={2} accessibilityLabel="IOS simulator. Free-play router and switch command line.">
+          <Pressy onPress={() => router.push('/simulator')} pressScale={0.985} sink={2} accessibilityLabel="Command line sandbox. A router and a switch to try any command on.">
             <Unit color="#34434F">
               <View style={{ paddingVertical: space.sm, gap: space.xs }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
                   <Txt variant="headline" color="#FFFFFF" style={{ flex: 1 }}>
-                    Free practice
+                    Command line sandbox
                   </Txt>
                   <Txt variant="footnote" color="#D5DEE6">
-                    Try any command
+                    No task, no score
                   </Txt>
                 </View>
                 <View style={{ backgroundColor: colors.terminalBg, borderRadius: 5, padding: space.sm, gap: 4 }}>
@@ -170,10 +170,13 @@ export default function Labs() {
                   {data?.subnet.solved ?? 0} solved
                 </Txt>
               </View>
+              <Txt variant="footnote" color={colors.plateMuted}>
+                Pick one to start. IPv4: find the network, hosts and mask. VLSM: split a network into right-sized pieces. IPv6: shorten and expand addresses.
+              </Txt>
               <View style={{ flexDirection: 'row', gap: space.xs }}>
-                <Button size="md" title="IPv4" accessibilityHint="Network, broadcast, hosts, masks and wildcards" onPress={() => go('ipv4')} style={{ flex: 1 }} />
-                <Button size="md" title="VLSM" accessibilityHint="Split a /24 into right-sized subnets" onPress={() => go('vlsm')} style={{ flex: 1 }} />
-                <Button size="md" title="IPv6" accessibilityHint="Shorten, expand and EUI-64" onPress={() => go('ipv6')} style={{ flex: 1 }} />
+                <Button size="md" kind="secondary" title="IPv4" accessibilityHint="Network, broadcast, hosts, masks and wildcards" onPress={() => go('ipv4')} style={{ flex: 1 }} />
+                <Button size="md" kind="secondary" title="VLSM" accessibilityHint="Split a /24 into right-sized subnets" onPress={() => go('vlsm')} style={{ flex: 1 }} />
+                <Button size="md" kind="secondary" title="IPv6" accessibilityHint="Shorten, expand and EUI-64" onPress={() => go('ipv6')} style={{ flex: 1 }} />
               </View>
             </View>
           </Unit>

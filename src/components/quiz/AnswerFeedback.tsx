@@ -11,6 +11,7 @@ import { useSettings } from '../../hooks/useSettings';
 import { TOPICS_MAP } from '../../data/blueprint';
 import { aiConfigured, aiErrorMessage, explainAnswer } from '../../lib/ai';
 import { reportQuestion, toggleBookmark } from '../../lib/db';
+import { openReport } from '../../lib/report';
 import { fillTypo, formatAnswer } from '../../lib/scoring';
 import { Question, UserResponse } from '../../lib/types';
 import { duration, radius, space, useTheme } from '../../theme';
@@ -111,7 +112,7 @@ export function AnswerFeedback({
       </View>
       {correct && fillTypo(q, response) && (
         <Txt variant="footnote" tone="secondary">
-          Tiny typo, still counted! It’s spelled <Txt variant="footnote" weight="700">{fillTypo(q, response)}</Txt>.
+          Small typo, still counted. It’s spelled <Txt variant="footnote" weight="700">{fillTypo(q, response)}</Txt>.
         </Txt>
       )}
       {!correct && (q.type === 'order' || q.type === 'match') && <Txt variant="callout" weight="700">{formatAnswer(q)}</Txt>}
@@ -145,7 +146,10 @@ export function AnswerFeedback({
         {(!aiConfigured() || aiFailed) && (
           <Button size="md" full={false} kind="secondary" icon="chat" title="Ask Pip" accessibilityHint="Opens Pip with this question" onPress={askPip} />
         )}
-        {q.source === 'ai' && <Button size="md" full={false} kind="tertiary" icon="flag" title="Report" onPress={report} />}
+        {q.source !== 'ai' && (
+          <Button size="md" full={false} kind="tertiary" icon="flag" title="Report a mistake" accessibilityHint="Opens a form on GitHub with this question filled in" onPress={() => openReport(q)} />
+        )}
+        {q.source === 'ai' && <Button size="md" full={false} kind="tertiary" icon="flag" title="Report and hide" onPress={report} />}
       </View>
     </Animated.View>
   );

@@ -1,5 +1,7 @@
 # Launch checklist: App Store and Google Play
 
+**Sending it to people now?** You don’t need any of this. See “Share it with people” in the README: the web app works from a link.
+
 **🧑 = only you can do this.** It needs an account, money, a signature or a public action. Everything else is already done in the repo.
 
 ## 0. Already done in the repo ✅
@@ -27,7 +29,7 @@ npx eas-cli@latest env:create --name EXPO_PUBLIC_AI_URL --value https://uplink-a
 Skip this and the app still works fully offline; the AI buttons show a friendly “not set up” message.
 
 ## 3. Host the privacy policy 🧑
-The repo needs to be on GitHub for this. Create it, push, then go to **Settings → Pages → Deploy from a branch → `main` / `/docs`**. Check that `https://<you>.github.io/ccna-app/privacy.html` loads. If your URL is different, update `PRIVACY_URL` in `src/app/about.tsx`.
+The repo needs to be on GitHub for this. Create it, push, then go to **Settings → Pages → Deploy from a branch → `main` / `/docs`**. Check that `https://<you>.github.io/ccna-app/privacy.html` loads. The stores need this public address. Inside the app, the policy is its own screen (`src/app/privacy.tsx`), so keep the two in step.
 
 ## 4. Build 🧑
 ```bash
@@ -71,17 +73,17 @@ The first iOS build asks to sign in with your Apple ID and creates the certifica
 ## 7. Store listing text (ready to paste)
 - **Name:** Uplink: CCNA Study
 - **Subtitle (iOS, 30 characters):** Quizzes, subnetting & labs
-- **Short description (Android, 80 characters):** Free CCNA 200-301 prep: exams, subnetting, flashcards, IOS labs and an AI tutor.
+- **Short description (Android, 80 characters):** Free CCNA 200-301 prep: exams, subnetting, flashcards, IOS labs. No ads.
 - **Description:**
   > Study for the CCNA 200-301 faster, and have more fun doing it. Uplink is free, with no ads and no paywall.
   >
-  > • 186 original practice questions across all 6 exam sections
-  > • A practice exam for every section, plus a 100-question timed mock exam weighted like the real test
-  > • 38 study topics with key points and quick checks
+  > • 1,148 original practice questions across all 6 exam sections
+  > • A practice exam for every section, plus four 100-question timed mock exams, each at three difficulty levels
+  > • 36 study topics with key points and quick checks
   > • Subnetting trainer: IPv4, VLSM and IPv6 drills with step-by-step solutions
   > • Spaced-repetition flashcards for ports, commands, acronyms and more
-  > • A simulated Cisco IOS command line with 11 guided labs that check your work as you type
-  > • An AI tutor that explains your mistakes in plain English
+  > • A simulated Cisco IOS command line with 11 guided labs and 10 broken networks to fix
+  > • Pip, a built-in helper that answers questions about any topic
   > • Streaks, XP, badges, a daily challenge and a study plan built around your exam date
   > • Works offline (except the AI features), with dark mode and large-text support
   >

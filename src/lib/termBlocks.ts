@@ -13,7 +13,8 @@ export interface TermBlock {
 
 /** About how many characters fit across the terminal on a small iPhone. */
 const FITS = 34;
-const isTableRow = (t: string) => t.length > FITS && /\S {2,}\S/.test(t);
+// Two spaces after a full stop is just how IOS writes sentences.
+const isTableRow = (t: string) => t.length > FITS && /[^\s.] {2,}\S/.test(t);
 
 export function termBlocks(lines: TermLine[]): TermBlock[] {
   const out: TermBlock[] = [];

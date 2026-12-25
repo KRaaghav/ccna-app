@@ -13,7 +13,7 @@ No ads and no paywall.
 
 | Area | What's included |
 |---|---|
-| **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 1,148 original questions in total: 522 written one by one, and 220 scenarios (subnets, routing tables, spanning tree, access lists) whose answers are worked out by tested code. |
+| **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 1,148 original questions in total: 778 written one by one, and 370 scenarios (subnets, routing tables, spanning tree, access lists) whose answers are worked out by tested code. |
 | **Accounts** | Log in with a name and an optional password. Each account has its own progress and settings, so people can share a device. Everything stays on the device: there’s no server and no email. You can also carry on without an account. |
 | **Quiet car** | A calm place of its own: a night train window, breathing with the moon, Lantern Sky, or just looking out. Optional rain and train sounds, off by default. |
 | **Pip’s locker** | 32 things to earn by studying: hats, face and held items, paint colors, and places for Pip to stand. |
@@ -22,7 +22,7 @@ No ads and no paywall.
 | **Flashcards** | SM-2 spaced repetition. Decks: ports, OSI/TCP-IP, show commands, acronyms, administrative distance and key terms. Swipe right if you know it, left if you're still learning. |
 | **Progress** | A strength map of all 36 topics, mastery per section, an accuracy chart, a readiness score, stats and badges. |
 | **Habits** | Daily goal, XP and levels, streaks with streak freezes, badges, a study plan built from your exam date, a Pomodoro timer and a daily reminder. |
-| **IOS simulator** | Router and switch CLI with abbreviations, `?` help, tab-complete, history and `show` commands. |
+| **Command line sandbox** | A router and a switch with labelled buttons for Enter, Tab, `?` and the arrow keys, short forms and `show` commands. |
 | **Guided labs** | 11 labs with tappable topology diagrams and live auto-checks: VLANs and trunking, inter-VLAN routing, static and floating routes, OSPF, standard and extended ACLs, NAT/PAT, DHCP, port security, SSH and EtherChannel. |
 | **Repair tickets** | 10 broken networks. You get a complaint, use `show` commands to find the cause, and fix it. Closing a ticket explains what was wrong. |
 | **Catch-up quiz** | Missed questions come back after 1, 3, 7 and 21 days. The rest of the session comes from the topics that would raise your score most. |
@@ -56,8 +56,22 @@ npm run web:app     # builds the web app and serves it at http://localhost:4173
 - Wide windows get side navigation, two columns and keyboard shortcuts (press `?` to see them). Narrow ones look like the phone app.
 - After the first visit it works offline, and the browser can install it as an app.
 - Progress is stored in that browser. To move it, use Settings to export and import.
-- The browser database only works on `localhost` or an `https://` address. To put it online, upload the `dist` folder from `npm run web:build` to any static host that serves `index.html` for unknown paths.
+- The browser database only works on `localhost` or an `https://` address. To send it to other people, see “Share it with people” below.
 
+
+## Share it with people
+
+The web app is the way to give Uplink to others. They open a link: nothing to install, no Expo Go, and your Mac doesn't need to be on.
+
+1. Run `npm run web:build`. It makes a folder called `dist`.
+2. Open [app.netlify.com/drop](https://app.netlify.com/drop), sign in with a free account and drag the `dist` folder onto the page.
+3. You get an `https://….netlify.app` address. Open it yourself first, then send it.
+
+To update it later, build again and drag the new `dist` folder onto the same site's Deploys page. Keep the same address: progress is saved per address, so a new one starts everyone from zero.
+
+Any other static host works too, if it serves the site from the top of its address (not a subfolder) and sends `index.html` for unknown paths. GitHub Pages project sites use a subfolder, so they don't work as they are.
+
+**iPhone users** should add it to their Home Screen before they start (the first screen shows how). Safari can delete a website's saved progress after a week without a visit.
 
 ## 1. Run it on your iPhone
 
@@ -79,7 +93,7 @@ Expo Go has to support the same Expo SDK version as this project (SDK 58). If it
 ### Run the tests
 
 ```bash
-npm test            # 314 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab and repair ticket, Catch-up quiz, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
+npm test            # 317 unit tests: subnet math, scoring, SM-2, streaks, quiz builder, IOS parser, every lab and repair ticket, Catch-up quiz, theme contrast, map geometry, lessons, Port Rush, weekly pass, question accuracy
 npx expo-doctor     # Expo project health check
 npm run typecheck   # TypeScript
 npx expo lint       # ESLint

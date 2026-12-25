@@ -1,4 +1,4 @@
-// "Show me how" for every guided lab: one entry per task, in the same order as
+// The "Show the commands" list for every guided lab: one entry per task, in the same order as
 // the lab's tasks. Commands start from global configuration mode; the screen
 // adds "enable" and "configure terminal" when you're not there yet.
 

@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { showAlert } from '../lib/alert';
+import { InstallTip } from '../components/InstallTip';
 import { DateField } from '../components/DateField';
 import { Avatar } from '../components/account/Avatar';
 import { useAccount } from '../hooks/useAccount';
@@ -12,6 +13,7 @@ import { importQuestionFile, restoreBackup, shareBackup } from '../lib/backup';
 import { resetProgress } from '../lib/db';
 import { BARE, toSaved } from '../lib/locker';
 import { disableDailyReminder, enableDailyReminder } from '../lib/notifications';
+import { openReport } from '../lib/report';
 import { dayKey } from '../lib/streak';
 import { space, useTheme } from '../theme';
 
@@ -57,7 +59,7 @@ export default function SettingsScreen() {
           <View style={{ flex: 1, gap: 2 }}>
             <Txt variant="title3">{account?.name ?? 'Not logged in'}</Txt>
             <Txt variant="footnote" tone="secondary">
-              {account ? 'Name, password and log out' : 'Create an account to protect your progress'}
+              {account ? 'Name, password and log out' : 'An account keeps your progress separate from other people on this device'}
             </Txt>
           </View>
           <Icon name="chevronRight" size={18} color={colors.textSecondary} />
@@ -76,9 +78,9 @@ export default function SettingsScreen() {
           ]}
         />
       </Card>
-      <ListGroup>
+      {Platform.OS !== 'web' && <ListGroup>
         <ListRow icon="phone" title="Vibration" subtitle="Only for answers and big moments" right={<Toggle label="Vibration" value={settings.haptics} onValueChange={(v) => update({ haptics: v })} />} />
-      </ListGroup>
+      </ListGroup>}
 
       <SectionHeader title="Study" />
       <ListGroup>
@@ -98,7 +100,7 @@ export default function SettingsScreen() {
       </ListGroup>
       <Card style={{ gap: space.sm }}>
         <Txt variant="subhead" weight="600">
-          Daily goal: questions per day
+          Questions per day
         </Txt>
         <Segmented
           label="Daily goal in questions"
@@ -109,6 +111,9 @@ export default function SettingsScreen() {
         <Txt variant="subhead" weight="600">
           Study hours per week
         </Txt>
+        <Txt variant="footnote" tone="secondary" style={{ marginTop: -space.xs }}>
+          Sets how much your study plan asks of you each week
+        </Txt>
         <Segmented
           label="Study hours per week"
           value={settings.hoursPerWeek}
@@ -117,8 +122,9 @@ export default function SettingsScreen() {
         />
       </Card>
 
-      <SectionHeader title="Daily reminder" />
-      <ListGroup>
+      {/* Browsers can't schedule a daily reminder, so the web app doesn't offer one. */}
+      {Platform.OS !== 'web' && <SectionHeader title="Daily reminder" />}
+      {Platform.OS !== 'web' && <ListGroup>
         <ListRow icon="bell" title="Remind me to study" right={<Toggle label="Daily reminder" value={settings.reminderEnabled} onValueChange={toggleReminder} />} />
         <ListRow
           icon="clock"
@@ -135,17 +141,21 @@ export default function SettingsScreen() {
             />
           }
         />
-      </ListGroup>
+      </ListGroup>}
 
       <SectionHeader title="Your data" />
+      <InstallTip />
       <Txt variant="footnote" tone="secondary">
-        Everything is stored only on this device. Back it up to move to a new device.
+        {Platform.OS === 'web'
+          ? 'Your progress is stored only in this browser. Clearing your browsing data deletes it, so save a backup file now and then. To move to another device, save a backup here and restore it there.'
+          : 'Your progress is stored only on this device. To move to another device, save a backup here and restore it there.'}
       </Txt>
       <ListGroup>
-        <ListRow icon="upload" title="Export progress backup" onPress={() => run(() => shareBackup(db))} />
+        <ListRow icon="upload" title="Save a backup file" subtitle="Your answers, streak, cards and badges in one file" onPress={() => run(() => shareBackup(db))} />
         <ListRow
           icon="download"
-          title="Restore from backup"
+          title="Restore from a backup file"
+          subtitle="Replaces the progress on this device. Asks you first."
           onPress={() =>
             showAlert('Restore a backup?', 'This replaces your current progress with the backup file.', [
               { text: 'Cancel', style: 'cancel' },
@@ -163,8 +173,8 @@ export default function SettingsScreen() {
         />
         <ListRow
           icon="document"
-          title="Import questions (JSON)"
-          subtitle="Add your own question file"
+          title="Add your own questions"
+          subtitle="For teachers: needs a .json question file"
           onPress={() =>
             run(async () => {
               const r = await importQuestionFile(db);
@@ -180,6 +190,7 @@ export default function SettingsScreen() {
           icon="trash"
           iconColor={colors.danger}
           title="Reset all progress"
+          subtitle="Deletes answers, streak, XP, cards and badges. Asks you first."
           chevron={false}
           onPress={() => {
             showAlert('Reset everything?', 'This deletes all your answers, streaks, XP, flashcard progress and badges. It can’t be undone.', [
@@ -200,6 +211,8 @@ export default function SettingsScreen() {
       </ListGroup>
 
       <ListGroup>
+        <ListRow icon="flag" title="Report a problem" subtitle="Something wrong or unclear? Opens a form on GitHub" onPress={() => openReport()} />
+        <ListRow icon="shield" title="Privacy" onPress={() => router.push('/privacy')} />
         <ListRow icon="info" title="About Uplink" onPress={() => router.push('/about')} />
       </ListGroup>
       <View style={{ height: space.md }} />
