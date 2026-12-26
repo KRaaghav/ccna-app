@@ -1,4 +1,6 @@
-// Accounts on this device. Uplink has no server, so an account is a name, an
+// Uplink opens without logging in, and progress is saved on the device.
+// Accounts are only here for people who made one in an earlier version, so they
+// keep their progress. Uplink has no server, so an account is a name, an
 // optional password, and its own separate progress file. The password keeps
 // other people who share the device out; it doesn't encrypt the file.
 
@@ -53,7 +55,8 @@ export function parseStore(raw: string | null): AccountStore {
 export const spaceFor = (id: string): Space => ({ db: `uplink-${id}.db`, settingsKey: `uplink.settings.v1.${id}` });
 
 export function activeSpace(s: AccountStore): (Space & { account?: Account }) | null {
-  if (s.current === 'guest') return s.guest;
+  // With no accounts on this device there's nothing to log in to.
+  if (s.current === 'guest' || !s.accounts.length) return s.guest;
   const account = s.accounts.find((a) => a.id === s.current);
   return account ? { db: account.db, settingsKey: account.settingsKey, account } : null;
 }
@@ -98,7 +101,8 @@ export const tidyCode = (typed: string): string => typed.toUpperCase().replace(/
 
 /**
  * Adds an account and logs in to it. With `takeGuest`, the progress made
- * without an account moves in, and the guest starts empty.
+ * without an account moves in, and the guest starts empty. The app no longer
+ * offers this. The tests use it to build stores like the ones already saved.
  */
 export function addAccount(s: AccountStore, a: { id: string; name: string; created: number; password?: Secret; recovery?: Secret }, takeGuest: boolean): AccountStore {
   const own = takeGuest ? s.guest : spaceFor(a.id);

@@ -14,6 +14,7 @@ import { DrawnMap } from '../components/DrawnMap';
 import { Jack } from '../components/Jack';
 import { Rack, Unit } from '../components/Rack';
 import { Button, Chip, Pressy, Segmented, Txt } from '../components/ui';
+import { InstallTip } from '../components/InstallTip';
 import { useAccount } from '../hooks/useAccount';
 import { useHaptics } from '../hooks/useHaptics';
 import { useSettings } from '../hooks/useSettings';
@@ -142,7 +143,8 @@ export default function Onboarding() {
           {step === 0 ? (
             <View style={{ alignItems: 'center', gap: space.lg }}>
               <DrawnMap />
-              <Words title={name ? `Welcome, ${name}` : 'Welcome to Uplink'} body="Six lines, one destination: passing the CCNA 200-301. Free, with no ads, and it works offline." />
+              <Words title={name ? `Welcome, ${name}` : 'Welcome to Uplink'} body="Six lines, one destination: passing the CCNA 200-301. Free, with no ads and no login. It works offline, and your progress saves on this device." />
+              <InstallTip />
             </View>
           ) : step === 1 ? (
             <PlugItIn />

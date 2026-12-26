@@ -96,7 +96,7 @@ The first iOS build asks to sign in with your Apple ID and creates the certifica
 
 ## 8. Privacy and ratings forms 🧑
 - **Apple App Privacy:** choose **“Data Not Collected”**. Progress stays on the device. The random install ID used for the AI limit isn’t linked to identity or used for tracking, and AI request content isn’t stored. Read Apple’s definitions yourself and answer honestly.
-- **Google Data safety:** “No data collected”, the same reasoning. Data is encrypted in transit (HTTPS). Accounts exist only on the device and can be deleted in the app under Settings, Account.
+- **Google Data safety:** “No data collected”, the same reasoning. Data is encrypted in transit (HTTPS). The app has no login.
 - **Age rating:** 4+ (Apple) / Everyone (IARC questionnaire on Google). The AI chat is limited to networking, but answer the questionnaire’s “user-generated content / chat” questions truthfully.
 - **Apple review notes:** “No login required. AI features call our own server; the app works fully offline without them.”
 

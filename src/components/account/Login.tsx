@@ -1,20 +1,20 @@
-// The first screen: log in, create an account, or carry on without one.
+// Only for devices with accounts from an earlier version: pick one, or carry on
+// without one. Everyone else goes straight into the app.
 
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAccount } from '../../hooks/useAccount';
 import { useDesk } from '../../hooks/useDesk';
-import { Account, MAX_NAME, MIN_PASSWORD, nameProblem, passwordProblem } from '../../lib/accounts';
+import { Account, MIN_PASSWORD, passwordProblem } from '../../lib/accounts';
 import { space, useTheme } from '../../theme';
-import { InstallTip } from '../InstallTip';
 import { DrawnMap } from '../DrawnMap';
-import { Button, Field, ListGroup, Pressy, Toggle, Txt } from '../ui';
+import { Button, Field, ListGroup, Pressy, Txt } from '../ui';
 import { Icon } from '../ui/Icon';
 import { Avatar } from './Avatar';
 import { RecoveryCode } from './RecoveryCode';
 
-type Page = { at: 'list' } | { at: 'create' } | { at: 'password'; who: Account } | { at: 'forgot'; who: Account } | { at: 'reset'; who: Account };
+type Page = { at: 'list' } | { at: 'password'; who: Account } | { at: 'forgot'; who: Account } | { at: 'reset'; who: Account };
 
 function Heading({ title, body }: { title: string; body?: string }) {
   return (
@@ -27,67 +27,6 @@ function Heading({ title, body }: { title: string; body?: string }) {
           {body}
         </Txt>
       )}
-    </View>
-  );
-}
-
-function Create({ onCode }: { onCode: (code: string) => Promise<void> }) {
-  const { store, guestUsed, create } = useAccount();
-  const [name, setName] = useState('');
-  const [locked, setLocked] = useState(false);
-  const [password, setPassword] = useState('');
-  const [again, setAgain] = useState('');
-  const [take, setTake] = useState(true);
-  const [errors, setErrors] = useState<{ name?: string | null; password?: string | null }>({});
-  const [busy, setBusy] = useState(false);
-  const submit = async () => {
-    const e = { name: nameProblem(name, store.accounts), password: locked ? passwordProblem(password, again) : null };
-    setErrors(e);
-    if (e.name || e.password || busy) return;
-    setBusy(true);
-    try {
-      await create(name, locked ? password : null, guestUsed && take, onCode);
-    } catch {
-      setErrors({ name: 'The account couldn’t be saved. Check that this device has free space and try again.' });
-      setBusy(false);
-    }
-  };
-  const short = errors.password?.startsWith('Use');
-  return (
-    <View style={{ gap: space.md }}>
-      <Heading title="Create an account" body="Your account and progress stay on this device. You don’t need an email address." />
-      <Field label="Name" value={name} onChangeText={setName} error={errors.name} maxLength={MAX_NAME} autoCapitalize="words" autoComplete="username" textContentType="username" returnKeyType="next" onSubmitEditing={submit} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <View style={{ flex: 1 }}>
-          <Txt variant="subhead" weight="600">
-            Use a password
-          </Txt>
-          <Txt variant="footnote" tone="secondary">
-            Only needed if other people use this device
-          </Txt>
-        </View>
-        <Toggle label="Use a password" value={locked} onValueChange={setLocked} />
-      </View>
-      {locked && (
-        <>
-          <Field label="Password" secret value={password} onChangeText={setPassword} hint={`At least ${MIN_PASSWORD} characters`} error={short ? errors.password : null} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" onSubmitEditing={submit} />
-          <Field label="Repeat password" secret value={again} onChangeText={setAgain} error={short ? null : errors.password} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" onSubmitEditing={submit} />
-        </>
-      )}
-      {guestUsed && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <View style={{ flex: 1 }}>
-            <Txt variant="subhead" weight="600">
-              Keep my progress
-            </Txt>
-            <Txt variant="footnote" tone="secondary">
-              Moves what you’ve done so far without an account into this one
-            </Txt>
-          </View>
-          <Toggle label="Keep my progress" value={take} onValueChange={setTake} />
-        </View>
-      )}
-      <Button title="Create account" loading={busy} onPress={submit} />
     </View>
   );
 }
@@ -140,7 +79,7 @@ function Forgot({ who, onOk }: { who: Account; onOk: () => void }) {
       <Field label="Recovery code" autoFocus value={code} onChangeText={(t) => { setCode(t); setError(null); }} error={error} placeholder="XXXX-XXXX-XXXX" autoCapitalize="characters" autoCorrect={false} onSubmitEditing={submit} />
       <Button title="Continue" loading={busy} disabled={!code.trim()} onPress={submit} />
       <Txt variant="footnote" tone="secondary">
-        No code? The password can’t be reset without it. You can still create a new account.
+        No code? The password can’t be reset without it. You can still use Uplink without an account.
       </Txt>
     </View>
   );
@@ -172,12 +111,11 @@ export function NewPassword({ title, button, onSave }: { title: string; button: 
 export function Login() {
   const { colors } = useTheme();
   const desk = useDesk();
-  const { store, guestUsed, start, logIn, asGuest, setPassword } = useAccount();
-  const [page, setPage] = useState<Page>({ at: start === 'create' || !store.accounts.length ? 'create' : 'list' });
+  const { store, guestUsed, logIn, asGuest, setPassword } = useAccount();
+  const [page, setPage] = useState<Page>({ at: 'list' });
   const [code, setCode] = useState<{ text: string; done: () => void } | null>(null);
   const [failed, setFailed] = useState(false);
   const showCode = (text: string) => new Promise<void>((done) => setCode({ text, done }));
-  const home = (): Page => ({ at: store.accounts.length ? 'list' : 'create' });
 
   const open = async (a: Account) => {
     if (a.password) setPage({ at: 'password', who: a });
@@ -186,8 +124,6 @@ export function Login() {
 
   const body = code ? (
     <RecoveryCode code={code.text} done="I’ve saved it" onDone={code.done} />
-  ) : page.at === 'create' ? (
-    <Create onCode={showCode} />
   ) : page.at === 'password' ? (
     <Password who={page.who} onForgot={() => setPage({ at: 'forgot', who: page.who })} />
   ) : page.at === 'forgot' ? (
@@ -221,14 +157,13 @@ export function Login() {
           That account couldn’t be opened. Try again.
         </Txt>
       )}
-      <Button kind="secondary" title="Create an account" onPress={() => setPage({ at: 'create' })} />
     </View>
   );
 
   const other = !code && (
     <View style={{ gap: space.xs }}>
-      {(page.at !== home().at || page.at === 'reset') && <Button kind="tertiary" title={store.accounts.length ? 'Back to log in' : 'Back'} onPress={() => setPage(home())} />}
-      {(page.at === 'create' || page.at === 'list') && <Button kind="tertiary" title={guestUsed ? 'Continue without an account' : 'Try it without an account'} onPress={() => asGuest()} />}
+      {page.at !== 'list' && <Button kind="tertiary" title="Back to log in" onPress={() => setPage({ at: 'list' })} />}
+      {page.at === 'list' && <Button kind="tertiary" title={guestUsed ? 'Continue without an account' : 'Use Uplink without an account'} onPress={() => asGuest()} />}
     </View>
   );
 
@@ -255,7 +190,6 @@ export function Login() {
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: desk ? 'center' : 'flex-start', padding: space.xl, gap: space.xl, width: '100%', maxWidth: 460, alignSelf: 'center' }}>
           {!desk && words}
           {!desk && <View style={{ height: 6, flexDirection: 'row', gap: 4, marginTop: -space.xs }}>{colors.topics.map((c) => <View key={c} style={{ flex: 1, borderRadius: 3, backgroundColor: c }} />)}</View>}
-          {!code && <InstallTip />}
           {body}
           {other}
         </ScrollView>

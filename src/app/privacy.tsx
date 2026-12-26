@@ -10,13 +10,13 @@ import { space } from '../theme';
 const PARTS: { title: string; body: string[]; ai?: boolean }[] = [
   {
     title: 'The short version',
-    body: ['Uplink has no ads, no analytics and no tracking. Your account and study progress stay on your device.'],
+    body: ['Uplink has no ads, no analytics and no tracking. There’s no login, and your study progress stays on your device.'],
   },
   {
     title: 'What stays on your device',
     body: [
       'Your answers, scores, streaks, flashcards, bookmarks, settings and any questions you add are stored only on this device. We can’t see them. If you save a backup file, it goes wherever you choose to put it.',
-      'If you create an account, its name is stored only on this device. Passwords and recovery codes are stored as salted hashes, never as plain text, and are never sent to us. We can’t reset a password for you. Deleting an account removes it and its progress from the device.',
+      'If you made an account in an earlier version, its name is stored only on this device. Passwords and recovery codes are stored as salted hashes, never as plain text, and are never sent to us. We can’t reset a password for you. Deleting an account removes it and its progress from the device.',
     ],
   },
   {

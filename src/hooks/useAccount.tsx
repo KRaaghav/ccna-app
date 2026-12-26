@@ -4,24 +4,20 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { deleteDatabaseAsync } from 'expo-sqlite';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Account, AccountStore, activeSpace, addAccount, changeAccount, EMPTY_STORE, makeSecret, parseStore, recoveryCode, removeAccount, secretMatches, Space, tidyCode } from '../lib/accounts';
+import { Account, AccountStore, activeSpace, changeAccount, EMPTY_STORE, makeSecret, parseStore, recoveryCode, removeAccount, secretMatches, Space, tidyCode } from '../lib/accounts';
 
 const KEY = 'uplink.accounts.v1';
 
 interface Ctx {
   store: AccountStore;
   loaded: boolean;
-  /** The open progress file and its account. Null means the login screen. */
+  /** The open progress file and its account. Null means choosing between accounts made in an earlier version. */
   session: (Space & { account?: Account }) | null;
   /** Progress was made on this device without an account. */
   guestUsed: boolean;
-  /** Which login page to open first after logging out. */
-  start: 'create' | null;
-  /** Creates and logs in. Returns the recovery code when there's a password. */
-  create: (name: string, password: string | null, takeGuest: boolean, onCode: (code: string) => Promise<void>) => Promise<void>;
   logIn: (id: string, password?: string) => Promise<boolean>;
   asGuest: () => Promise<void>;
-  logOut: (next?: 'create') => Promise<void>;
+  logOut: () => Promise<void>;
   rename: (id: string, name: string) => Promise<void>;
   /** Sets or changes the password and returns a new recovery code. Null removes it. */
   setPassword: (id: string, password: string | null) => Promise<string | null>;
@@ -45,7 +41,6 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   const [store, setStore] = useState<AccountStore>(EMPTY_STORE);
   const [loaded, setLoaded] = useState(false);
   const [guestUsed, setGuestUsed] = useState(false);
-  const [start, setStart] = useState<'create' | null>(null);
   const latest = useRef(store);
 
   useEffect(() => {
@@ -78,29 +73,14 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       loaded,
       session: activeSpace(store),
       guestUsed,
-      start,
-      create: async (name, password, takeGuest, onCode) => {
-        const made = password ? await lock(password) : null;
-        if (made) await onCode(made.code);
-        const id = Crypto.randomUUID().slice(0, 8);
-        await save(addAccount(latest.current, { id, name, created: Date.now(), ...(made ? { password: made.password, recovery: made.recovery } : {}) }, takeGuest));
-        setStart(null);
-      },
       logIn: async (id, password) => {
         const a = find(id);
         if (!a || (a.password && !(password && (await secretMatches(password, a.password))))) return false;
         await save({ ...latest.current, current: id });
-        setStart(null);
         return true;
       },
-      asGuest: async () => {
-        await save({ ...latest.current, current: 'guest' });
-        setStart(null);
-      },
-      logOut: async (next) => {
-        setStart(next ?? null);
-        await save({ ...latest.current, current: null });
-      },
+      asGuest: () => save({ ...latest.current, current: 'guest' }),
+      logOut: () => save({ ...latest.current, current: null }),
       rename: (id, name) => save(changeAccount(latest.current, id, { name: name.trim() })),
       setPassword: async (id, password) => {
         const made = password ? await lock(password) : null;
@@ -117,7 +97,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
         if (a) await AsyncStorage.removeItem(a.settingsKey).catch(() => {});
       },
     };
-  }, [store, loaded, guestUsed, start]);
+  }, [store, loaded, guestUsed]);
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }
 

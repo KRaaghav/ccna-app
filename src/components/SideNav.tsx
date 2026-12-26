@@ -46,7 +46,8 @@ export function SideNav() {
   const path = usePathname();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const account = useAccount().session?.account;
+  const { session, store } = useAccount();
+  const account = session?.account;
   const alone = ALONE.some((p) => path.startsWith(p));
   useEffect(() => {
     if (alone) return;
@@ -101,12 +102,12 @@ export function SideNav() {
         <View style={{ height: 1, backgroundColor: colors.border, marginHorizontal: space.sm }} />
         <View style={{ gap: 2 }}>{MORE.map((s, i) => row(s, i, false))}</View>
         <View style={{ flex: 1 }} />
-        <Pressy onPress={() => path !== '/account' && router.navigate('/account')} pressScale={0.98} accessibilityLabel={account ? `Account, ${account.name}` : 'Create an account'} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, paddingHorizontal: space.xs }}>
+        {store.accounts.length > 0 && <Pressy onPress={() => path !== '/account' && router.navigate('/account')} pressScale={0.98} accessibilityLabel={account ? `Account, ${account.name}` : 'Open an account'} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, paddingHorizontal: space.xs }}>
           <Avatar name={account?.name} size={32} />
           <Txt variant="subhead" weight="600" numberOfLines={1} style={{ flex: 1 }}>
-            {account?.name ?? 'Create an account'}
+            {account?.name ?? 'Open an account'}
           </Txt>
-        </Pressy>
+        </Pressy>}
         <Pressy onPress={() => showAlert('Keyboard shortcuts', SHORTCUTS)} style={{ paddingHorizontal: space.sm }} accessibilityLabel="Keyboard shortcuts">
           <Txt variant="footnote" tone="secondary" weight="600">
             Keyboard shortcuts: press ?

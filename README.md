@@ -14,7 +14,7 @@ No ads and no paywall.
 | Area | What's included |
 |---|---|
 | **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 1,148 original questions in total: 778 written one by one, and 370 scenarios (subnets, routing tables, spanning tree, access lists) whose answers are worked out by tested code. |
-| **Accounts** | Log in with a name and an optional password. Each account has its own progress and settings, so people can share a device. Everything stays on the device: there’s no server and no email. You can also carry on without an account. |
+| **No login** | The app opens straight in, and progress saves on the device by itself. Accounts made in an earlier version still work. |
 | **Quiet car** | A calm place of its own: a night train window, breathing with the moon, Lantern Sky, or just looking out. Night music, rain or train sounds, or nothing. |
 | **Pip’s locker** | 32 things to earn by studying: hats, face and held items, paint colors, and places for Pip to stand. |
 | **Practice** | Mock exams A, B, C and D, each at three levels (easier than, like, or harder than the CCNA), plus a random mix. Each is 100 questions in 120 minutes, weighted like the real exam. Also Catch-up quiz, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
@@ -39,7 +39,7 @@ No ads and no paywall.
 
 ## Accounts
 
-Accounts are local (`src/lib/accounts.ts`). Each one is a separate database and settings key. Passwords and recovery codes are stored as salted PBKDF2 hashes. A password keeps other people who use the device out of your account, but the progress file itself isn't encrypted. A forgotten password can only be reset with the recovery code shown when it was set. The first account can take over progress made without one.
+New visitors never see a login, and nothing in the app offers an account. Devices that already have accounts from an earlier version keep them. Those accounts are local (`src/lib/accounts.ts`). Each one is a separate database and settings key. Passwords and recovery codes are stored as salted PBKDF2 hashes. A password keeps other people who use the device out of your account, but the progress file itself isn't encrypted. A forgotten password can only be reset with the recovery code shown when it was set.
 
 ## Writing questions
 
@@ -239,4 +239,4 @@ See [`docs/launch.md`](docs/launch.md) for the full checklist: EAS builds, store
 
 ## Privacy
 
-Accounts exist only on the device, and there are no analytics or ads. Progress never leaves the phone unless you export it. AI requests send only the question text and answers, your chat message or your lab config, plus a random install ID used for the daily limit. Full policy: [`docs/privacy.html`](docs/privacy.html).
+There's no login, and there are no analytics or ads. Progress never leaves the phone unless you export it. AI requests send only the question text and answers, your chat message or your lab config, plus a random install ID used for the daily limit. Full policy: [`docs/privacy.html`](docs/privacy.html).

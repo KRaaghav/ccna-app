@@ -11,6 +11,13 @@ describe('accounts on this device', () => {
     expect(s.guest.db).not.toBe('uplink.db'); // the guest starts empty afterwards
   });
 
+  it('opens without a login unless this device already has accounts', () => {
+    expect(activeSpace(EMPTY_STORE)).toEqual(EMPTY_STORE.guest);
+    const one = add(EMPTY_STORE, 'ana');
+    expect(activeSpace({ ...one, current: null })).toBeNull();
+    expect(activeSpace(removeAccount(one, 'ana'))).toEqual(EMPTY_STORE.guest);
+  });
+
   it('never lets two accounts share a progress file', () => {
     let s = add(EMPTY_STORE, 'ana', true);
     s = add(s, 'ben');

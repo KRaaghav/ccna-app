@@ -30,11 +30,11 @@ export default function AccountScreen() {
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState('');
 
-  const leave = async (next?: 'create') => {
+  const leave = async () => {
     await disableDailyReminder().catch(() => {});
     if (router.canDismiss()) router.dismissAll();
     router.replace('/');
-    await logOut(next);
+    await logOut();
   };
 
   if (!account) {
@@ -43,14 +43,13 @@ export default function AccountScreen() {
         <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.md }}>
           <Avatar size={72} />
           <Txt variant="title2" accessibilityRole="header">
-            You’re not logged in
+            You don’t need an account
           </Txt>
           <Txt variant="callout" tone="secondary" center>
-            Your progress is saved on this device. Create an account to give it a name and a password, or to share this device with someone else.
+            Your progress saves on this device by itself, and it’s still here after you close Uplink.
           </Txt>
         </View>
-        <Button title="Create an account" onPress={() => leave('create')} />
-        {store.accounts.length > 0 && <Button kind="secondary" title="Log in to another account" onPress={() => leave()} />}
+        {store.accounts.length > 0 && <Button kind="secondary" title="Open an account on this device" onPress={() => leave()} />}
       </Screen>
     );
   }

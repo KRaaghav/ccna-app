@@ -25,7 +25,8 @@ function parseDay(key: string): Date {
 export default function SettingsScreen() {
   const { settings, update } = useSettings();
   const { colors } = useTheme();
-  const account = useAccount().session?.account;
+  const { session, store } = useAccount();
+  const account = session?.account;
   const db = useSQLiteContext();
   // Dates are made once per visit, not on every render.
   const [today] = useState(() => new Date());
@@ -53,18 +54,18 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <Pressy onPress={() => router.push('/account')} pressScale={0.99} accessibilityLabel={account ? `Account, ${account.name}` : 'Create an account'}>
+      {store.accounts.length > 0 && <Pressy onPress={() => router.push('/account')} pressScale={0.99} accessibilityLabel={account ? `Account, ${account.name}` : 'Open an account'}>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <Avatar name={account?.name} size={52} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="title3">{account?.name ?? 'Not logged in'}</Txt>
+            <Txt variant="title3">{account?.name ?? 'No account open'}</Txt>
             <Txt variant="footnote" tone="secondary">
-              {account ? 'Name, password and log out' : 'An account keeps your progress separate from other people on this device'}
+              {account ? 'Name, password and log out' : 'Open an account made on this device'}
             </Txt>
           </View>
           <Icon name="chevronRight" size={18} color={colors.textSecondary} />
         </Card>
-      </Pressy>
+      </Pressy>}
       <SectionHeader title="Appearance" />
       <Card style={{ gap: space.sm }}>
         <Segmented<ThemePref>

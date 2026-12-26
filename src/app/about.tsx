@@ -40,7 +40,7 @@ export default function About() {
       <Card style={{ gap: space.xs }}>
         {[
           'Your progress is stored only on your device.',
-          'Accounts exist only on this device. There’s no tracking, ads or analytics.',
+          'There’s no login, tracking, ads or analytics.',
           'AI features send only the question, answers, your chat message or lab config. Never your name or other personal info.',
           'A random install ID is used only for the daily AI limit.',
         ].map((t) => (
