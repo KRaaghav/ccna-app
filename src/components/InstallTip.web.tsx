@@ -14,6 +14,9 @@ function device(): 'ios' | 'android' | null {
   return /Android/.test(nav.userAgent) ? 'android' : null;
 }
 
+/** True in a phone's browser, before Uplink is on the Home Screen. */
+export const needsInstall = () => device() !== null;
+
 export function InstallTip() {
   const { colors } = useTheme();
   const on = device();
@@ -25,7 +28,7 @@ export function InstallTip() {
         <Txt variant="headline">Add Uplink to your Home Screen first</Txt>
         <Txt variant="callout" tone="secondary">
           {on === 'ios'
-            ? 'In Safari, tap the Share button, then “Add to Home Screen”. Open Uplink from that icon from now on. Safari can delete a website’s saved progress if you don’t visit for a week, and the icon keeps yours safe.'
+            ? 'In Safari, tap the Share button, then “Add to Home Screen”. Always open Uplink from that icon. Safari can delete a website’s saved progress after a week without a visit, and the icon keeps yours safe.'
             : 'Open the browser menu, then tap “Install app” or “Add to Home screen”. It opens like an app and works offline.'}
         </Txt>
       </View>
