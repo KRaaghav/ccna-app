@@ -1,19 +1,16 @@
-// Plays one sound at a time, on a loop, and fades between them. All four were
-// made for Uplink (scripts/make-music.py and filtered noise). It obeys the
-// phone's silent switch, plays along with your own music and stops when you
-// leave the app.
+// Plays one sound at a time, on a loop, and fades between them. Both were made
+// for Uplink from filtered noise. It obeys the phone's silent switch, plays along
+// with your own music and stops when you leave the app.
 
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { Platform } from 'react-native';
 import type { Track } from './soundtrack';
 
 const SOURCES: Record<Track, number> = {
-  day: require('../../assets/sounds/day.m4a'),
-  night: require('../../assets/sounds/night.m4a'),
   rain: require('../../assets/sounds/rain.wav'),
   train: require('../../assets/sounds/train.wav'),
 };
-const VOLUME: Record<Track, number> = { day: 0.5, night: 0.7, rain: 0.45, train: 0.45 };
+const VOLUME: Record<Track, number> = { rain: 0.45, train: 0.45 };
 const STEP_MS = 60;
 const FADE_MS = 900;
 
@@ -25,7 +22,7 @@ let wanted: Track | null = null;
 let awake = true;
 let current: { track: Track; player: AudioPlayer } | null = null;
 let fade: ReturnType<typeof setInterval> | null = null;
-/** Where each piece had got to, so coming back doesn't start it over. */
+/** Where each sound had got to, so coming back doesn't start it over. */
 const heard: Partial<Record<Track, number>> = {};
 
 function fadeTo(player: AudioPlayer, to: number, then?: () => void) {

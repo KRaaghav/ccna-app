@@ -48,7 +48,7 @@ import ListBulletO from 'react-native-heroicons/outline/ListBulletIcon';
 import LockClosedO from 'react-native-heroicons/outline/LockClosedIcon';
 import MagnifyingGlassO from 'react-native-heroicons/outline/MagnifyingGlassIcon';
 import MapO from 'react-native-heroicons/outline/MapIcon';
-import MusicalNoteO from 'react-native-heroicons/outline/MusicalNoteIcon';
+import SpeakerWaveO from 'react-native-heroicons/outline/SpeakerWaveIcon';
 import SpeakerXMarkO from 'react-native-heroicons/outline/SpeakerXMarkIcon';
 import MoonO from 'react-native-heroicons/outline/MoonIcon';
 import EyeO from 'react-native-heroicons/outline/EyeIcon';
@@ -112,7 +112,7 @@ import ListBulletS from 'react-native-heroicons/solid/ListBulletIcon';
 import LockClosedS from 'react-native-heroicons/solid/LockClosedIcon';
 import MagnifyingGlassS from 'react-native-heroicons/solid/MagnifyingGlassIcon';
 import MapS from 'react-native-heroicons/solid/MapIcon';
-import MusicalNoteS from 'react-native-heroicons/solid/MusicalNoteIcon';
+import SpeakerWaveS from 'react-native-heroicons/solid/SpeakerWaveIcon';
 import SpeakerXMarkS from 'react-native-heroicons/solid/SpeakerXMarkIcon';
 import MoonS from 'react-native-heroicons/solid/MoonIcon';
 import EyeS from 'react-native-heroicons/solid/EyeIcon';
@@ -182,7 +182,7 @@ const ICONS = {
   unlock: [LockOpenO, LockOpenS],
   user: [UserO, UserS],
   map: [MapO, MapS],
-  music: [MusicalNoteO, MusicalNoteS],
+  sound: [SpeakerWaveO, SpeakerWaveS],
   mute: [SpeakerXMarkO, SpeakerXMarkS],
   moon: [MoonO, MoonS],
   eye: [EyeO, EyeS],

@@ -79,15 +79,7 @@ export default function SettingsScreen() {
           ]}
         />
       </Card>
-      <SectionHeader title="Sound" />
-      <ListGroup>
-        <ListRow
-          icon="music"
-          title="Background music"
-          subtitle="Calm piano-style music while you study. Silent during mock and section exams. The Quiet car has its own choice of sound."
-          right={<Toggle label="Background music" value={settings.music} onValueChange={(v) => update({ music: v })} />}
-        />
-      </ListGroup>
+      {Platform.OS !== 'web' && <SectionHeader title="Touch" />}
       {Platform.OS !== 'web' && <ListGroup>
         <ListRow icon="phone" title="Vibration" subtitle="Only for answers and big moments" right={<Toggle label="Vibration" value={settings.haptics} onValueChange={(v) => update({ haptics: v })} />} />
       </ListGroup>}

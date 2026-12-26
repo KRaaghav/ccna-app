@@ -15,7 +15,7 @@ No ads and no paywall.
 |---|---|
 | **Study** | All 6 exam sections are split into 36 topics. Each topic has key points and a 5-question quick check, and each section has a 25-question, 30-minute practice exam. 1,148 original questions in total: 778 written one by one, and 370 scenarios (subnets, routing tables, spanning tree, access lists) whose answers are worked out by tested code. |
 | **No login** | The app opens straight in, and progress saves on the device by itself. Accounts made in an earlier version still work. |
-| **Quiet car** | A calm place of its own: a night train window, breathing with the moon, Lantern Sky, or just looking out. Night music, rain or train sounds, or nothing. |
+| **Quiet car** | A calm place of its own: a night train window, breathing with the moon, Lantern Sky, or just looking out. Rain or train sounds, or silence. |
 | **Pip’s locker** | 32 things to earn by studying: hats, face and held items, paint colors, and places for Pip to stand. |
 | **Practice** | Mock exams A, B, C and D, each at three levels (easier than, like, or harder than the CCNA), plus a random mix. Each is 100 questions in 120 minutes, weighted like the real exam. Also Catch-up quiz, mixed 10/25/50, weak spots, review mistakes, bookmarks and a daily challenge. Question types: single answer, multiple answer, ordering, matching and fill in the blank. |
 | **Subnet trainer** | Random IPv4 problems (network, broadcast, first/last host, host count, mask, wildcard), plus VLSM and IPv6 drills (shortening, expanding, EUI-64). Three difficulty levels, an address keypad, a view of the network and host bits, a timer, best times, and a step-by-step worked solution when you miss. |
@@ -31,7 +31,6 @@ No ads and no paywall.
 | **Pick up where you left off** | Quizzes and exams are saved after every answer, clock included, so closing the app never loses one. |
 | **Answer review** | After a quiz, a board shows every question. Tap one to see your answer, the right answer and why. |
 | **Help with mistakes** | A wrong answer explains what your choice really means, goes through longer answers part by part, and gives the point from the notes that’s worth remembering. |
-| **Music** | Two calm pieces written for the app: one for studying and one for the Quiet car. They play along with your own music, stay silent during exams, and turn off with one tap. |
 | **AI tutor** | "Explain this" on every question, a CCNA-only chat with an "explain like I'm 15" option, AI-generated questions for weak topics, and a lab coach that gives hints. Limited to about 20 requests per day. |
 | **Your data** | Export and import a backup file, and import your own question files. |
 

@@ -52,21 +52,15 @@ describe('swapping sides', () => {
 });
 
 describe('what plays where', () => {
-  const on = { music: true, quietSound: null };
-  it('uses the night piece in the calm rooms and the day piece elsewhere', () => {
-    expect(trackFor({ route: '(tabs)' }, on)).toBe('day');
-    for (const route of ['quiet', 'zen', 'lanterns']) expect(trackFor({ route }, on)).toBe('night');
+  it('is silent until you pick a sound', () => {
+    for (const route of ['(tabs)', 'quiz', 'quiet', 'zen', 'lanterns']) expect(trackFor(route, { quietSound: null })).toBeNull();
   });
-  it('is silent in exams but not in practice', () => {
-    expect(trackFor({ route: 'quiz', mode: 'exam' }, on)).toBeNull();
-    expect(trackFor({ route: 'quiz', mode: 'section' }, on)).toBeNull();
-    expect(trackFor({ route: 'quiz', mode: 'topic' }, on)).toBe('day');
+  it('plays your choice in the calm rooms only', () => {
+    expect(trackFor('zen', { quietSound: 'rain' })).toBe('rain');
+    expect(trackFor('quiet', { quietSound: 'train' })).toBe('train');
+    expect(trackFor('quiz', { quietSound: 'rain' })).toBeNull();
   });
-  it('keeps the Quiet car choice separate from the music setting', () => {
-    expect(trackFor({ route: 'zen' }, { music: false, quietSound: null })).toBeNull();
-    expect(trackFor({ route: 'zen' }, { music: false, quietSound: 'rain' })).toBe('rain');
-    expect(trackFor({ route: 'quiet' }, { music: true, quietSound: 'off' })).toBeNull();
-    expect(trackFor({ route: '(tabs)' }, { music: true, quietSound: 'off' })).toBe('day');
-    expect(quietChoice({ music: true, quietSound: null })).toBe('music');
+  it('treats a saved choice of the old music as off', () => {
+    expect(quietChoice({ quietSound: 'music' })).toBe('off');
   });
 });

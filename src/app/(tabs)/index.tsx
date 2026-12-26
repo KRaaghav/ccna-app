@@ -3,7 +3,7 @@
 import { Redirect, router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { BreakTiles } from '../../components/BreakTiles';
@@ -13,7 +13,6 @@ import { LineMap } from '../../components/LineMap';
 import { HowItWorks } from '../../components/HowItWorks';
 import { ResumeCard } from '../../components/ResumeCard';
 import { Reward, RewardModal } from '../../components/RewardModal';
-import { MusicButton } from '../../components/Sound';
 import { StreakBanner } from '../../components/StreakBanner';
 import { useStreakCelebration } from '../../components/StreakCelebration';
 import { Button, Card, Columns, Icon, IconButton, IconName, ListGroup, ListRow, ProgressBar, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
@@ -61,7 +60,6 @@ interface NextStep {
 export default function Home() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
   const { settings } = useSettings();
   const [reward, setReward] = useState<Reward | null>(null);
   // iOS can drop a modal that opens while another is still closing, so leave a gap.
@@ -142,7 +140,6 @@ export default function Home() {
       title="Uplink"
       headerRight={
         <>
-          {width >= 350 && <MusicButton color="#FFFFFF" />}
           <IconButton icon="search" solid label="Search" color="#FFFFFF" onPress={() => router.push('/search')} />
           <IconButton icon="cog" solid label="Settings" color="#FFFFFF" onPress={() => router.push('/settings')} />
         </>

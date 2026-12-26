@@ -52,7 +52,7 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - **Intro:** the map draws itself, you plug SSH into its port, then light your flame. The steps are stops on a line.
 - **Cards:** decks are grouped rows with what’s waiting in each. The back of a card has the answer and one memory tip that adds something, never the answer again in other words.
 - **Wrong answers:** say what the choice you made really is before anything else. Longer answers are marked part by part. Never scold.
-- **Music:** original pieces only, no vocals, quiet enough to read over. Silent in exams. It never interrupts the person's own music, and Home always has the off button.
+- **Sound:** no music. The calm rooms can play rain or a train, off until someone picks one.
 - **Progress:** three parts: Overview (readiness, numbers, results), Topics (what you know) and Rewards (streak, weekly pass, badges, locker).
 - **Pip's locker:** gear is unlocked only by studying. Nothing can be bought. Five slots: hat, face, held, paint, place. Every locked item says exactly how to earn it.
 - **Quiet car:** always night, in light and dark mode. Things fade slowly, nothing counts down at you, the sound choice is one tap away, and no button is urgent. With reduced motion on, the view stands still.

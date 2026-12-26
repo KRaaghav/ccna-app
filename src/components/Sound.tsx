@@ -1,6 +1,6 @@
-// Keeps the right sound playing for the screen you're on, and the buttons that turn it off.
+// Keeps the right sound playing for the screen you're on, and the button that turns it on or off.
 
-import { useGlobalSearchParams, useSegments } from 'expo-router';
+import { useSegments } from 'expo-router';
 import React, { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useSettings } from '../hooks/useSettings';
@@ -11,9 +11,7 @@ import { IconButton } from './ui';
 export function SoundKeeper() {
   const { settings } = useSettings();
   const segments = useSegments() as string[];
-  const { mode } = useGlobalSearchParams<{ mode?: string }>();
-  // The intro is quiet until it's done, so nothing plays before you know what the app is.
-  const track = settings.onboarded ? trackFor({ route: segments[0], mode }, settings) : null;
+  const track = trackFor(segments[0], settings);
 
   useEffect(() => {
     playTrack(track);
@@ -31,15 +29,9 @@ export function SoundKeeper() {
   return null;
 }
 
-/** Music on or off, for the top of Home. */
-export function MusicButton({ color }: { color: string }) {
-  const { settings, update } = useSettings();
-  return <IconButton icon={settings.music ? 'music' : 'mute'} solid label={settings.music ? 'Turn music off' : 'Turn music on'} color={color} onPress={() => update({ music: !settings.music })} />;
-}
-
-/** Sound on or off inside the calm rooms. Turning it back on brings back music; rain and train are chosen in the Quiet car. */
+/** Sound on or off inside the calm rooms. Turning it on plays rain; the Quiet car also has a train. */
 export function QuietSoundButton({ color }: { color: string }) {
   const { settings, update } = useSettings();
   const on = quietChoice(settings) !== 'off';
-  return <IconButton icon={on ? 'music' : 'mute'} solid label={on ? 'Turn sound off' : 'Turn sound on'} color={color} onPress={() => update({ quietSound: on ? 'off' : 'music' })} />;
+  return <IconButton icon={on ? 'sound' : 'mute'} solid label={on ? 'Turn sound off' : 'Play rain sounds'} color={color} onPress={() => update({ quietSound: on ? 'off' : 'rain' })} />;
 }

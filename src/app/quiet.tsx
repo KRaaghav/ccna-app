@@ -30,7 +30,6 @@ const WINDOW_LINES = [
 ];
 const SOUNDS: { value: QuietSound; label: string }[] = [
   { value: 'off', label: 'Off' },
-  { value: 'music', label: 'Music' },
   { value: 'rain', label: 'Rain' },
   { value: 'train', label: 'Train' },
 ];
