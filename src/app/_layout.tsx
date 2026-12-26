@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { Login } from '../components/account/Login';
+import { useDesk } from '../hooks/useDesk';
 import { AccountProvider, useAccount } from '../hooks/useAccount';
 import { SideNav } from '../components/SideNav';
 import { SoundKeeper } from '../components/Sound';
@@ -103,8 +104,10 @@ function Shell() {
     const name = segments[0] === '(tabs)' ? TAB_NAMES[segments[1] ?? 'index'] : (TITLES[segments.join('/')] ?? TITLES[`${segments[0]}/index`]);
     document.title = name ? `${name} | Uplink` : 'Uplink';
   });
-  // Web only: anything showing around the app matches the screen, dark in the Quiet car.
-  const around = ['quiet', 'zen', 'lanterns'].includes(segments[0]) ? QUIET.night : colors.background;
+  // Web only: anything showing around the app matches the screen, dark in the Quiet car
+  // and the tab bar's color under the tabs.
+  const desk = useDesk();
+  const around = ['quiet', 'zen', 'lanterns'].includes(segments[0]) ? QUIET.night : segments[0] === '(tabs)' && !desk ? colors.surface : colors.background;
   useEffect(() => {
     if (Platform.OS === 'web') document.body.style.backgroundColor = around;
   }, [around]);

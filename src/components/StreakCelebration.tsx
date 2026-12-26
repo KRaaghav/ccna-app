@@ -8,6 +8,7 @@ import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValu
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHaptics } from '../hooks/useHaptics';
 import { getDailyLog, getMeta, getSummary, setMeta } from '../lib/db';
+import { FLAME_STAGES } from '../lib/flame';
 import { dayKey } from '../lib/streak';
 import { space, useTheme } from '../theme';
 import { Confetti } from './Confetti';
@@ -54,7 +55,9 @@ export function useStreakCelebration(onClose?: () => void) {
 }
 
 function line(streak: number, longest: number): string {
-  if (streak === 1) return 'You lit the flame. Come back tomorrow to keep it burning.';
+  if (streak === 1) return 'Day one, and your fire has grown. Come back tomorrow to feed it.';
+  const grown = FLAME_STAGES.find((s) => s.from === streak);
+  if (grown) return `${streak} days in a row. Your fire has grown to: ${grown.name}.`;
   if ([3, 7, 14, 30, 50, 100, 200, 365].includes(streak)) return `${streak} days in a row. That’s a real milestone.`;
   if (streak >= longest) return 'This is your longest streak yet.';
   const goal = nextMilestone(streak);
@@ -66,11 +69,9 @@ function Celebration({ streak, longest, today, active, frozen, onClose }: Moment
   const haptics = useHaptics();
   const reduce = useReducedMotion();
   const pop = useSharedValue(reduce ? 1 : 0);
-  const glow = useSharedValue(reduce ? 1 : 0);
   useEffect(() => {
     if (!reduce) {
       pop.set(withDelay(250, withSequence(withTiming(1.22, { duration: 260 }), withSpring(1, { damping: 7, stiffness: 160 }))));
-      glow.set(withDelay(300, withTiming(1, { duration: 700 })));
     }
     const t = setTimeout(() => haptics.win(), 300); // as the flame pops
     return () => clearTimeout(t);
@@ -78,15 +79,13 @@ function Celebration({ streak, longest, today, active, frozen, onClose }: Moment
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const flame = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
-  const halo = useAnimatedStyle(() => ({ opacity: 0.22 * glow.get(), transform: [{ scale: 0.5 + 0.5 * glow.get() }] }));
   return (
     <Modal visible animationType="fade" onRequestClose={onClose}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.hero, padding: space.xl }}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm }}>
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-            <Animated.View style={[{ position: 'absolute', width: 300, height: 300, borderRadius: 150, backgroundColor: '#FF7A1A' }, halo]} />
             <Animated.View style={[{ transformOrigin: '50% 90%' }, flame]}>
-              <Flame size={190} sparks face />
+              <Flame size={190} streak={streak} sparks face />
             </Animated.View>
           </View>
           <CountUp from={streak - 1} to={streak} delay={500} duration={450} variant="largeTitle" color="#FFB547" style={{ fontSize: 92, lineHeight: 100 }} maxFontSizeMultiplier={1.1} accessibilityLabel={`${streak} day streak`} />

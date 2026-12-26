@@ -13,7 +13,7 @@ import { TOOL_ICONS, TOOLS } from '../../data/reference';
 import { useView } from '../../hooks/useView';
 import { useFocusLoad } from '../../hooks/useLoad';
 import { getLabsDone, getOpenLabs, getRushBest, getSubnetStats } from '../../lib/db';
-import { space, useTheme } from '../../theme';
+import { space, useTheme, TILES } from '../../theme';
 
 const LEVEL = ['', 'Beginner', 'Intermediate', 'Advanced'];
 
@@ -31,7 +31,7 @@ export default function Labs() {
   const resume = data?.open.last ? benchById(data.open.last) : undefined;
 
   return (
-    <Screen tab wide title="Labs">
+    <Screen tab band={TILES[2]} wide title="Labs">
       <Segmented
         label="Part of Labs"
         value={view}

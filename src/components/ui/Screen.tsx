@@ -4,7 +4,9 @@
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDesk } from '../../hooks/useDesk';
 import { GUTTER, PAGE, space, useTheme } from '../../theme';
+import { TabHeader } from './TabHeader';
 import { Txt } from './Text';
 
 export function Screen({
@@ -20,6 +22,7 @@ export function Screen({
   ink,
   scrollRef,
   wide = false,
+  band,
 }: {
   children: React.ReactNode;
   /** Large title (tab screens). Stack screens use the navigation header instead. */
@@ -39,10 +42,15 @@ export function Screen({
   scrollRef?: React.Ref<ScrollViewInstance>;
   /** Room for two columns on a large window. */
   wide?: boolean;
+  /** A tab's own color, for the band behind its title. */
+  band?: string;
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const header = title ? (
+  const desk = useDesk();
+  const header = title && band ? (
+    <TabHeader title={title} subtitle={subtitle} right={headerRight} color={band} />
+  ) : title ? (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.xs, marginTop: space.xs }}>
       <View style={{ flex: 1 }}>
         {subtitle ? (
@@ -59,7 +67,7 @@ export function Screen({
   ) : null;
   const content = { padding: GUTTER, paddingBottom: space.xxxl * 2, gap: space.md, width: '100%' as const, maxWidth: wide ? 1240 : PAGE, alignSelf: 'center' as const };
   const body = scroll ? (
-    <ScrollView ref={scrollRef} contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+    <ScrollView ref={scrollRef} style={{ backgroundColor: background ?? colors.background }} contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
       {header}
       {children}
     </ScrollView>
@@ -80,7 +88,7 @@ export function Screen({
     </>
   );
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: background ?? colors.background }} edges={tab ? ['top'] : ['bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: band && !desk ? band : (background ?? colors.background) }} edges={tab ? ['top'] : ['bottom']}>
       {keyboard ? (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={tab ? 0 : insets.top + 44}>
           {inner}

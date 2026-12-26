@@ -33,7 +33,7 @@ import { QuizMode } from '../../lib/types';
 import { showAlert } from '../../lib/alert';
 import { useView } from '../../hooks/useView';
 import { weakestTopics } from '../../lib/quizBuilder';
-import { space } from '../../theme';
+import { space, TILES } from '../../theme';
 
 const start = (mode: QuizMode, extra: Record<string, string> = {}) => router.push({ pathname: '/quiz', params: { mode, ...extra } });
 
@@ -60,7 +60,7 @@ export default function Study() {
 
   if (!data) {
     return (
-      <Screen tab title="Study">
+      <Screen tab band={TILES[1]} title="Study">
         <SkeletonScreen rows={5} />
       </Screen>
     );
@@ -75,7 +75,7 @@ export default function Study() {
     ]);
 
   return (
-    <Screen tab wide title="Study">
+    <Screen tab band={TILES[1]} wide title="Study">
       <Segmented
         label="Part of Study"
         value={view}

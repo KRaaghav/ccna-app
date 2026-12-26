@@ -1,8 +1,8 @@
 // iOS-style grouped lists: a section header, then rows inside one rounded card.
 
-import React from 'react';
+import React, { createContext, useContext } from 'react';
 import { View } from 'react-native';
-import { inkOn, radius, space, useTheme } from '../../theme';
+import { inkOn, radius, space, TILES, useTheme } from '../../theme';
 import { Icon, IconName } from './Icon';
 import { Pressy } from './Pressy';
 import { Txt } from './Text';
@@ -27,7 +27,10 @@ export function SectionHeader({ title, body, action, ink }: { title: string; /**
   );
 }
 
-export function ListGroup({ children, inset = 50 }: { children: React.ReactNode; /** Where the dividers start. */ inset?: number }) {
+/** A row's place in its group, which picks its icon's color. */
+const Place = createContext(0);
+
+export function ListGroup({ children, inset = 60, hue = 0 }: { children: React.ReactNode; /** Where the dividers start. */ inset?: number; /** Which of the six colors the first row gets. */ hue?: number }) {
   const { colors } = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
   return (
@@ -43,12 +46,15 @@ export function ListGroup({ children, inset = 50 }: { children: React.ReactNode;
       {items.map((child, i) => (
         <View key={i}>
           {i > 0 && <View style={{ height: 1, backgroundColor: colors.border, marginLeft: inset }} />}
-          {child}
+          <Place value={hue + i}>{child}</Place>
         </View>
       ))}
     </View>
   );
 }
+
+/** The color for this row's icon. Rows next to each other never match. */
+export const useRowColor = () => TILES[useContext(Place) % TILES.length];
 
 /** Solid icon on a colored tile. */
 export function IconBadge({ name, color, size = 38 }: { name: IconName; color?: string; size?: number }) {
@@ -95,10 +101,11 @@ export function ListRow({
   accessibilityLabel?: string;
 }) {
   const { colors } = useTheme();
+  const tint = useRowColor();
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 52 }}>
       {lead}
-      {icon && <Icon name={icon} solid size={22} color={iconColor ?? colors.textSecondary} />}
+      {icon && <IconBadge name={icon} color={iconColor ?? tint} size={32} />}
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="headline">{title}</Txt>
         {subtitle ? (

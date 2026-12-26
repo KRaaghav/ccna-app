@@ -30,7 +30,8 @@ export default function TabLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const desk = useDesk(); // the side navigation takes over
-  const tab = (title: string, icon: IconName) => ({ title, tabBarIcon: tabIcon(icon), tabBarActiveTintColor: colors.accent });
+  // Each tab keeps the color of its header.
+  const tab = (title: string, icon: IconName, n: number) => ({ title, tabBarIcon: tabIcon(icon), tabBarActiveTintColor: colors.topicsInk[n] });
   return (
     <Tabs
       screenOptions={{
@@ -41,11 +42,11 @@ export default function TabLayout() {
         tabBarAllowFontScaling: false,
       }}
     >
-      <Tabs.Screen name="index" options={tab('Home', 'home')} />
-      <Tabs.Screen name="practice" options={tab('Study', 'academic')} />
-      <Tabs.Screen name="lab" options={tab('Labs', 'terminal')} />
-      <Tabs.Screen name="cards" options={tab('Cards', 'cards')} />
-      <Tabs.Screen name="progress" options={tab('Progress', 'chart')} />
+      <Tabs.Screen name="index" options={tab('Home', 'home', 0)} />
+      <Tabs.Screen name="practice" options={tab('Study', 'academic', 1)} />
+      <Tabs.Screen name="lab" options={tab('Labs', 'terminal', 2)} />
+      <Tabs.Screen name="cards" options={tab('Cards', 'cards', 3)} />
+      <Tabs.Screen name="progress" options={tab('Progress', 'chart', 4)} />
     </Tabs>
   );
 }

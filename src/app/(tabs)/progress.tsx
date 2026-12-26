@@ -33,7 +33,7 @@ import { countsForReadiness, LEVELS, parseExamRef } from '../../lib/mockExam';
 import { quizTitle } from '../../lib/quizSession';
 import { topicStrengths } from '../../lib/review';
 import { levelInfo, PASS_PERCENT, readinessScore } from '../../lib/scoring';
-import { enter, radius, space, topicColor, useTheme } from '../../theme';
+import { enter, radius, space, topicColor, useTheme, TILES } from '../../theme';
 
 export default function Progress() {
   const db = useSQLiteContext();
@@ -59,7 +59,7 @@ export default function Progress() {
 
   if (!data) {
     return (
-      <Screen tab wide title="Progress">
+      <Screen tab band={TILES[4]} wide title="Progress">
         <SkeletonScreen rows={4} />
       </Screen>
     );
@@ -74,7 +74,7 @@ export default function Progress() {
   const lvl = levelInfo(data.summary.xp);
 
   return (
-    <Screen tab wide title="Progress">
+    <Screen tab band={TILES[4]} wide title="Progress">
       <Segmented
         label="Part of Progress"
         value={view}

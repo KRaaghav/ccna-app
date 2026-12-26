@@ -14,7 +14,7 @@ import { mistakeCards, MISTAKES } from '../../lib/cardDeck';
 import { getCardStates, getMistakeIds, getQuestions } from '../../lib/db';
 import { isLearned, SESSION, sortCards } from '../../lib/srs';
 import { FlashDeck } from '../../lib/types';
-import { enter, radius, space, useTheme } from '../../theme';
+import { enter, radius, space, useTheme, TILES } from '../../theme';
 
 export default function Cards() {
   const db = useSQLiteContext();
@@ -42,7 +42,7 @@ export default function Cards() {
   const newToday = Math.min(all.fresh, SESSION.fresh);
 
   return (
-    <Screen tab wide title="Flashcards" subtitle={`${all.learned} of ${all.total} learned`}>
+    <Screen tab band={TILES[3]} wide title="Flashcards" subtitle={`${all.learned} of ${all.total} learned`}>
       {!states ? (
         <SkeletonScreen rows={6} />
       ) : (
@@ -71,7 +71,7 @@ export default function Cards() {
               'Know it twice in a row and it counts as learned. You’ll still see it now and then, so it sticks.',
             ]}
           />
-          <DeckRows title="Made from your mistakes" rows={[
+          <DeckRows hue={1} title="Made from your mistakes" rows={[
             {
               id: MISTAKES,
               title: 'Questions you missed',
@@ -84,7 +84,7 @@ export default function Cards() {
           ]} />
           </>} right={<>
           {DECK_GROUPS.map((g) => (
-            <DeckRows key={g.title} title={g.title} rows={g.decks.map((id) => ({ id, title: DECKS.find((d) => d.id === id)!.title, ...stats(id) }))} />
+            <DeckRows key={g.title} hue={DECK_GROUPS.indexOf(g) * 2} title={g.title} rows={g.decks.map((id) => ({ id, title: DECKS.find((d) => d.id === id)!.title, ...stats(id) }))} />
           ))}
         </>} />
       )}

@@ -5,17 +5,18 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { BreakTiles } from '../../components/BreakTiles';
 import { DailyChallenges } from '../../components/DailyChallenges';
 import { FeatureGrid } from '../../components/FeatureGrid';
-import { Flame } from '../../components/Flame';
 import { LineMap } from '../../components/LineMap';
 import { HowItWorks } from '../../components/HowItWorks';
 import { ResumeCard } from '../../components/ResumeCard';
 import { Reward, RewardModal } from '../../components/RewardModal';
 import { MusicButton } from '../../components/Sound';
+import { StreakBanner } from '../../components/StreakBanner';
 import { useStreakCelebration } from '../../components/StreakCelebration';
-import { Button, Card, Columns, Icon, IconButton, IconName, ListGroup, ListRow, Pressy, ProgressBar, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
+import { Button, Card, Columns, Icon, IconButton, IconName, ListGroup, ListRow, ProgressBar, Screen, SectionHeader, SkeletonScreen, Txt } from '../../components/ui';
 import { SECTIONS, TOPICS_MAP } from '../../data/blueprint';
 import { LABS } from '../../data/labs';
 import flashcards from '../../data/flashcards.json';
@@ -31,7 +32,24 @@ import { parseExamRef } from '../../lib/mockExam';
 import { dueReviews } from '../../lib/review';
 import { sortCards } from '../../lib/srs';
 import { dayKey, daysBetween } from '../../lib/streak';
-import { enter, radius, space, useTheme } from '../../theme';
+import { dark, enter, radius, space, TILES, useTheme } from '../../theme';
+
+/** The six exam lines meeting at what's next. */
+function SixLines({ icon }: { icon: IconName }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ width: 92, alignSelf: 'stretch', minHeight: 84, alignItems: 'center', justifyContent: 'center', marginRight: -space.lg, marginTop: -space.lg }}>
+      <Svg width={92} height={104} viewBox="0 0 92 104" style={{ position: 'absolute', right: 0, top: 0 }}>
+        {dark.topics.map((c, i) => (
+          <Path key={c} d={`M${6 + i * 9} 0V${66 - i * 7}Q${6 + i * 9} ${98 - i * 9} ${36 + i * 8} ${98 - i * 9}H92`} stroke={c} strokeWidth={6} fill="none" />
+        ))}
+      </Svg>
+      <View style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 4, borderColor: colors.hero, backgroundColor: colors.cta, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} solid size={28} color={colors.onCta} />
+      </View>
+    </View>
+  );
+}
 
 interface NextStep {
   icon: IconName;
@@ -85,7 +103,7 @@ export default function Home() {
 
   if (!data) {
     return (
-      <Screen tab title="Uplink">
+      <Screen tab band={TILES[0]} title="Uplink">
         <SkeletonScreen rows={3} />
       </Screen>
     );
@@ -117,24 +135,21 @@ export default function Home() {
   const goalLeft = Math.max(0, settings.dailyGoal - todayQs);
 
   return (
-    <Screen tab wide>
+    <Screen
+      tab
+      wide
+      band={TILES[0]}
+      title="Uplink"
+      headerRight={
+        <>
+          {width >= 350 && <MusicButton color="#FFFFFF" />}
+          <IconButton icon="search" solid label="Search" color="#FFFFFF" onPress={() => router.push('/search')} />
+          <IconButton icon="cog" solid label="Settings" color="#FFFFFF" onPress={() => router.push('/settings')} />
+        </>
+      }
+    >
       {/* One at a time: the streak first, then any badges. */}
       {celebration ?? (reward && !closing && <RewardModal {...reward} onClose={() => setReward(null)} />)}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-        <Txt variant="largeTitle" accessibilityRole="header" maxFontSizeMultiplier={1.5} style={{ flex: 1 }}>
-          Uplink
-        </Txt>
-        <Pressy onPress={() => router.navigate({ pathname: '/progress', params: { view: 'rewards' } })} accessibilityLabel={`${s.streak} day streak`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.xs }}>
-          <Flame size={26} lit={studiedToday && s.streak > 0} />
-          <Txt variant="title3" style={{ fontVariant: ['tabular-nums'] }}>
-            {s.streak}
-          </Txt>
-        </Pressy>
-        {width >= 350 && <MusicButton color={colors.textSecondary} />}
-        <IconButton icon="search" solid label="Search" color={colors.textSecondary} onPress={() => router.push('/search')} />
-        <IconButton icon="cog" solid label="Settings" color={colors.textSecondary} onPress={() => router.push('/settings')} />
-      </View>
-
       {data.paused && <ResumeCard paused={data.paused} onChange={reload} />}
 
       <Columns
@@ -153,7 +168,7 @@ export default function Home() {
                     {next.reason}
                   </Txt>
                 </View>
-                <Icon name={next.icon} solid size={40} color={colors.cta} />
+                <SixLines icon={next.icon} />
               </View>
               <Button title="Start" iconRight="arrowRight" accessibilityHint={next.title} onPress={next.go} />
               <View style={{ gap: 6 }}>
@@ -164,15 +179,17 @@ export default function Home() {
               </View>
             </Animated.View>
 
+            <StreakBanner streak={s.streak} studiedToday={studiedToday} />
+
             <SectionHeader title="Ways to study" />
             <FeatureGrid
               items={[
-                { title: 'Lessons', icon: 'book', status: `${passed} of ${TOPICS_MAP.length} topics passed`, go: () => study('topics') },
-                { title: 'Quizzes', icon: 'question', status: data.dueQuestions ? `${data.dueQuestions} to try again` : `${BUNDLED_QUESTIONS.length.toLocaleString('en-US')} questions`, go: () => study('quizzes') },
-                { title: 'Mock exams', icon: 'clipboardCheck', status: data.bestExam === null ? '100 questions, timed' : `Best score ${data.bestExam}%`, go: () => study('exams') },
-                { title: 'Labs', icon: 'terminal', status: `${data.labs} of ${LABS.length} done`, go: () => router.navigate('/lab') },
-                { title: 'Flashcards', icon: 'cards', status: data.dueCards ? `${data.dueCards} to review` : `${flashcards.length} cards`, go: () => router.navigate('/cards') },
-                { title: 'Subnetting', icon: 'calculator', status: data.subnets ? `${data.subnets} solved` : 'IPv4, VLSM and IPv6', go: () => router.push('/subnet') },
+                { title: 'Lessons', color: TILES[0], icon: 'book', status: `${passed} of ${TOPICS_MAP.length} topics passed`, go: () => study('topics') },
+                { title: 'Quizzes', color: TILES[1], icon: 'question', status: data.dueQuestions ? `${data.dueQuestions} to try again` : `${BUNDLED_QUESTIONS.length.toLocaleString('en-US')} questions`, go: () => study('quizzes') },
+                { title: 'Mock exams', color: TILES[4], icon: 'clipboardCheck', status: data.bestExam === null ? '100 questions, timed' : `Best score ${data.bestExam}%`, go: () => study('exams') },
+                { title: 'Labs', color: TILES[2], icon: 'terminal', status: `${data.labs} of ${LABS.length} done`, go: () => router.navigate('/lab') },
+                { title: 'Flashcards', color: TILES[3], icon: 'cards', status: data.dueCards ? `${data.dueCards} to review` : `${flashcards.length} cards`, go: () => router.navigate('/cards') },
+                { title: 'Subnetting', color: TILES[5], icon: 'calculator', status: data.subnets ? `${data.subnets} solved` : 'IPv4, VLSM and IPv6', go: () => router.push('/subnet') },
               ]}
             />
 

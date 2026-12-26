@@ -39,7 +39,7 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 
 ## Screens
 
-- **Home:** one thing to do next, then every way to study in one grid, today’s goals, the map, planning help and a place to rest. Nothing else. A new feature belongs in a tab, not here.
+- **Home:** one thing to do next, the streak fire, then every way to study in one grid, today’s goals, the map, planning help and a place to rest. Nothing else. A new feature belongs in a tab, not here.
 - **Study:** three parts: Lessons (every section opens to its topics), Quizzes and Exams. The part lives in the address (`?view=`), so other screens can link to it.
 - **Lesson ride** (`ride/[id]`): key points one at a time in the dark, with bank questions at the stations. Finishing a ride earns XP; only the quick check marks a stop as passed.
 - **Labs:** three parts: Guided (the rack), Fix it (repair tickets) and Tools (drills, sandbox and calculators).
@@ -58,12 +58,12 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - **Quiet car:** always night, in light and dark mode. Things fade slowly, nothing counts down at you, the sound choice is one tap away, and no button is urgent. With reduced motion on, the view stands still.
 - **Mock exams:** A to D are fixed sets, so scores can be compared. Easier exams never count toward readiness.
 - **Wide windows:** from 1000 px the tab bar becomes a transit line down the side, and every tab uses two columns. Other pages stop at 760 px.
-- **Color:** the six line colors mean exam sections and nothing else. Icons are blue, the next step is yellow, and at most one dark panel leads a screen.
+- **Color:** the six colors are everywhere, always solid, never as gradients. Each tab owns one (Home blue, Study red, Labs green, Cards orange, Progress purple) for its header and tab icon. The study tiles use the color of the tab they open. List icons sit on colored tiles, and neighbors never match. On the map and in lessons a color means its exam section, always with the section’s name. The next step is yellow.
 - **Web dialogs:** `showAlert` draws the app's own dialog, never the browser's.
 
 ## Motion and feedback
 
-- **Flame** (`Flame.tsx`): gray until you study that day, then lit, with layers flickering at different speeds.
+- **Flame** (`Flame.tsx`, stages in `lib/flame.ts`): always burning, even at a 0-day streak. It grows at 1, 3, 7, 14, 30 and 100 days, with more sparks, side flames and glow, and ends as blue fire. It burns lower until you study that day. It always sits on the dark ember panel so it stands out.
 - **Streak celebration:** once a day, after the first study session. Badges and clean sweeps get their own full-screen moment.
 - **Pip reacts:** hops when you're right, frowns when you miss, blinks when idle.
 - **Quiz line:** each answer stamps a stop; two or more right in a row shows a combo.
@@ -82,5 +82,4 @@ The exam is drawn as a transit map. Each of the six sections is a line, each top
 - Topic screens open with a band in the section's line color.
 - **Yellow means "do this next".** It's for the main button and the train, never a whole panel.
 - **Screens open ready.** Lists and cards don't fade or slide in. Only things that change are animated.
-- **Plain icons in lists.** One color, no tiles. The six line colors always mean an exam section.
 - **Wording:** calm and direct. No exclamation marks in feedback, and Pip answers like a helpful tutor.

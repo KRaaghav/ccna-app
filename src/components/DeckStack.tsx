@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import Animated, { useReducedMotion, ZoomIn } from 'react-native-reanimated';
 import type { DeckId } from '../lib/cardDeck';
 import { radius, shade, space, useTheme } from '../theme';
-import { Icon, IconName, ListGroup, Pressy, ProgressBar, SectionHeader, Txt } from './ui';
+import { IconBadge, IconName, ListGroup, useRowColor, Pressy, ProgressBar, SectionHeader, Txt } from './ui';
 
 export const DECK_ICONS: Record<DeckId, IconName> = {
   subnetting: 'calculator',
@@ -37,13 +37,19 @@ interface DeckRow {
   total: number;
 }
 
+function DeckIcon({ id, on }: { id: DeckId; on: boolean }) {
+  const { colors } = useTheme();
+  const tint = useRowColor();
+  return <IconBadge name={DECK_ICONS[id]} color={on ? tint : colors.textTertiary} size={34} />;
+}
+
 /** A group of decks, one per row: how much is learned, and what's waiting. */
-export function DeckRows({ title, rows }: { title: string; rows: DeckRow[] }) {
+export function DeckRows({ title, rows, hue }: { title: string; rows: DeckRow[]; hue: number }) {
   const { colors } = useTheme();
   return (
     <View style={{ gap: space.sm }}>
       <SectionHeader title={title} />
-      <ListGroup inset={56}>
+      <ListGroup inset={62} hue={hue}>
         {rows.map((d) => (
           <Pressy
             key={d.id}
@@ -54,7 +60,7 @@ export function DeckRows({ title, rows }: { title: string; rows: DeckRow[] }) {
             accessibilityLabel={`${d.title}. ${d.due} due, ${d.fresh} new. ${d.learned} of ${d.total} learned.${d.note ? ` ${d.note}.` : ''}`}
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 56 }}
           >
-            <Icon name={DECK_ICONS[d.id]} solid size={24} color={d.total ? colors.accent : colors.textTertiary} />
+            <DeckIcon id={d.id} on={d.total > 0} />
             <View style={{ flex: 1, gap: 5 }}>
               <Txt variant="headline">{d.title}</Txt>
               {d.note && (

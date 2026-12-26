@@ -19,8 +19,10 @@
       body { overflow: hidden; margin: 0; background: #F8F8F3; }
       #root { display: flex; height: 100%; flex: 1; }
       @media (prefers-color-scheme: dark) { body { background: #0C1220; } }
-      /* Netlify's free plan puts a badge in the bottom corner. Keep the app above it, so it never covers a button. */
-      body:has(> #nl-badge-frame) #root { height: calc(100% - 64px); }
+      /* Netlify's free plan puts a badge in the bottom corner. Keep the app above it, so it never covers a button.
+         A wide window has room beside the content, so it needs no gap there. */
+      @media (max-width: 1439px) { body:has(> #nl-badge-frame) #root { height: calc(100% - 58px); } }
+      body:has(> #nl-badge-frame) [aria-modal="true"] { bottom: 58px; }
     </style>
     <style>
       /* What a mouse and keyboard need and a phone doesn't. */

@@ -137,6 +137,12 @@ export const dark: Colors = {
   topicsInk: ['#6BB9FF', '#FF8C99', '#4FE09B', '#FFC247', '#D3A6F0', '#5FDCE4'],
 };
 
+/** Solid tiles, tab headers and list icons. The same in both modes, so the app keeps its colors at night. */
+export const TILES: SixColors = ['#0077C8', '#E4002B', '#008552', '#F28C00', '#7A3E9D', '#00A3AD'];
+
+/** The dark panel behind the streak fire. */
+export const EMBER = { panel: '#3B1022', count: '#FFC04D', text: '#FFE3D1', track: '#6A3145' };
+
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 /** A darker version of a color, for the bottom edge of raised buttons and tiles. */
@@ -148,6 +154,9 @@ function luminance(hex: string): number {
   const [r, g, b] = channels(hex).map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
+
+/** White or navy, whichever small text can be read in. */
+export const inkOnSmall = (hex: string): string => (1.05 / (luminance(hex) + 0.05) >= 4.5 ? '#FFFFFF' : '#14213A');
 
 /** White or navy for text on a solid color: white where it has solid contrast, otherwise navy. */
 export function inkOn(hex: string): string {

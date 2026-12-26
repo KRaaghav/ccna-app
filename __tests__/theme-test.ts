@@ -1,6 +1,6 @@
 // WCAG AA contrast checks for every text/background pairing the app uses.
 
-import { Colors, dark, inkOn, light } from '../src/theme/colors';
+import { Colors, dark, EMBER, inkOn, inkOnSmall, light, TILES } from '../src/theme/colors';
 
 function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
@@ -50,6 +50,14 @@ const PAIRS: Pair[] = [
   ['plateInk', 'plate', 4.5],
   ['plateMuted', 'plate', 4.5],
 ];
+
+it('small text on tiles, tab headers and the fire panel is readable', () => {
+  for (const t of TILES) expect(contrast(inkOnSmall(t), t)).toBeGreaterThanOrEqual(4.5);
+  for (const t of [EMBER.count, EMBER.text]) {
+    expect(contrast(t, EMBER.panel)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t, EMBER.track)).toBeGreaterThanOrEqual(4.5);
+  }
+});
 
 describe.each([
   ['light', light],
