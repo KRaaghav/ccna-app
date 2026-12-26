@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Uplink</title>
+    <meta name="description" content="Study for the CCNA with original questions, mock exams, guided labs and flashcards." />
+    <meta property="og:title" content="Uplink: free CCNA 200-301 practice" />
+    <meta property="og:description" content="Original questions, four mock exams, guided labs, subnetting and flashcards. Free, no ads, no sign-up needed." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/ccna-app/icon-512.png" />
+    <meta name="apple-mobile-web-app-title" content="Uplink" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F3" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0C1220" />
+    <link rel="manifest" href="/ccna-app/manifest.json" />
+    <link rel="apple-touch-icon" href="/ccna-app/apple-touch-icon.png" />
+    <script>
+      // Safari keeps a closed page's hold on the database for a while, which locks out the page
+      // that opens next (a refresh, or a link). So let go of it as this page closes. "shutdown"
+      // is the message expo-sqlite's own worker listens for (web/worker.ts).
+      (function () {
+        var Original = window.Worker, open = [];
+        if (!Original) return;
+        window.Worker = new Proxy(Original, { construct: function (W, args) { var w = new W(...args); open.push(w); return w; } });
+        addEventListener('pagehide', function () { open.forEach(function (w) { w.postMessage({ type: 'shutdown' }); }); });
+        // Coming back with the Back button can show the old page, whose database is now closed.
+        addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+      })();
+    </script>
+    <style id="expo-reset">
+      html, body { height: 100%; }
+      body { overflow: hidden; margin: 0; background: #F8F8F3; }
+      #root { display: flex; height: 100%; flex: 1; }
+      @media (prefers-color-scheme: dark) { body { background: #0C1220; } }
+      /* Netlify's free plan puts a badge in the bottom corner. Keep the app above it, so it never covers a button.
+         A wide window has room beside the content, so it needs no gap there. */
+      @media (max-width: 1439px) { body:has(> #nl-badge-frame) #root { height: calc(100% - 58px); } }
+      body:has(> #nl-badge-frame) [aria-modal="true"] { bottom: 58px; }
+    </style>
+    <style>
+      /* What a mouse and keyboard need and a phone doesn't. */
+      :focus:not(:focus-visible) { outline: none; }
+      :focus-visible { outline: 3px solid #0077C8; outline-offset: 2px; }
+      @media (prefers-color-scheme: dark) { :focus-visible { outline-color: #7CC4FF; } }
+      @media (hover: hover) {
+        [role="button"]:not([aria-disabled="true"]):hover, button:not([disabled]):hover, [role="radio"]:not([aria-disabled="true"]):hover, [role="checkbox"]:not([aria-disabled="true"]):hover { filter: brightness(1.05) saturate(1.06); }
+      }
+      * { scrollbar-width: thin; scrollbar-color: rgba(120, 132, 156, 0.55) transparent; }
+      #splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+      #splash img { width: 96px; height: 96px; border-radius: 22px; }
+      #root:not(:empty) + #splash { display: none; }
+    </style>
+  <link rel="icon" href="/ccna-app/favicon.ico"/></head>
+  <body>
+    <noscript>Uplink needs JavaScript to run. Turn it on in your browser settings, then reload.</noscript>
+    <div id="root"></div>
+    <div id="splash" aria-hidden="true"><img src="/ccna-app/icon-192.png" alt="" /></div>
+  <script src="/ccna-app/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/ccna-app/_expo/static/js/web/__common-c5dfc5b0065b0f23b25c4dc6da9f1ef0.js" defer></script><script src="/ccna-app/_expo/static/js/web/entry-24898cc5942388c5c1db6a1e1336b6b8.js" defer></script>
+</body>
+</html>

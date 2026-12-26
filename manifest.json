@@ -1,0 +1,21 @@
+{
+  "name": "Uplink: CCNA study",
+  "short_name": "Uplink",
+  "description": "Original CCNA questions, mock exams, guided labs and flashcards.",
+  "id": "/ccna-app/",
+  "start_url": "/ccna-app/",
+  "scope": "/ccna-app/",
+  "display": "standalone",
+  "background_color": "#14213A",
+  "theme_color": "#14213A",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/ccna-app/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/ccna-app/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Study", "url": "/ccna-app/practice" },
+    { "name": "Flashcards", "url": "/ccna-app/cards" },
+    { "name": "Quiet car", "url": "/ccna-app/quiet" }
+  ]
+}
