@@ -65,13 +65,13 @@ npm run web:app     # builds the web app and serves it at http://localhost:4173
 
 The web app is the way to give Uplink to others. They open a link: nothing to install, no Expo Go, and your Mac doesn't need to be on.
 
-1. Run `npm run web:build`. It makes a folder called `dist`.
-2. Open [app.netlify.com/drop](https://app.netlify.com/drop), sign in with a free account and drag the `dist` folder onto the page.
-3. You get an `https://….netlify.app` address. Open it yourself first, then send it.
+**The link: https://kraaghav.github.io/ccna-app/**
 
-To update it later, build again and drag the new `dist` folder onto the same site's Deploys page. Keep the same address: progress is saved per address, so a new one starts everyone from zero.
+It's hosted free on GitHub Pages. To update it, run `npm run pages:publish`. That builds the site and pushes it to the `gh-pages` branch.
 
-Any other static host works too, if it serves the site from the top of its address (not a subfolder) and sends `index.html` for unknown paths. GitHub Pages project sites use a subfolder, so they don't work as they are.
+Keep the same address: progress is saved per address, so a new one starts everyone from zero.
+
+Another static host works too. Run `npm run web:build`, upload the `dist` folder, and have the host send `index.html` for unknown paths.
 
 **iPhone users** should add it to their Home Screen before they start (the first screen shows how). Safari can delete a website's saved progress after a week without a visit.
 
