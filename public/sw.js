@@ -3,7 +3,7 @@
 // The next two lines are filled in by scripts/finish-web.mjs.
 const CACHE = 'uplink-dev';
 const FILES = /*FILES*/ [];
-// The folder the app lives in, such as /ccna-app/ on GitHub Pages.
+// The folder the app lives in, such as /uplink/ on GitHub Pages.
 const HOME = new URL('./', location.href).pathname;
 // Saved in small groups; a file that fails is fetched again when it's needed.
 self.addEventListener('install', (e) =>

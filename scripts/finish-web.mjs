@@ -6,11 +6,11 @@ import { copyFileSync, readdirSync, readFileSync, statSync, writeFileSync } from
 import { join, resolve } from 'node:path';
 
 const root = resolve(process.argv[2] ?? 'dist');
-// GitHub Pages serves the app from a folder: BASE_URL=/ccna-app npm run web:build
+// GitHub Pages serves the app from a folder: BASE_URL=/uplink npm run web:build
 const base = process.env.BASE_URL ?? '';
 if (base) {
   const move = (file, from, to) => writeFileSync(join(root, file), readFileSync(join(root, file), 'utf8').replace(from, to));
-  move('index.html', /((?:href|src|content)=")\/(?!\/)(?!ccna-app\/)/g, `$1${base}/`);
+  move('index.html', /((?:href|src|content)=")(\/(?!\/)[^"]*)/g, (all, start, path) => (path.startsWith(`${base}/`) ? all : `${start}${base}${path}`));
   move('manifest.json', /("(?:id|start_url|scope|src|url)": ")\//g, `$1${base}/`);
   // An address inside the app, opened directly, gets the app instead of “not found”.
   copyFileSync(join(root, 'index.html'), join(root, '404.html'));

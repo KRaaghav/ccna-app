@@ -65,9 +65,9 @@ npm run web:app     # builds the web app and serves it at http://localhost:4173
 
 The web app is the way to give Uplink to others. They open a link: nothing to install, no Expo Go, and your Mac doesn't need to be on.
 
-**The link: https://kraaghav.github.io/ccna-app/**
+**The link: https://kraaghav.github.io/uplink/**
 
-It's hosted free on GitHub Pages. To update it, run `npm run pages:publish`. That builds the site and pushes it to the `gh-pages` branch.
+It's hosted free on GitHub Pages. To update it, run `npm run pages:publish`. That builds the site and pushes it to the [uplink](https://github.com/KRaaghav/uplink) repo, which holds only the finished site. The older address, `/ccna-app/`, forwards there.
 
 Keep the same address: progress is saved per address, so a new one starts everyone from zero.
 
