@@ -21,7 +21,7 @@ import { QUIET } from '../components/quiet/NightScene';
 import { Button, Txt } from '../components/ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../hooks/useSettings';
-import { startWebApp } from '../lib/webApp';
+import { canSave, startWebApp } from '../lib/webApp';
 import { maintainStreak, migrate } from '../lib/db';
 import { dark, font, light, PAGE, space, useTheme } from '../theme';
 
@@ -118,10 +118,13 @@ function Shell() {
     if (Platform.OS === 'web') startWebApp().then((ok) => ok && setStarted(true));
   }, []);
   const [attempt, setAttempt] = useState(0);
-  const [dbError, setDbError] = useState<Error | null>(null);
+  const [dbError, setDbError] = useState<'open elsewhere' | 'private' | null>(null);
   const onDbError = (e: Error) => {
-    if (attempt < 3) setTimeout(() => setAttempt((a) => a + 1), 800);
-    else setDbError(e);
+    if (attempt < 6) setTimeout(() => setAttempt((a) => a + 1), 800);
+    else {
+      console.warn('The database didn’t open:', e.message);
+      canSave().then((ok) => setDbError(ok ? 'open elsewhere' : 'private'));
+    }
   };
   // If a font fails to load, carry on with the system font.
   const [fontsLoaded, fontError] = useFonts({ Overpass_400Regular, Overpass_600SemiBold, Overpass_700Bold, Overpass_900Black });
@@ -139,10 +142,10 @@ function Shell() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, padding: space.xl, justifyContent: 'center', gap: space.md }}>
         <Txt variant="title2" center>
-          Uplink is open somewhere else
+          {dbError === 'private' ? 'This window can’t save your progress' : 'Uplink is open somewhere else'}
         </Txt>
         <Txt variant="body" tone="secondary" center>
-          {Platform.OS === 'web' ? 'Close any other Uplink tabs, then reload this page.' : 'Please close and reopen Uplink.'}
+          {dbError === 'private' ? 'Private windows block saving. Open this page in a normal window, in Safari, Chrome, Edge or Firefox.' : Platform.OS === 'web' ? 'Close any other Uplink tabs, then reload this page.' : 'Please close and reopen Uplink.'}
         </Txt>
         {Platform.OS === 'web' && <Button title="Reload" onPress={() => globalThis.location?.reload()} />}
       </View>

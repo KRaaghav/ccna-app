@@ -47,3 +47,5 @@ yarn-error.*
 .dev.vars
 backend/.wrangler/
 coverage/
+
+dist-pages/

@@ -3,6 +3,8 @@
 // The next two lines are filled in by scripts/finish-web.mjs.
 const CACHE = 'uplink-dev';
 const FILES = /*FILES*/ [];
+// The folder the app lives in, such as /ccna-app/ on GitHub Pages.
+const HOME = new URL('./', location.href).pathname;
 // Saved in small groups; a file that fails is fetched again when it's needed.
 self.addEventListener('install', (e) =>
   e.waitUntil(
@@ -18,7 +20,7 @@ const isolate = (r) => {
   if (r.status === 0 || r.type === 'opaque') return r;
   const h = new Headers(r.headers);
   h.set('Cross-Origin-Opener-Policy', 'same-origin');
-  h.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  h.set('Cross-Origin-Embedder-Policy', 'require-corp');
   return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
 };
 self.addEventListener('fetch', (e) => {
@@ -42,7 +44,7 @@ self.addEventListener('fetch', (e) => {
             'Content-Range': `bytes ${from}-${to}/${body.byteLength}`,
             'Content-Length': String(to - from + 1),
             'Accept-Ranges': 'bytes',
-            'Cross-Origin-Embedder-Policy': 'credentialless',
+            'Cross-Origin-Embedder-Policy': 'require-corp',
           },
         });
       })(),
@@ -50,16 +52,18 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   const page = e.request.mode === 'navigate';
-  const key = page ? '/' : e.request;
+  const key = page ? HOME : e.request;
   // Files under these folders have their contents in their name, so a saved copy never goes stale.
-  const fixed = url.pathname.startsWith('/_expo/static/') || url.pathname.startsWith('/assets/');
+  const inside = url.pathname.slice(HOME.length);
+  const fixed = inside.startsWith('_expo/static/') || inside.startsWith('assets/');
   e.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
       const saved = await cache.match(key);
       if (fixed && saved) return isolate(saved);
       try {
-        const fresh = await fetch(e.request);
+        // The app has one page, so every address inside it gets that page. Some hosts would answer 404.
+        const fresh = await fetch(page ? HOME : e.request);
         if (fresh.ok) await cache.put(key, fresh.clone());
         return isolate(fresh);
       } catch (err) {

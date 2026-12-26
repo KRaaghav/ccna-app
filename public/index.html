@@ -14,6 +14,19 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0C1220" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Safari keeps a closed page's hold on the database for a while, which locks out the page
+      // that opens next (a refresh, or a link). So let go of it as this page closes. "shutdown"
+      // is the message expo-sqlite's own worker listens for (web/worker.ts).
+      (function () {
+        var Original = window.Worker, open = [];
+        if (!Original) return;
+        window.Worker = new Proxy(Original, { construct: function (W, args) { var w = new W(...args); open.push(w); return w; } });
+        addEventListener('pagehide', function () { open.forEach(function (w) { w.postMessage({ type: 'shutdown' }); }); });
+        // Coming back with the Back button can show the old page, whose database is now closed.
+        addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+      })();
+    </script>
     <style id="expo-reset">
       html, body { height: 100%; }
       body { overflow: hidden; margin: 0; background: #F8F8F3; }

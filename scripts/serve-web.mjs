@@ -5,6 +5,8 @@ import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const root = resolve(process.argv[2] ?? 'dist');
+// Set BASE_URL to try a build made for a folder. NO_HEADERS=1 acts like GitHub Pages, which can't send them.
+const base = process.env.BASE_URL ?? '';
 const port = Number(process.env.PORT ?? 4173);
 if (!existsSync(join(root, 'index.html'))) {
   console.error('No web build found. Run: npm run web:build');
@@ -13,14 +15,14 @@ if (!existsSync(join(root, 'index.html'))) {
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.wav': 'audio/wav', '.m4a': 'audio/mp4' };
 createServer((req, res) => {
   try {
-    const path = normalize(decodeURIComponent(req.url.split('?')[0]));
+    const asked = decodeURIComponent(req.url.split('?')[0]);
+    const path = normalize(asked.startsWith(base) ? asked.slice(base.length) || '/' : '/missing');
     let file = join(root, path);
     if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) file = join(root, 'index.html');
     const body = readFileSync(file);
     const head = {
       'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
-      'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cross-Origin-Embedder-Policy': 'credentialless',
+      ...(process.env.NO_HEADERS ? {} : { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' }),
       'Cache-Control': path.startsWith('/_expo/static/') ? 'public, max-age=31536000, immutable' : 'no-cache',
       'Accept-Ranges': 'bytes',
     };

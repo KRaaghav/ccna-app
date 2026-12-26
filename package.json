@@ -53,6 +53,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "web:build": "expo export --platform web && node scripts/finish-web.mjs",
+    "pages:build": "BASE_URL=/ccna-app expo export --platform web --output-dir dist-pages && BASE_URL=/ccna-app node scripts/finish-web.mjs dist-pages",
     "web:app": "npm run web:build && node scripts/serve-web.mjs",
     "test": "jest",
     "typecheck": "tsc --noEmit",
