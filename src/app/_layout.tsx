@@ -16,6 +16,7 @@ import { AccountProvider, useAccount } from '../hooks/useAccount';
 import { SideNav } from '../components/SideNav';
 import { SoundKeeper } from '../components/Sound';
 import { DialogHost } from '../components/DialogHost';
+import { QUIET } from '../components/quiet/NightScene';
 import { Button, Txt } from '../components/ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../hooks/useSettings';
@@ -102,6 +103,11 @@ function Shell() {
     const name = segments[0] === '(tabs)' ? TAB_NAMES[segments[1] ?? 'index'] : (TITLES[segments.join('/')] ?? TITLES[`${segments[0]}/index`]);
     document.title = name ? `${name} | Uplink` : 'Uplink';
   });
+  // Web only: anything showing around the app matches the screen, dark in the Quiet car.
+  const around = ['quiet', 'zen', 'lanterns'].includes(segments[0]) ? QUIET.night : colors.background;
+  useEffect(() => {
+    if (Platform.OS === 'web') document.body.style.backgroundColor = around;
+  }, [around]);
   // Web only: the browser database can be briefly locked by another tab or a
   // page that's still closing. Retry a few times, then explain instead of crashing.
   const [started, setStarted] = useState(Platform.OS !== 'web');
